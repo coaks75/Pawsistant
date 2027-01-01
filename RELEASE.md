@@ -85,8 +85,10 @@ with these differences:
 - **Some jobs run only in the upstream repository.** A `github.repository` condition stops
   these in the fork: the docs site (`docs-deploy.yml` and the `deploy-docs` job of
   `release.yml`), the docs previews (`docs-preview.yml`) and the Discord notice
-  (`notify-discord.yml`). The coverage job stays on. In the fork, it writes the coverage
-  data to a branch of the fork.
+  (`notify-discord.yml`).
+- **`pytest_coverage.yml` is off in the fork.** GitHub turns off a workflow with a schedule
+  in a new fork. The unit tests still run in `test.yml`. Only the Home Keeper tests and the
+  coverage report do not run.
 - **The Marketplace validation needs Issues and topics** on the fork's GitHub page.
 - **Keep `upstream` as a git remote** to merge upstream changes later.
 
