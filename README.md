@@ -17,6 +17,13 @@
 [![HA Version][ha-version-shield]][ha-version]
 [![Docs][docs-shield]][docs]
 
+> **This is a fork of [prestomation/Pawsistant](https://github.com/prestomation/Pawsistant).**
+> It uses the same domain, data and entities, so it installs over the original without a
+> loss of data. To install it, add `https://github.com/coaks75/Pawsistant` in Home Assistant
+> Marketplace as a custom repository of the type Integration. Send issues about this fork
+> to [its issue list](https://github.com/coaks75/Pawsistant/issues), not to the original.
+> The documentation links below go to the original project.
+
 Pawsistant records the events of a pet in Home Assistant. It logs walks, bathroom
 breaks, meals, medicines, weights and more. It stores all data on your Home Assistant
 instance and uses no cloud service.

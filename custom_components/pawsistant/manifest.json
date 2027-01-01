@@ -2,16 +2,16 @@
   "domain": "pawsistant",
   "name": "Pawsistant",
   "codeowners": [
-    "@prestomation"
+    "@coaks75"
   ],
   "config_flow": true,
   "dependencies": [
     "http",
     "frontend"
   ],
-  "documentation": "https://github.com/prestomation/Pawsistant",
+  "documentation": "https://github.com/coaks75/Pawsistant",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/prestomation/Pawsistant/issues",
+  "issue_tracker": "https://github.com/coaks75/Pawsistant/issues",
   "requirements": [],
-  "version": "2.26.0"
+  "version": "2.100.0"
 }

@@ -22,6 +22,8 @@ on:
 
 jobs:
   notify:
+    # The webhook and the shared workflow belong to the upstream repository.
+    if: github.repository == 'prestomation/Pawsistant'
     uses: prestomation/.github/.github/workflows/notify-discord.yml@main
     secrets:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK }}

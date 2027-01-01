@@ -44,6 +44,8 @@ jobs:
   # 1 job. The guide has 1 capture file, so shards would repeat the setup for no gain.
   # Add a shard (ci/check_images.py --shard) when the captures need more than 10 minutes.
   shots:
+    # Only the upstream repository publishes the docs site. A fork does not.
+    if: github.repository == 'prestomation/Pawsistant'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
