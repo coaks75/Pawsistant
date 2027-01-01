@@ -4,6 +4,17 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.100.0] - 2027-01-01
+
+First release of this fork of
+[prestomation/Pawsistant](https://github.com/prestomation/Pawsistant), made from 2.26.0.
+
+### Changed
+- **A fork of Pawsistant 2.26.0, with no change to its functions.** The data and the entities
+  stay the same. You can install this release over the original without a loss of data. To go
+  back, install the original again. Send issues about this fork to
+  <https://github.com/coaks75/Pawsistant/issues>.
+
 ## [2.26.0] - 2026-12-23
 
 ### Added

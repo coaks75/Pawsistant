@@ -136,7 +136,9 @@ jobs:
   # is built from the new tag, never from the HEAD of main.
   deploy-docs:
     needs: release
+    # Only the upstream repository publishes the docs site. A fork does not.
     if: >-
+      github.repository == 'prestomation/Pawsistant' &&
       github.event_name != 'pull_request' &&
       needs.release.outputs.release == 'true' &&
       needs.release.outputs.prerelease == 'false'

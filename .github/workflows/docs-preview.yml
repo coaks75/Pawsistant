@@ -41,7 +41,9 @@ jobs:
   # that can change them. Else the preview is built with no screenshots.
   scope:
     runs-on: ubuntu-latest
+    # Only the upstream repository builds docs previews. A fork does not.
     if: >
+      github.repository == 'prestomation/Pawsistant' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.action != 'closed'
     permissions:
@@ -195,6 +197,7 @@ jobs:
     # On open/sync, deploy only a site that built. On close, `preview` is skipped
     # and this job removes the preview.
     if: >
+      github.repository == 'prestomation/Pawsistant' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !cancelled() &&
       (github.event.action == 'closed' || needs.preview.result == 'success')

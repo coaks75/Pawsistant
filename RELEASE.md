@@ -74,6 +74,24 @@ Home Assistant Marketplace: open *Pawsistant* → ⋮ → **Include pre-releases
   *below* the real `X.Y.Z` release so it never nags anyone as an update; it's
   re-published on each push and **deleted automatically when the PR closes**.
 
+## This fork (coaks75/Pawsistant)
+
+This repository is a fork of `prestomation/Pawsistant`. The release flow above is the same,
+with these differences:
+
+- **Versions start at `2.100.0`.** Each release of the fork goes up from there (`2.101.0`,
+  `2.102.0`, …). The range is far above upstream, so a version never names two different builds.
+- **The fork owner approves and merges**, in place of the upstream maintainer.
+- **Some jobs run only in the upstream repository.** A `github.repository` condition stops
+  these in the fork: the docs site (`docs-deploy.yml` and the `deploy-docs` job of
+  `release.yml`), the docs previews (`docs-preview.yml`) and the Discord notice
+  (`notify-discord.yml`).
+- **`pytest_coverage.yml` is off in the fork.** GitHub turns off a workflow with a schedule
+  in a new fork. The unit tests still run in `test.yml`. Only the Home Keeper tests and the
+  coverage report do not run.
+- **The Marketplace validation needs Issues and topics** on the fork's GitHub page.
+- **Keep `upstream` as a git remote** to merge upstream changes later.
+
 ## Why this design
 
 - **Single source of truth for version**: `manifest.json`. The tag name is derived from it, not typed by hand, and `ci/stamp-version.sh` propagates it to `const.py` so the two can't drift within a build.
