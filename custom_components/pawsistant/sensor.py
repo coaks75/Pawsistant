@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .event_rows import event_row, people_by_id, people_by_name
 from . import sleep as sleep_rules
+from . import medicines as med_rules
 from .const import DEFAULT_SPECIES, DOMAIN
 from .coordinator import PawsistantCoordinator
 
@@ -306,6 +307,11 @@ async def async_setup_entry(
         # ------------------------------------------------------------------
         entities.append(PawsistantSleepStateSensor(coordinator, dog_id, dog_name, species))
 
+        # ------------------------------------------------------------------
+        # Medicine next due (the medicines of the pet, with their due state)
+        # ------------------------------------------------------------------
+        entities.append(PawsistantMedicineSensor(coordinator, dog_id, dog_name, species))
+
     async_add_entities(entities)
 
 
@@ -415,9 +421,12 @@ class PawsistantMostRecentSensor(_PawsistantSensorBase):
             attrs["note"] = event["note"]
         if event.get("value") is not None:
             attrs["value"] = event["value"]
-        for key in ("quality", "sleep_kind"):
+        for key in ("quality", "sleep_kind", "medicine_id"):
             if event.get(key):
                 attrs[key] = event[key]
+        medicine = self.coordinator.store.medicine_names().get(event.get("medicine_id") or "")
+        if medicine:
+            attrs["medicine"] = medicine
         name = people_by_id(self.hass).get(event.get("created_by") or "")
         if name:
             attrs["created_by_name"] = name
@@ -573,8 +582,9 @@ class PawsistantRecentTimelineSensor(_PawsistantSensorBase):
     def extra_state_attributes(self) -> dict[str, Any]:
         events = self._recent_events()
         names, user_ids = people_by_id(self.hass), people_by_name(self.hass)
+        medicine_names = self.coordinator.store.medicine_names()
         timeline = [
-            event_row(e, _to_datetime(e.get("timestamp")), names, user_ids)
+            event_row(e, _to_datetime(e.get("timestamp")), names, user_ids, medicine_names)
             for e in events
         ]
         daily_counts, days_since, last_event_ts = _per_type_metric_maps(
@@ -642,3 +652,49 @@ class PawsistantSleepStateSensor(_PawsistantSensorBase):
             if name:
                 attrs["started_by_name"] = name
         return attrs
+
+
+class PawsistantMedicineSensor(_PawsistantSensorBase):
+    """Sensor: the day the next medicine dose is due, the earliest of all medicines.
+
+    The state is None when no repeating medicine has a dose yet. The attribute
+    ``medicines`` lists every medicine of the pet that is not removed, with its
+    schedule, its last dose, its next due day and the days left (negative when
+    overdue). The card finds the sensor by ``pawsistant_sensor: medicines``.
+    """
+
+    _attr_device_class = SensorDeviceClass.DATE
+    _attr_icon = "mdi:pill"
+
+    def __init__(
+        self,
+        coordinator: PawsistantCoordinator,
+        dog_id: str,
+        dog_name: str,
+        species: str = DEFAULT_SPECIES,
+    ) -> None:
+        super().__init__(coordinator, dog_id, dog_name, species)
+        self._attr_unique_id = f"pawsistant_{dog_id}_medicine_next_due"
+        self._attr_name = "Medicine Next Due"
+
+    def _items(self) -> list[dict[str, Any]]:
+        return med_rules.due_list(
+            self.coordinator.store.get_medicines(),
+            self._dog_id,
+            self._dog_events(),
+            dt_util.now().date(),
+            dt_util.get_default_time_zone(),
+        )
+
+    @property
+    def native_value(self):
+        dues = [item["next_due"] for item in self._items() if item["next_due"]]
+        return datetime.fromisoformat(min(dues)).date() if dues else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            **super().extra_state_attributes,
+            "pawsistant_sensor": "medicines",
+            "medicines": self._items(),
+        }

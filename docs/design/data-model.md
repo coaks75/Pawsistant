@@ -7,8 +7,9 @@ implements:
   - custom_components/pawsistant/event_fields.py
   - custom_components/pawsistant/event_rows.py
   - custom_components/pawsistant/sleep.py
+  - custom_components/pawsistant/medicines.py
 related: [architecture, home-keeper-link]
-source_hash: b418b3c08d8b
+source_hash: 8fe5231519ea
 ---
 
 # Data model
@@ -25,7 +26,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 - **G4.** Weight, medicine and vaccine events stay for good. Other events are pruned.
 - **G5.** An export and an import of the same file twice make no duplicate.
 - **G6.** The import and export code has no Home Assistant import, so a test runs it alone.
-  The note reader in `event_fields.py` and the sleep rules in `sleep.py` have none too.
+  The note reader and the rules in `sleep.py` and `medicines.py` have none too.
 - **G7.** Only the user changes the note, the timestamp, the id or the value of a stored event.
   Code that runs alone adds keys and never changes them.
 
@@ -40,7 +41,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 
 | File | Content |
 | --- | --- |
-| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types, the links from tasks to supplies, the `notes_read` marker, the sleeps in progress and the night hours |
+| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types, the links from tasks to supplies, the `notes_read` marker, the sleeps in progress, the night hours and the medicines |
 | `.storage/pawsistant_events_YYYY` | The events of 1 year, newest first |
 
 The store loads the current year and the year before at setup. It loads an older year
@@ -63,8 +64,7 @@ first load.
 - `supply_links` maps a Home Keeper task id to the part that Pawsistant linked to it. The
   export leaves it out, because the ids are valid on 1 install only.
 - The shown types of a pet are in the meta file, under `shown_types_` and the pet name.
-- `add_event` saves the meta file when an event is in a year that is not known yet.
-  At load, the store adds the current or previous year if its file has events.
+- The meta file lists the known years. `add_event` and the load add a year that is missing.
 
 ### Optional fields
 
@@ -73,6 +73,7 @@ first load.
 | `quality` | Of a poop: `firm`, `normal`, `soft` or `diarrhea`. The value is 1 to 4 in that order |
 | `sleep_kind` | Of a sleep: `nap` or `night`. The value is the length in minutes |
 | `created_by` | The Home Assistant user id of the person who logged the event |
+| `medicine_id` | Of a medicine dose: the id of a medicine |
 
 - The `log_event` service takes `created_by` from the context of the call, never from
   the caller. An automation has no user, so its event has no `created_by`.
@@ -99,12 +100,18 @@ A sleep in progress is not an event. The meta file keeps it per pet, in `active_
 - `night_hours` is `{start, end}`, default 20 and 5. A sleep that starts in these hours is
   `night`. Any other sleep is a `nap`. `log_event` sets the kind of a sleep that has none.
 
+### Medicines
+
+The meta file keeps the medicines in `medicines`, keyed by id, as `{dog_id, name, repeat}`.
+`medicines.py` has the rules and the `repeat` values. The next dose is 1 interval after the
+last dose, in local days. Each pet has unique names. On removal, `archived: true` is set
+and the record stays, so its past doses keep the name.
+
 ### Event type registry
 
-The 14 built-in types are in `const.py`. The store holds only the overrides. The
-registry is the built-in types, with the overrides on top. A custom type has a key of 30
-characters or fewer, with `a-z`, `0-9` and `_`. The button metric of a type is 1 of
-`daily_count`, `days_since`, `last_value` and `hours_since`.
+The 14 built-in types are in `const.py`, and the store holds only the overrides on top. A
+custom type has a key of 30 characters or fewer, with `a-z`, `0-9` and `_`. The button
+metric is 1 of `daily_count`, `days_since`, `last_value` and `hours_since`.
 
 ### Retention
 
@@ -119,26 +126,25 @@ writes a plan only if it has no error.
 
 - The import finds the stored record of a pet by id, then by name. It finds a care
   schedule by id, then by pet and type. An event has to match by id.
-- A record that is not in the document stays.
-- A document with a format number higher than the code is refused.
+- A record that is not in the document stays. A format number higher than the code is refused.
 - A care schedule is exported with no `task_id`. The Home Keeper link makes the task again.
 - The shown types are keyed by pet id in the document.
 - The optional fields are in the export. An import of a document that has none of them
   keeps the fields of the stored event.
 - The sleeps in progress and the night hours are in the export. An import adds a sleep in
   progress only for a pet that has none. The sleep of this install stays.
+- A medicine matches by id, then by pet and name, and an event gets the id of the match.
 
 ## Trade-offs
 
 - Year files keep reads small. A query over many years loads many files.
 - The key of the shown types of a pet comes from the pet name, not from the pet id.
 - Retention is fixed at 1095 days. A setting for it is not built.
-- The note reader accepts only exact formats. A note in another format gets no field.
 
 ## One-way doors
 
 - The storage keys `pawsistant` and `pawsistant_events_YYYY`, and the event keys.
-- The optional fields `quality`, `sleep_kind` and `created_by`, and their values.
-- The meta keys `active_sleep` and `night_hours`.
+- The optional fields `quality`, `sleep_kind`, `created_by` and `medicine_id`, and their values.
+- The meta keys `active_sleep`, `night_hours` and `medicines`, and the `repeat` values.
 - The export format number 1, and the keys of the document.
 - The metric names and the key rules of an event type.

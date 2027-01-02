@@ -123,6 +123,22 @@
           "night_start": "Ночь начинается (час)",
           "night_end": "Ночь заканчивается (час)"
         }
+      },
+      "manage_medicines": {
+        "title": "Лекарства",
+        "description": "Выберите лекарство, чтобы переименовать его, изменить график или удалить. Лекарство добавляется в меню «Лекарство» на карточке. Лекарств: {count}.",
+        "data": {
+          "medicine": "Лекарство"
+        }
+      },
+      "edit_medicine": {
+        "title": "Изменить лекарство",
+        "description": "Прошлые приёмы сохраняют лекарство. Удалённое лекарство сохраняет имя в прошлых приёмах.",
+        "data": {
+          "name": "Название",
+          "repeat": "Повтор",
+          "remove": "Удалить это лекарство"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Цвет должен быть корректным hex-кодом (например, #4CAF50).",
       "invalid_metric": "Метрика кнопки должна быть одной из: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "Название пустое, слишком длинное или уже есть у другого лекарства питомца."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Редактировать типы событий",
         "done": "Готово",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Задать часы ночного сна"
+        "sleep_hours": "Задать часы ночного сна",
+        "manage_medicines": "Управлять лекарствами"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "Один раз",
+        "daily": "Каждый день",
+        "weekly": "Каждую неделю",
+        "biweekly": "Раз в 2 недели",
+        "monthly": "Каждый месяц (тот же день)",
+        "quarterly": "Раз в 3 месяца"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Тип сна",
           "description": "Необязательный тип сна, nap или night."
+        },
+        "medicine": {
+          "name": "Лекарство",
+          "description": "Необязательное лекарство приёма: название или id. Сначала добавьте лекарство через pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Тип сна",
           "description": "Новый тип сна, nap или night. Пустой текст удаляет его."
+        },
+        "medicine": {
+          "name": "Лекарство",
+          "description": "Новое лекарство приёма: название или id. Пустой текст удаляет его."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Собака",
           "description": "Имя собаки."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Добавить лекарство",
+      "description": "Добавляет питомцу лекарство с графиком. Возвращает id лекарства.",
+      "fields": {
+        "dog": {
+          "name": "Собака",
+          "description": "Имя собаки."
+        },
+        "name": {
+          "name": "Название",
+          "description": "Название лекарства, например 3-in-1."
+        },
+        "repeat": {
+          "name": "Повтор",
+          "description": "Как часто питомец получает лекарство."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Изменить лекарство",
+      "description": "Переименовывает лекарство или меняет график.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID лекарства",
+          "description": "Id лекарства."
+        },
+        "name": {
+          "name": "Название",
+          "description": "Новое название."
+        },
+        "repeat": {
+          "name": "Повтор",
+          "description": "Новый график."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Удалить лекарство",
+      "description": "Удаляет лекарство. Прошлые приёмы сохраняют название.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID лекарства",
+          "description": "Id лекарства."
         }
       }
     }

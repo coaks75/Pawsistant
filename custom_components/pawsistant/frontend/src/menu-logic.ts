@@ -1,6 +1,6 @@
 /**
  * Pawsistant Card — the rules of the menus for Food, Pee, Poop and Walk (no DOM).
- * The rules of the Sleep menu are in sleep-logic.ts.
+ * The rules of the Sleep menu are in sleep-logic.ts, of the Medicine menu in medicine-logic.ts.
  *
  * menu-sheet.ts draws a menu and calls these functions. Both cards use the menus.
  *
@@ -15,9 +15,10 @@ import type { HomeAssistant, TimelineEvent } from './types';
 import { T, TP } from './i18n';
 import type { TranslationKey } from './i18n';
 import { cupsAmount } from './event-detail';
+import { isMedicineReady, medicinePart } from './medicine-logic';
 
-export type MenuType = 'food' | 'pee' | 'poop' | 'walk' | 'sleep';
-export const MENU_TYPES: readonly MenuType[] = ['food', 'pee', 'poop', 'walk', 'sleep'];
+export type MenuType = 'food' | 'pee' | 'poop' | 'walk' | 'sleep' | 'medicine';
+export const MENU_TYPES: readonly MenuType[] = ['food', 'pee', 'poop', 'walk', 'sleep', 'medicine'];
 export const POOP_QUALITIES = ['firm', 'normal', 'soft', 'diarrhea'] as const;
 export const WALK_PICKS = [10, 15, 20, 30];
 export const WHOLE_CUPS = [0, 1, 2, 3];
@@ -50,6 +51,13 @@ export interface MenuChoice {
   /** Sleep: the action, and the start of a past sleep (time is then its end). */
   action?: 'asleep' | 'woke' | 'undo' | 'past' | null;
   start?: Date | null;
+  /** Medicine: the picked medicine, or a new one (name and repeat) when adding. */
+  medicineId?: string | null;
+  adding?: boolean;
+  newName?: string;
+  repeat?: string | null;
+  /** An edit can keep a dose with no medicine. */
+  medicineOptional?: boolean;
 }
 
 /** What a menu saves. */
@@ -60,6 +68,9 @@ export interface MenuEntry {
   /** Sleep: what to do, and the kind of a past sleep. */
   action?: 'asleep' | 'woke' | 'undo' | 'past';
   sleepKind?: string;
+  /** Medicine: the medicine of the dose, or a new medicine to add first. */
+  medicineId?: string;
+  newMedicine?: { name: string; repeat: string };
 }
 
 /** The last event of a type, as the Most Recent sensor gives it. */
@@ -70,6 +81,8 @@ export interface LastEvent {
   created_by_name?: string;
   note?: string;
   event_id?: string;
+  /** Medicine: the name of the medicine. */
+  medicine?: string;
 }
 
 /* ── Reading a choice ───────────────────────────────────────────────── */
@@ -87,6 +100,8 @@ export function isReady(type: MenuType, c: MenuChoice): boolean {
       return true;
     case 'sleep':
       return !!c.action && (c.action !== 'past' || !!c.start);
+    case 'medicine':
+      return isMedicineReady(c);
     case 'poop':
       return !!c.quality && (POOP_QUALITIES as readonly string[]).includes(c.quality);
     case 'walk':
@@ -105,6 +120,8 @@ export function entryOf(type: MenuType, c: MenuChoice): MenuEntry {
     case 'pee':
     case 'sleep': // The Sleep menu saves with sleepEntry (sleep-logic.ts).
       return { iso: c.time.toISOString() };
+    case 'medicine':
+      return { iso: c.time.toISOString(), ...medicinePart(c) };
     case 'poop':
       return {
         iso: c.time.toISOString(),
@@ -192,16 +209,18 @@ export function stepMinutes(minutes: number | null | undefined, delta: number): 
 export type MenuProblem = 'future' | 'duplicate' | null;
 
 /**
- * Refuse a time in the future, and a second entry of the type in the same minute.
+ * Refuse a time in the future, and a second entry of the type in the same minute (not
+ * for Medicine).
  * *others* are the times (ISO) of the entries of the type that the card knows, without
  * the entry that an edit changes.
  */
 export function checkEntry(type: MenuType, c: MenuChoice, entry: MenuEntry, others: string[], now: Date): MenuProblem {
   // For a walk, the end is in the menu. It must not be in the future.
   if (c.time.getTime() > now.getTime() + FUTURE_SLACK_MS) return 'future';
+  // Doses of 2 medicines are often given at the same minute.
+  if (type === 'medicine') return null;
   const minute = minuteOf(entry.iso);
   if (others.some((iso) => minuteOf(iso) === minute)) return 'duplicate';
-  void type;
   return null;
 }
 
@@ -281,6 +300,7 @@ export function lastText(type: MenuType, last: LastEvent, o: TextOpts = {}): str
     const q = last.quality || qualityOfValue(v);
     if (q) parts.push(qualityText(q));
   }
+  if (type === 'medicine' && last.medicine) parts.push(last.medicine);
   if (last.created_by_name) parts.push(last.created_by_name);
   return parts.join(', ');
 }
@@ -306,6 +326,7 @@ export function lastEventOf(hass: HomeAssistant | null | undefined, dog: string,
       created_by_name: typeof a.created_by_name === 'string' ? a.created_by_name : undefined,
       note: typeof a.note === 'string' ? a.note : undefined,
       event_id: typeof a.event_id === 'string' ? a.event_id : undefined,
+      medicine: typeof a.medicine === 'string' ? a.medicine : undefined,
     };
   }
   return null;

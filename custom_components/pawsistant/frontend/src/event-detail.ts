@@ -5,6 +5,7 @@
  * timeline-render.ts). The row comes from the backend (event_rows.py):
  *
  *  - `quality` (poop) and `sleep_kind` (sleep) are optional fields of the event.
+ *  - `medicine` is the name of the medicine of a dose.
  *  - `created_by_name` is the name of the person who logged it.
  *  - `note_repeats` is true when the note only states those details. Then the row
  *    shows the details in place of the note, and the note proves what the value
@@ -65,6 +66,7 @@ export function eventDetail(ev: TimelineEvent): string {
     // A sleep with a kind has its length in minutes as the value.
     parts.push(value !== null && value > 0 ? `${kind}, ${durationText(value)}` : kind);
   }
+  if (ev.type === 'medicine' && ev.medicine) parts.push(ev.medicine);
   if (ev.created_by_name) parts.push(ev.created_by_name);
   return parts.join(' · ');
 }

@@ -65,6 +65,7 @@ from .const import (
 )
 from .event_fields import FIELD_KEYS, fields_from_note, keep_poop_in_step
 from .sleep import ACTIVE_SLEEP_KEY, NIGHT_HOURS_KEY, night_hours
+from .medicines import MEDICINES_KEY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -417,6 +418,11 @@ class PawsistantStore:
         name = self._meta["dogs"][dog_id].get("name", dog_id)
         del self._meta["dogs"][dog_id]
         self._meta.get(ACTIVE_SLEEP_KEY, {}).pop(dog_id, None)
+        for med_id in [
+            mid for mid, med in self._meta.get(MEDICINES_KEY, {}).items()
+            if med.get("dog_id") == dog_id
+        ]:
+            del self._meta[MEDICINES_KEY][med_id]
 
         # Ensure all known years are loaded so we can scrub events completely
         for year in self._meta.get("known_years", []):
@@ -1063,6 +1069,57 @@ class PawsistantStore:
         await self._save_meta()
 
     # -----------------------------------------------------------------------
+    # Medicines (the rules are in medicines.py)
+    # -----------------------------------------------------------------------
+
+    def get_medicines(self) -> dict[str, dict[str, Any]]:
+        """Return every medicine of every pet, the removed ones too, keyed by id."""
+        return {
+            med_id: dict(med)
+            for med_id, med in self._meta.get(MEDICINES_KEY, {}).items()
+            if isinstance(med, dict)
+        }
+
+    def medicine_names(self) -> dict[str, str]:
+        """Return ``{medicine_id: name}``, for the rows of the event log."""
+        return {med_id: str(med.get("name", "")) for med_id, med in self.get_medicines().items()}
+
+    async def add_medicine(self, dog_id: str, name: str, repeat: str) -> str:
+        """Add a medicine to a pet and return its id."""
+        med_id = str(uuid.uuid4())
+        self._meta.setdefault(MEDICINES_KEY, {})[med_id] = {
+            "dog_id": dog_id,
+            "name": name,
+            "repeat": repeat,
+        }
+        await self._save_meta()
+        return med_id
+
+    async def update_medicine(
+        self,
+        med_id: str,
+        *,
+        name: str | None = None,
+        repeat: str | None = None,
+        archived: bool | None = None,
+    ) -> dict[str, Any] | None:
+        """Change a medicine. Return it, or None if there is no such medicine."""
+        med = self._meta.get(MEDICINES_KEY, {}).get(med_id)
+        if med is None:
+            return None
+        if name is not None:
+            med["name"] = name
+        if repeat is not None:
+            med["repeat"] = repeat
+        if archived is not None:
+            if archived:
+                med["archived"] = True
+            else:
+                med.pop("archived", None)
+        await self._save_meta()
+        return dict(med)
+
+    # -----------------------------------------------------------------------
     # Export and import (Home Keeper's combined export, see import_export.py)
     # -----------------------------------------------------------------------
 
@@ -1097,6 +1154,7 @@ class PawsistantStore:
             },
             "shown_types": shown,
             "active_sleep": self.get_active_sleeps(),
+            "medicines": self.get_medicines(),
             "night_hours": (
                 dict(self._meta[NIGHT_HOURS_KEY]) if NIGHT_HOURS_KEY in self._meta else None
             ),
@@ -1149,6 +1207,8 @@ class PawsistantStore:
         for dog_id, types in plan.shown_types.items():
             meta[self._shown_types_key(str(dogs[dog_id]["name"]))] = list(types)
 
+        for med_id, med in plan.medicines.items():
+            meta.setdefault(MEDICINES_KEY, {})[med_id] = dict(med)
         for dog_id, active in plan.active_sleep.items():
             meta.setdefault(ACTIVE_SLEEP_KEY, {})[dog_id] = dict(active)
         if plan.night_hours is not None:

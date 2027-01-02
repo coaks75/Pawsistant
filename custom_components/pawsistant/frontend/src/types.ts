@@ -51,6 +51,9 @@ export interface TimelineEvent {
   /** Optional fields of the event, and who logged it (see event-detail.ts). */
   quality?: string;
   sleep_kind?: string;
+  /** Medicine: the id and the name of the medicine. */
+  medicine_id?: string;
+  medicine?: string;
   created_by_name?: string;
   /** True when the note only repeats the fields above. */
   note_repeats?: boolean;

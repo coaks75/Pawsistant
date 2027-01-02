@@ -42,6 +42,7 @@ SERVICES: dict[str, Any] = yaml.safe_load(SERVICES_YAML.read_text(encoding="utf-
 SELECT_OPTIONS = {
     "event_type": set(DEFAULT_EVENT_TYPES),
     "metric": set(VALID_BUTTON_METRICS),
+    "repeat": {"once", "daily", "weekly", "biweekly", "monthly", "quarterly"},
 }
 
 # A valid sample value for each field of each service. A function takes the test
@@ -56,6 +57,8 @@ SAMPLES: dict[str, dict[str, Any]] = {
         "timestamp": "2026-01-05T08:00:00+00:00",
         "quality": "soft",
         "sleep_kind": "nap",
+        # Used only by a medicine dose; _setup adds this medicine.
+        "medicine": "Heartworm",
     },
     "delete_event": {"event_id": lambda ctx: ctx["event_id"]},
     "update_event": {
@@ -65,6 +68,7 @@ SAMPLES: dict[str, dict[str, Any]] = {
         "value": 2.0,
         "quality": "firm",
         "sleep_kind": "night",
+        "medicine": "Heartworm",
     },
     "add_dog": {
         "name": "Rex",
@@ -107,6 +111,13 @@ SAMPLES: dict[str, dict[str, Any]] = {
         "note": "sample",
     },
     "cancel_sleep": {"dog": "Buddy"},
+    "add_medicine": {"dog": "Buddy", "name": "Flea drops", "repeat": "monthly"},
+    "update_medicine": {
+        "medicine_id": lambda ctx: ctx["medicine_id"],
+        "name": "Heartworm chew",
+        "repeat": "quarterly",
+    },
+    "remove_medicine": {"medicine_id": lambda ctx: ctx["medicine_id"]},
     "update_supply": {
         "event_type": "roll",
         "stock": 3,
@@ -178,6 +189,7 @@ async def _setup(hass, home_keeper: bool = False) -> dict[str, Any]:
     event = await store.add_event(dog_id=dog_id, event_type="walk")
     now = dt_util.now()
     await store.set_active_sleep(dog_id, (now - timedelta(hours=2)).isoformat(), None)
+    medicine_id = await store.add_medicine(dog_id, "Heartworm", "monthly")
     await hass.services.async_call(
         DOMAIN,
         "add_event_type",
@@ -202,6 +214,7 @@ async def _setup(hass, home_keeper: bool = False) -> dict[str, Any]:
     )
     return {
         "event_id": event["id"],
+        "medicine_id": medicine_id,
         "files_dir": hass.config.path(".storage", "home_keeper_import_export", "t"),
         "export": export,
         "sleep_start": (now - timedelta(hours=3)).isoformat(),

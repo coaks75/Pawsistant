@@ -214,6 +214,9 @@ async def async_get_config_entry_diagnostics(
             for dog_id, active in store.get_active_sleeps().items()
         },
         "night_hours": list(store.get_night_hours()),
+        "medicine_count": sum(
+            1 for med in store.get_medicines().values() if not med.get("archived")
+        ),
         "card_registration": _card_registration(hass, card_file),
     }
 

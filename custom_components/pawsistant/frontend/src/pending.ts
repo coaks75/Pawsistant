@@ -31,6 +31,9 @@ export interface PendingEntry {
   /** Set by a menu: the amount, the minutes or the poop value, and the poop quality. */
   value?: number;
   quality?: string;
+  /** Set by the Medicine menu: the id and the name of the medicine. */
+  medicineId?: string;
+  medicineName?: string;
   state: PendingState;
   /** The id Home Assistant gave, once saved. */
   eventId?: string | null;
@@ -80,7 +83,10 @@ export class PendingLog {
 
   /** Add an entry and send it. */
   add(
-    spec: { dog: string; type: string; iso: string; note?: string; value?: number; quality?: string },
+    spec: {
+      dog: string; type: string; iso: string; note?: string; value?: number; quality?: string;
+      medicineId?: string; medicineName?: string;
+    },
     hooks: PendingHooks = {},
   ): PendingEntry {
     const entry: PendingEntry = { id: `pending-${++this.seq}`, state: 'saving', ...spec };
@@ -163,6 +169,7 @@ export class PendingLog {
     if (entry.note) extra['note'] = entry.note;
     if (entry.value !== undefined) extra['value'] = entry.value;
     if (entry.quality) extra['quality'] = entry.quality;
+    if (entry.medicineId) extra['medicine'] = entry.medicineId;
     logEventWithId(hass, entry.dog, entry.type, extra).then(
       // A late answer still counts, also from an older try.
       (eventId) => this.settle(slot, eventId),
@@ -313,6 +320,8 @@ function toRow(e: PendingEntry, timeZone?: string): TimelineEvent {
   };
   if (e.value !== undefined) row.value = e.value;
   if (e.quality) row.quality = e.quality;
+  if (e.medicineId) row.medicine_id = e.medicineId;
+  if (e.medicineName) row.medicine = e.medicineName;
   if (e.state !== 'saved') row.pending = { id: e.id, state: e.state };
   return row;
 }

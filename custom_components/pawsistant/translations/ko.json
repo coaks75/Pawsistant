@@ -123,6 +123,22 @@
           "night_start": "밤 시작 (시)",
           "night_end": "밤 종료 (시)"
         }
+      },
+      "manage_medicines": {
+        "title": "약",
+        "description": "이름을 바꾸거나 일정을 바꾸거나 삭제할 약을 고르세요. 약은 카드의 약 메뉴에서 추가합니다. 약: {count}.",
+        "data": {
+          "medicine": "약"
+        }
+      },
+      "edit_medicine": {
+        "title": "약 편집",
+        "description": "지난 투약은 약을 유지합니다. 삭제한 약도 지난 투약에서는 이름을 유지합니다.",
+        "data": {
+          "name": "이름",
+          "repeat": "반복",
+          "remove": "이 약 삭제"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "색상은 유효한 hex 코드여야 합니다 (예: #4CAF50).",
       "invalid_metric": "버튼 메트릭은 daily_count, days_since, last_value, hours_since 중 하나여야 합니다.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "이름이 비어 있거나 너무 길거나 반려동물의 다른 약과 같습니다."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "이벤트 유형 편집",
         "done": "완료",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "밤잠 시간 설정"
+        "sleep_hours": "밤잠 시간 설정",
+        "manage_medicines": "약 관리"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "한 번",
+        "daily": "매일",
+        "weekly": "매주",
+        "biweekly": "2주마다",
+        "monthly": "매월 (같은 날)",
+        "quarterly": "3개월마다"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "수면 종류",
           "description": "수면 종류(선택), nap 또는 night."
+        },
+        "medicine": {
+          "name": "약",
+          "description": "투약의 선택 약: 이름 또는 id. 먼저 pawsistant.add_medicine으로 약을 추가하세요."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "수면 종류",
           "description": "새 수면 종류, nap 또는 night. 빈 텍스트는 이를 제거합니다."
+        },
+        "medicine": {
+          "name": "약",
+          "description": "투약의 새 약: 이름 또는 id. 빈 텍스트는 약을 지웁니다."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "강아지",
           "description": "강아지 이름."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "약 추가",
+      "description": "반려동물에게 일정과 함께 약을 추가합니다. 약 id를 반환합니다.",
+      "fields": {
+        "dog": {
+          "name": "강아지",
+          "description": "강아지 이름."
+        },
+        "name": {
+          "name": "이름",
+          "description": "약 이름 (예: 3-in-1)."
+        },
+        "repeat": {
+          "name": "반복",
+          "description": "반려동물이 약을 받는 빈도."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "약 업데이트",
+      "description": "약 이름이나 일정을 바꿉니다.",
+      "fields": {
+        "medicine_id": {
+          "name": "약 ID",
+          "description": "약의 id."
+        },
+        "name": {
+          "name": "이름",
+          "description": "새 이름."
+        },
+        "repeat": {
+          "name": "반복",
+          "description": "새 일정."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "약 삭제",
+      "description": "약을 삭제합니다. 지난 투약은 이름을 유지합니다.",
+      "fields": {
+        "medicine_id": {
+          "name": "약 ID",
+          "description": "약의 id."
         }
       }
     }

@@ -123,6 +123,22 @@
           "night_start": "Natten börjar (timme)",
           "night_end": "Natten slutar (timme)"
         }
+      },
+      "manage_medicines": {
+        "title": "Läkemedel",
+        "description": "Välj ett läkemedel att byta namn på, ändra schema för eller ta bort. Lägg till ett läkemedel i Läkemedel-menyn på ett kort. Läkemedel: {count}.",
+        "data": {
+          "medicine": "Läkemedel"
+        }
+      },
+      "edit_medicine": {
+        "title": "Redigera läkemedel",
+        "description": "Tidigare doser behåller läkemedlet. Ett borttaget läkemedel behåller sitt namn på tidigare doser.",
+        "data": {
+          "name": "Namn",
+          "repeat": "Upprepa",
+          "remove": "Ta bort det här läkemedlet"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Färgen måste vara en giltig hexkod (t.ex. #4CAF50).",
       "invalid_metric": "Knappmetriken måste vara en av: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "Namnet är tomt, för långt eller används av ett annat läkemedel för djuret."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Redigera händelsetyper",
         "done": "Klar",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Ställ in nattsömnens timmar"
+        "sleep_hours": "Ställ in nattsömnens timmar",
+        "manage_medicines": "Hantera läkemedel"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "En gång",
+        "daily": "Varje dag",
+        "weekly": "Varje vecka",
+        "biweekly": "Varannan vecka",
+        "monthly": "Varje månad (samma dag)",
+        "quarterly": "Var 3:e månad"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Typ av sömn",
           "description": "Valfri typ av sömn, nap eller night."
+        },
+        "medicine": {
+          "name": "Läkemedel",
+          "description": "Valfritt läkemedel för en dos: namn eller id. Lägg först till läkemedlet med pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Typ av sömn",
           "description": "Ny typ av sömn, nap eller night. En tom text tar bort den."
+        },
+        "medicine": {
+          "name": "Läkemedel",
+          "description": "Nytt läkemedel för en dos: namn eller id. En tom text tar bort det."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Hund",
           "description": "Hundens namn."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Lägg till läkemedel",
+      "description": "Lägger till ett läkemedel med schema för ett djur. Returnerar läkemedlets id.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Hundens namn."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Läkemedlets namn, till exempel 3-in-1."
+        },
+        "repeat": {
+          "name": "Upprepa",
+          "description": "Hur ofta djuret får läkemedlet."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Uppdatera läkemedel",
+      "description": "Byter namn på ett läkemedel eller ändrar schemat.",
+      "fields": {
+        "medicine_id": {
+          "name": "Läkemedels-ID",
+          "description": "Läkemedlets id."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Ett nytt namn."
+        },
+        "repeat": {
+          "name": "Upprepa",
+          "description": "Ett nytt schema."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Ta bort läkemedel",
+      "description": "Tar bort ett läkemedel. Tidigare doser behåller namnet.",
+      "fields": {
+        "medicine_id": {
+          "name": "Läkemedels-ID",
+          "description": "Läkemedlets id."
         }
       }
     }

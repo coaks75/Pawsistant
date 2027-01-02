@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: d1decd8c286c
+source_hash: 8ffd6c847a2e
 ---
 
 # Frontend
@@ -50,7 +50,7 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 - The sensors give the registry, the metrics and the shown types as attributes.
 - The event log reads a page of events with the websocket command `pawsistant/get_events`.
   It loads more when the user scrolls.
-- A row can have `quality`, `sleep_kind`, `created_by_name` and `note_repeats`. The row
+- A row can have `quality`, `sleep_kind`, `medicine`, `created_by_name` and `note_repeats`. The row
   shows these details. It shows the note too, unless `note_repeats` is true. The card
   reads an amount from the value only when `note_repeats` is true.
 - A tap or a hold calls `log_event`. The forms call `log_event` and `update_event`. A
@@ -77,18 +77,24 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 | `menu-sheet.ts` | The menu sheet. It is on `document.body` in its own shadow root |
 | `menu-open.ts` | Opens a log or edit menu for a card. A log saves through the pending log |
 | `sleep-logic.ts` | The rules and texts of the Sleep menu, and the sleep state from its sensor. No DOM |
+| `medicine-logic.ts` | The rules and texts of the Medicine menu, and the medicines from their sensor. No DOM |
 | `i18n/` | `en.ts` is the typed source. Each locale is a dictionary of the same keys |
 
-A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop, Walk and
-Sleep open a menu on a tap. A hold opens it too, except for Pee. The menu reads the last
+A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop, Walk, Sleep and
+Medicine open a menu on a tap. A hold opens it too, except for Pee. The menu reads the last
 event from the most recent sensor. It refuses a future time and a second event of a type in
-the same minute. The edit button of a row of these types opens the same menu. The card sends
-a haptic event, which the Companion app turns into device haptics.
+the same minute, except for 2 medicine doses. The edit button of a row of these types opens
+the same menu. The card sends a haptic event, which the Companion app turns into device
+haptics.
 
 The Sleep menu shows Fell asleep and Woke up at all times, with nothing picked. It reads the
 sleep state sensor and checks a choice at once, so a wake-up with no sleep in progress shows
 its reason before Save. Fell asleep, Woke up and Undo call the sleep services. A past sleep
 goes through the pending log.
+
+The Medicine menu lists the medicines of the pet from the medicine next due sensor, each with
+its due day. A new dose needs a medicine. **New medicine** asks for a name and a repeat, and
+`add_medicine` runs on Save, before the dose. A name that the pet has shows its reason at once.
 
 ### Language
 

@@ -75,6 +75,14 @@ log_event:
           options:
             - nap
             - night
+    medicine:
+      name: Medicine
+      description: >
+        Optional medicine of a medicine dose: its name or its id. Add the medicine with
+        pawsistant.add_medicine first.
+      required: false
+      selector:
+        text:
 
 delete_event:
   name: Delete Event
@@ -145,6 +153,13 @@ update_event:
           options:
             - nap
             - night
+    medicine:
+      name: Medicine
+      description: >
+        New medicine of a medicine dose: its name or its id. An empty text removes it.
+      required: false
+      selector:
+        text:
 
 add_dog:
   name: Add Pet
@@ -556,6 +571,82 @@ cancel_sleep:
     dog:
       name: Dog
       description: The name of the dog.
+      required: true
+      selector:
+        text:
+
+add_medicine:
+  name: Add medicine
+  description: >
+    Add a medicine to a pet, with its schedule. Returns the id of the medicine.
+  fields:
+    dog:
+      name: Dog
+      description: The name of the dog.
+      required: true
+      selector:
+        text:
+    name:
+      name: Name
+      description: The name of the medicine, such as 3-in-1.
+      required: true
+      selector:
+        text:
+    repeat:
+      name: Repeat
+      description: How often the pet gets the medicine.
+      required: true
+      selector:
+        select:
+          translation_key: medicine_repeat
+          options:
+            - once
+            - daily
+            - weekly
+            - biweekly
+            - monthly
+            - quarterly
+
+update_medicine:
+  name: Update medicine
+  description: >
+    Rename a medicine or change its schedule.
+  fields:
+    medicine_id:
+      name: Medicine ID
+      description: The id of the medicine.
+      required: true
+      selector:
+        text:
+    name:
+      name: Name
+      description: A new name.
+      required: false
+      selector:
+        text:
+    repeat:
+      name: Repeat
+      description: A new schedule.
+      required: false
+      selector:
+        select:
+          translation_key: medicine_repeat
+          options:
+            - once
+            - daily
+            - weekly
+            - biweekly
+            - monthly
+            - quarterly
+
+remove_medicine:
+  name: Remove medicine
+  description: >
+    Remove a medicine. Its past doses keep the name.
+  fields:
+    medicine_id:
+      name: Medicine ID
+      description: The id of the medicine.
       required: true
       selector:
         text:

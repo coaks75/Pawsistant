@@ -1,5 +1,5 @@
 /**
- * Pawsistant Card — the menu sheet for Food, Pee, Poop, Walk and Sleep.
+ * Pawsistant Card — the menu sheet for Food, Pee, Poop, Walk, Sleep and Medicine.
  *
  * Both cards open it from their buttons, and from the edit button of a row. It is a
  * bottom sheet on a phone and a dialog on a wide screen: a header pill with a round
@@ -10,9 +10,10 @@
  * card (overflow, transforms) cannot clip it. The theme variables of Home Assistant
  * still reach it, because they are set on the page.
  *
- * The rules are in menu-logic.ts, and for Sleep in sleep-logic.ts. The Sleep menu
- * checks its choice at once and shows the reason, because a wrong sleep is hard to see
- * later (for example, Woke up when the pet is not marked asleep).
+ * The rules are in menu-logic.ts, for Sleep in sleep-logic.ts and for Medicine in
+ * medicine-logic.ts. The Sleep menu checks its choice at once and shows the reason,
+ * because a wrong sleep is hard to see later (for example, Woke up when the pet is not
+ * marked asleep). The Medicine menu checks a new name at once in the same way.
  */
 
 import { T } from './i18n';
@@ -30,6 +31,11 @@ import {
   sleepStatusText, sleepWhat,
 } from './sleep-logic';
 import type { SleepAction, SleepInfo } from './sleep-logic';
+import {
+  REPEATS, checkName, dueText, editMedicineChoice, initialMedicineChoice, medicineName, nameProblemText,
+  pickMedicine, repeatText,
+} from './medicine-logic';
+import type { MedicineItem } from './medicine-logic';
 
 /** How long "Saved ✓" shows before the sheet closes. */
 export const SAVED_MS = 1500;
@@ -43,6 +49,8 @@ export interface MenuEdit {
   quality?: string;
   /** True when the note only repeats the details. A change of the details clears it. */
   noteRepeats?: boolean;
+  /** Medicine: the medicine of the dose. */
+  medicineId?: string;
 }
 
 /** What Save sends. `note: ''` clears a note that no longer matches the details. */
@@ -65,6 +73,8 @@ export interface MenuOptions {
   /** Sleep: the sleep state of the pet, and its name for the reasons. */
   sleep?: SleepInfo | null;
   dogName?: string;
+  /** Medicine: the medicines of the pet. */
+  medicines?: MedicineItem[];
   /** The clock, for tests. */
   now?: () => Date;
 }
@@ -92,9 +102,12 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   const now = opts.now || (() => new Date());
   const text: TextOpts = { lang: opts.lang };
   const { type, edit } = opts;
+  const medicines = opts.medicines || [];
   const choice: MenuChoice = type === 'sleep'
     ? (edit ? editSleepChoice(edit) : initialSleepChoice(now()))
-    : (edit ? editChoice(type, edit) : initialChoice(type, opts.last, now()));
+    : type === 'medicine'
+      ? (edit ? editMedicineChoice(edit) : initialMedicineChoice(medicines, now()))
+      : (edit ? editChoice(type, edit) : initialChoice(type, opts.last, now()));
   const startChoice: MenuChoice = { ...choice };
   let state: SaveState = 'idle';
   let problem = '';
@@ -102,7 +115,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   const host = document.createElement('div');
   host.className = 'pawsistant-menu-host';
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${MENU_STYLES}</style>${sheetHTML(opts, choice, text)}`;
+  root.innerHTML = `<style>${MENU_STYLES}</style>${sheetHTML(opts, choice, text, medicines)}`;
   document.body.appendChild(host);
 
   const $ = <E extends Element = HTMLElement>(sel: string): E => root.querySelector<E>(sel)!;
@@ -115,6 +128,9 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   const startInput = root.querySelector<HTMLInputElement>('.start-input');
   const startLabel = root.querySelector<HTMLElement>('.start-label');
   const timeLabel = root.querySelector<HTMLElement>('.time-label');
+  // Medicine only: the form of a new medicine.
+  const newMed = root.querySelector<HTMLElement>('.new-med');
+  const nameInput = root.querySelector<HTMLInputElement>('.med-name-input');
 
   let resolveFn: (v: MenuSave | null) => void = () => {};
   const done = new Promise<MenuSave | null>((r) => { resolveFn = r; });
@@ -136,10 +152,20 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
 
   /* ── Drawing the state ─────────────────────────────────────────────── */
 
-  /** The reason a Sleep choice cannot be saved: checked at once, not only on Save. */
-  const sleepProblem = (): string => (type === 'sleep' && state === 'idle'
-    ? sleepProblemText(checkSleep(choice, opts.sleep ?? null, opts.others, now()), opts.sleep ?? null, opts.dogName || '', text)
-    : '');
+  /**
+   * The reason a Sleep choice or a new medicine name cannot be saved: checked at once,
+   * not only on Save.
+   */
+  const liveProblem = (): string => {
+    if (state !== 'idle') return '';
+    if (type === 'sleep') {
+      return sleepProblemText(checkSleep(choice, opts.sleep ?? null, opts.others, now()), opts.sleep ?? null, opts.dogName || '', text);
+    }
+    if (type === 'medicine' && choice.adding) {
+      return nameProblemText(checkName(choice.newName, medicines), opts.dogName || '');
+    }
+    return '';
+  };
 
   const drawSleep = (): void => {
     const past = choice.action === 'past';
@@ -162,6 +188,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
 
   const update = (): void => {
     if (type === 'sleep') drawSleep();
+    if (newMed) newMed.hidden = !choice.adding;
     root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => {
       const on = isPicked(b.dataset.pick!, b.dataset.val!, choice);
       b.classList.toggle('on', on);
@@ -173,7 +200,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     const ready = isReady(type, choice);
     const hint = $('.hint');
     hint.hidden = ready || state !== 'idle';
-    const shown = problem || sleepProblem();
+    const shown = problem || liveProblem();
     const err = $('.error');
     err.textContent = shown;
     err.hidden = !shown;
@@ -184,7 +211,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     const label = saveBtn.querySelector('.save-text')!;
     const what = !ready ? ''
       : type === 'sleep' ? sleepWhat(choice, opts.sleep ?? null, text)
-        : whatText(type, choice, opts.label, text);
+        : whatText(type, choice, type === 'medicine' ? medicineName(choice, medicines, opts.label) : opts.label, text);
     if (state === 'saving') label.textContent = T('menu.saving');
     else if (state === 'saved') label.textContent = T('menu.saved', { what });
     else if (!ready) label.textContent = T('menu.save_disabled');
@@ -206,6 +233,12 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
       fireHaptic(host, 'selection');
       changed();
     });
+  });
+
+  nameInput?.addEventListener('input', () => {
+    if (state !== 'idle') return;
+    choice.newName = nameInput.value;
+    changed();
   });
 
   timeBtn.addEventListener('click', () => {
@@ -256,7 +289,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     if (state !== 'idle' || !isReady(type, choice)) return;
     let entry: MenuSave;
     if (type === 'sleep') {
-      const reason = sleepProblem();
+      const reason = liveProblem();
       if (reason) {
         problem = reason;
         fireHaptic(host, 'failure');
@@ -265,6 +298,13 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
       }
       entry = sleepEntry(choice, opts.sleep ?? null);
     } else {
+      const reason = liveProblem();
+      if (reason) {
+        problem = reason;
+        fireHaptic(host, 'failure');
+        update();
+        return;
+      }
       entry = entryOf(type, choice);
       const found = checkEntry(type, choice, entry, opts.others, now());
       if (found) {
@@ -291,11 +331,14 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
         if (closed) return;
         // A new entry of the pending log stays in the log with Retry. A sleep action
         // (Fell asleep, Woke up, Undo) and an edit are not in the log: try again here.
-        const pendingEntry = !edit && (type !== 'sleep' || entry.action === 'past');
+        // A new medicine that was not added leaves no entry: try again here too.
+        const notAdded = !!entry.newMedicine;
+        const pendingEntry = !edit && !notAdded && (type !== 'sleep' || entry.action === 'past');
         state = pendingEntry ? 'failed' : 'idle';
         const msg = (err as { message?: string })?.message || '';
-        problem = edit ? T('menu.err_update', { msg })
-          : pendingEntry ? T('menu.err_failed') : T('sleep.err_failed', { msg });
+        problem = notAdded ? T('med.err_add', { msg })
+          : edit ? T('menu.err_update', { msg })
+            : pendingEntry ? T('menu.err_failed') : T('sleep.err_failed', { msg });
         fireHaptic(host, 'failure');
         update();
       },
@@ -339,6 +382,8 @@ function isPicked(kind: string, val: string, c: MenuChoice): boolean {
     case 'quality': return c.quality === val;
     case 'minutes': return c.minutes === Number(val);
     case 'sleep': return c.action === val;
+    case 'med': return val === '+new' ? !!c.adding : !c.adding && c.medicineId === val;
+    case 'repeat': return c.repeat === val;
     default: return false;
   }
 }
@@ -375,6 +420,12 @@ function pick(kind: string, val: string, c: MenuChoice): void {
     case 'sleep':
       pickSleepAction(c, val as SleepAction);
       break;
+    case 'med':
+      pickMedicine(c, val);
+      break;
+    case 'repeat':
+      c.repeat = val;
+      break;
   }
 }
 
@@ -382,6 +433,7 @@ function detailsChanged(type: MenuType, a: MenuChoice, b: MenuChoice): boolean {
   if (type === 'food') return a.didntEat !== b.didntEat || a.whole !== b.whole || a.quarter !== b.quarter;
   if (type === 'poop') return a.quality !== b.quality;
   if (type === 'walk') return a.minutes !== b.minutes;
+  if (type === 'medicine') return !!b.adding || a.medicineId !== b.medicineId;
   if (type === 'sleep') return a.start?.getTime() !== b.start?.getTime() || a.time.getTime() !== b.time.getTime();
   return false;
 }
@@ -419,6 +471,23 @@ function sleepTimesHTML(c: MenuChoice, text: TextOpts): string {
     <div class="label time-label" hidden></div>`;
 }
 
+/** The medicines of the pet, each with its due day, and the form of a new medicine. */
+function medicineChoicesHTML(items: MedicineItem[], text: TextOpts): string {
+  const meds = items.map((m) => chip('med', m.id,
+    `<span class="ico" aria-hidden="true">💊</span><span class="med-text"><span class="med-name">${_escapeHTML(m.name)}</span>`
+    + `<span class="med-due">${_escapeHTML(dueText(m, text))}</span></span>`, 'wide')).join('');
+  return `
+    <div class="label">${T('med.which')}</div>
+    ${meds}
+    ${chip('med', '+new', `<span class="ico" aria-hidden="true">＋</span>${T('med.new')}`, 'wide')}
+    <div class="new-med" hidden>
+      <label class="label" for="pm-med-name">${T('med.name')}</label>
+      <input type="text" id="pm-med-name" class="med-name-input" autocomplete="off" placeholder="${_escapeHTML(T('med.name_placeholder'))}">
+      <div class="label">${T('med.repeat')}</div>
+      <div class="row two">${REPEATS.map((r) => chip('repeat', r, _escapeHTML(repeatText(r)))).join('')}</div>
+    </div>`;
+}
+
 function choicesHTML(type: MenuType): string {
   if (type === 'food') {
     return `
@@ -444,7 +513,7 @@ function choicesHTML(type: MenuType): string {
   return '';
 }
 
-function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts): string {
+function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts, medicines: MedicineItem[]): string {
   const title = opts.edit
     ? T('menu.edit_title', { label: opts.label })
     : opts.label;
@@ -472,7 +541,7 @@ function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts): string {
         <span class="round" aria-hidden="true">🕒</span><span class="time-text">${_escapeHTML(longTime(c.time, text))}</span>
       </button>
       <input type="datetime-local" class="time-input" hidden aria-label="${T('menu.time_label')}">
-      ${choicesHTML(opts.type)}
+      ${opts.type === 'medicine' ? medicineChoicesHTML(medicines, text) : choicesHTML(opts.type)}
       <div class="hint">${T('menu.pick_hint')}</div>
       <div class="error" role="alert" hidden></div>
       <button type="button" class="pill save" disabled>
@@ -534,7 +603,7 @@ const MENU_STYLES = `
   .last { font-size: 15px; }
   .label { font-weight: 600; font-size: 15px; }
   .time { width: 100%; }
-  .time-input {
+  .time-input, .med-name-input {
     box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 14px;
     border-radius: 16px; border: 1px solid var(--divider-color, #ccc);
     background: var(--ha-card-background, var(--card-background-color, #fff));
@@ -560,6 +629,10 @@ const MENU_STYLES = `
   }
   .chip.wide { justify-content: flex-start; padding-left: 8px; }
   .chip.frac { font-size: 26px; }
+  .med-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left; }
+  .med-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .med-due { font-size: 14px; font-weight: 400; opacity: 0.8; }
+  .new-med { display: flex; flex-direction: column; gap: 12px; }
   .q-firm::before, .q-soft::before {
     content: ''; width: 18px; height: 18px; border-radius: 50%;
     border: 2px solid currentColor; box-sizing: border-box;

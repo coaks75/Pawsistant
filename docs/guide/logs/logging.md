@@ -18,8 +18,8 @@ Each button of the card or of the button card is 1 event type.
 | Tap | Opens the log form. Select **Log Event** to save |
 | Hold for half a second | Logs the event at once, at the current time |
 
-Food, Pee, Poop, Walk and Sleep open a menu instead. See [Menus](#menus) and
-[Sleep](#sleep).
+Food, Pee, Poop, Walk, Sleep and Medicine open a menu instead. See [Menus](#menus),
+[Sleep](#sleep) and [Medicine](#medicine).
 
 ![The log form with the time slider and a note](../../images/log-form.png)
 
@@ -78,6 +78,35 @@ The menu shows the reason, and Save stays grey, when:
 - A sleep is longer than 24 hours, or a time is in the future.
 
 A past sleep does not change the sleep in progress.
+
+## Medicine
+
+Each pet has its own medicines. A medicine has a name and a schedule. A tap or a hold on
+Medicine opens the Medicine menu. The menu shows the medicines of the pet. Each medicine
+shows the day of its next dose, such as `Due Mon, Jan 11`, or `Overdue since Mon, Jan 11`.
+
+1. Select the medicine. If the pet has only 1 medicine, the menu selects it for you.
+2. Check the time, then tap Save.
+
+To add a medicine, select **New medicine**. Type the name, such as `3-in-1`, and select how
+often the pet gets it:
+
+| Repeat | Next dose |
+| --- | --- |
+| One time | None |
+| Every day, Every week, Every 2 weeks | 1, 7 or 14 days after the last dose |
+| Every month (same day) | The same day of the next month. A dose on January 31 is next due on February 28 |
+| Every 3 months | The same day, 3 months after the last dose |
+
+Pawsistant adds the medicine when you tap Save, and logs the dose with it. A pet cannot have
+2 medicines with the same name.
+
+A medicine dose that you logged before version 2.104.0 has no medicine. To set it, tap the
+edit button of the dose and select the medicine. Then tap Save.
+
+Use **Manage medicines** in the [options](../reference/settings.md#options-of-the-integration)
+to change the name or the schedule of a medicine, or to remove it. A removed medicine keeps
+its name on its past doses.
 
 ## Backdate an event
 

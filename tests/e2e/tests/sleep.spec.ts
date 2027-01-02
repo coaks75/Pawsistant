@@ -64,13 +64,14 @@ test.describe('Pawsistant card — the Sleep menu', () => {
     await sleepButton(page).click();
     await expect(menu.locator('.sleep-status')).toContainText('Asleep since');
     await menu.locator('[data-val="woke"]').click();
-    await expect(menu.locator('.save')).toContainText(/Woke up at .* \(Nap, 1h 35m\)|\(Night sleep, 1h 35m\)/);
+    // The start is set to the minute, so a minute can pass before the wake-up.
+    await expect(menu.locator('.save')).toContainText(/Woke up at .* \((Nap|Night sleep), 1h 3[56]m\)/);
     await menu.locator('.save').click();
     await expect(menu).toHaveCount(0, { timeout: 5000 });
     await expect.poll(() => sleepState(page)).toBe('awake');
 
     const events = await call(page, 'list_events', { dog: 'Testdog', event_type: 'sleep', days: 1 }, true);
-    expect(events.events.some((e: any) => e.value === 95)).toBe(true);
+    expect(events.events.some((e: any) => e.value === 95 || e.value === 96)).toBe(true);
     expect(errors, `card errors:\n${errors.join('\n')}`).toHaveLength(0);
   });
 

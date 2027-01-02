@@ -85,7 +85,7 @@ export function buildEventRowsHTML(
     const delAriaLabel = T('timeline.aria.delete_event', { type: _escapeHTML(ev.type), time: _escapeHTML(ev.time) });
     const editAriaLabel = T('timeline.aria.edit_event', { type: _escapeHTML(ev.type), time: _escapeHTML(ev.time) });
     html += `
-        <div class="event-row" data-id="${_escapeHTML(ev.event_id)}" data-type="${_escapeHTML(ev.type)}" data-timestamp="${_escapeHTML(ev.iso || '')}" data-note="${_escapeHTML(ev.note || '')}" data-value="${ev.value !== undefined && ev.value !== null ? ev.value : ''}" data-quality="${_escapeHTML(ev.quality || '')}"${ev.note_repeats ? ' data-note-repeats="true"' : ''}>
+        <div class="event-row" data-id="${_escapeHTML(ev.event_id)}" data-type="${_escapeHTML(ev.type)}" data-timestamp="${_escapeHTML(ev.iso || '')}" data-note="${_escapeHTML(ev.note || '')}" data-value="${ev.value !== undefined && ev.value !== null ? ev.value : ''}" data-quality="${_escapeHTML(ev.quality || '')}" data-medicine-id="${_escapeHTML(ev.medicine_id || '')}" data-medicine="${_escapeHTML(ev.medicine || '')}"${ev.note_repeats ? ' data-note-repeats="true"' : ''}>
           <span class="event-emoji">${meta.emoji}</span>
           <span class="event-time">${_escapeHTML(ev.time)}</span>
           <span class="event-type">${_escapeHTML(displayLabel(ev.type, meta))}</span>

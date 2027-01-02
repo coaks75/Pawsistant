@@ -58,6 +58,7 @@ ACTION_DONE = "done"
 ACTION_EDIT_EVENT_TYPES = "edit_event_types"
 ACTION_MANAGE_CARE = "manage_care_schedules"
 ACTION_SLEEP_HOURS = "sleep_hours"
+ACTION_MEDICINES = "manage_medicines"
 
 # Allowed button metric values
 VALID_BUTTON_METRICS = ["daily_count", "days_since", "last_value", "hours_since"]
@@ -192,6 +193,8 @@ class PawsistantOptionsFlow(OptionsFlow):
                 return await self.async_step_manage_care_schedules()
             if action == ACTION_SLEEP_HOURS:
                 return await self.async_step_sleep_hours()
+            if action == ACTION_MEDICINES:
+                return await self.async_step_manage_medicines()
             # ACTION_DONE or anything else — close the dialog
             return self.async_create_entry(title="", data={})
 
@@ -226,6 +229,7 @@ class PawsistantOptionsFlow(OptionsFlow):
                 SelectOptionDict(value=ACTION_MANAGE_CARE, label=ACTION_MANAGE_CARE)
             )
         options.append(SelectOptionDict(value=ACTION_SLEEP_HOURS, label=ACTION_SLEEP_HOURS))
+        options.append(SelectOptionDict(value=ACTION_MEDICINES, label=ACTION_MEDICINES))
         options.append(SelectOptionDict(value=ACTION_DONE, label=ACTION_DONE))
 
         action_selector = SelectSelector(
@@ -406,6 +410,95 @@ class PawsistantOptionsFlow(OptionsFlow):
                     vol.Required("night_end", default=end): hour,
                 }
             ),
+        )
+
+    # ------------------------------------------------------------------
+    # manage_medicines / edit_medicine — rename a medicine, change its schedule or
+    # remove it. A medicine is added from the Medicine menu of a card, or with the
+    # pawsistant.add_medicine service.
+    # ------------------------------------------------------------------
+
+    async def async_step_manage_medicines(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the medicine to change."""
+        store, _ = self._get_store_and_coord()
+        if store is None:
+            return self.async_create_entry(title="", data={})
+        dogs = store.get_dogs()
+        medicines = {
+            med_id: med for med_id, med in store.get_medicines().items()
+            if not med.get("archived") and med.get("dog_id") in dogs
+        }
+        if user_input is not None:
+            choice = user_input.get("medicine")
+            if choice in medicines:
+                self._medicine_id = choice
+                return await self.async_step_edit_medicine()
+            return self.async_create_entry(title="", data={})
+        options = {
+            med_id: f"{dogs[med['dog_id']].get('name', '')}: {med.get('name', '')}"
+            for med_id, med in sorted(
+                medicines.items(), key=lambda kv: str(kv[1].get("name", "")).casefold()
+            )
+        }
+        options[ACTION_DONE] = "✓"
+        return self.async_show_form(
+            step_id="manage_medicines",
+            data_schema=vol.Schema(
+                {vol.Required("medicine", default=ACTION_DONE): vol.In(options)}
+            ),
+            description_placeholders={"count": str(len(medicines))},
+        )
+
+    async def async_step_edit_medicine(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Rename the medicine, change its schedule or remove it."""
+        from . import medicines as med_rules
+
+        store, coord = self._get_store_and_coord()
+        med_id = getattr(self, "_medicine_id", None)
+        med = store.get_medicines().get(med_id) if store is not None and med_id else None
+        if med is None:
+            return self.async_create_entry(title="", data={})
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get("remove"):
+                await store.update_medicine(med_id, archived=True)
+            else:
+                try:
+                    name = med_rules.clean_name(user_input.get("name"))
+                    med_rules.check_unique_name(
+                        store.get_medicines(), med.get("dog_id", ""), name, skip_id=med_id
+                    )
+                except med_rules.MedicineError:
+                    errors["name"] = "medicine_name"
+                else:
+                    await store.update_medicine(
+                        med_id, name=name, repeat=user_input.get("repeat")
+                    )
+            if not errors:
+                if coord is not None:
+                    await coord.async_refresh()
+                return self.async_create_entry(title="", data={})
+        repeat_selector = SelectSelector(
+            SelectSelectorConfig(
+                options=[SelectOptionDict(value=r, label=r) for r in med_rules.REPEATS],
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key="medicine_repeat",
+            )
+        )
+        return self.async_show_form(
+            step_id="edit_medicine",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("name", default=med.get("name", "")): str,
+                    vol.Required("repeat", default=med.get("repeat", "once")): repeat_selector,
+                    vol.Optional("remove", default=False): bool,
+                }
+            ),
+            errors=errors,
         )
 
     # ------------------------------------------------------------------

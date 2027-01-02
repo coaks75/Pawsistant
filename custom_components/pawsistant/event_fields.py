@@ -5,6 +5,7 @@ An event can have these optional keys, in addition to ``note`` and ``value``:
 * ``quality`` — of a poop: ``firm``, ``normal``, ``soft`` or ``diarrhea``. The ``value``
   of a poop is the position in that list, 1 to 4, and the two stay in step.
 * ``sleep_kind`` — of a sleep: ``nap`` or ``night``.
+* ``medicine_id`` — of a medicine dose: the id of the medicine (see medicines.py).
 * ``created_by`` — the Home Assistant user id of the person who logged the event.
   The service takes it from the context of the call, never from the caller.
 
@@ -24,8 +25,8 @@ from typing import Any
 POOP_QUALITIES = ("firm", "normal", "soft", "diarrhea")
 SLEEP_KINDS = ("nap", "night")
 # The keys that this module adds to an event. ``created_by`` is set by the service only.
-FIELD_KEYS = ("quality", "sleep_kind", "created_by")
-EDITABLE_FIELD_KEYS = ("quality", "sleep_kind")
+FIELD_KEYS = ("quality", "sleep_kind", "created_by", "medicine_id")
+EDITABLE_FIELD_KEYS = ("quality", "sleep_kind", "medicine_id")
 
 _QUARTERS = ("", "1/4", "1/2", "3/4")
 _SLEEP_LABELS = {"Night sleep": "night", "Nap": "nap"}

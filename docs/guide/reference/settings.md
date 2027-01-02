@@ -20,6 +20,7 @@ your pets and has these actions:
 | Edit event types | Adds, edits or deletes event types. See [Event types](../logs/event-types.md) |
 | Manage care schedules | Manages the Home Keeper tasks. It shows only if Home Keeper is installed |
 | Set the night sleep hours | A sleep that starts from the start hour up to the end hour is night sleep. Any other sleep is a nap. The default is 20 to 5 |
+| Manage medicines | Renames a medicine, changes its schedule or removes it. Add a medicine from the Medicine menu |
 | Done | Closes the dialog |
 
 The integration allows 1 config entry. To add more pets, use **Add a pet** or the

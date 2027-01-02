@@ -123,6 +123,22 @@
           "night_start": "يبدأ الليل (الساعة)",
           "night_end": "ينتهي الليل (الساعة)"
         }
+      },
+      "manage_medicines": {
+        "title": "الأدوية",
+        "description": "اختر دواءً لإعادة تسميته أو تغيير جدوله أو إزالته. أضف الدواء من قائمة الدواء في البطاقة. الأدوية: {count}.",
+        "data": {
+          "medicine": "الدواء"
+        }
+      },
+      "edit_medicine": {
+        "title": "تعديل الدواء",
+        "description": "تحتفظ الجرعات السابقة بالدواء. يحتفظ الدواء المُزال باسمه في الجرعات السابقة.",
+        "data": {
+          "name": "الاسم",
+          "repeat": "التكرار",
+          "remove": "إزالة هذا الدواء"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "يجب أن يكون اللون رمز hex صالحاً (مثلاً: #4CAF50).",
       "invalid_metric": "يجب أن يكون مقياس الزر أحد القيم التالية: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "الاسم فارغ أو طويل جدًا أو يستخدمه دواء آخر للحيوان."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "تعديل أنواع الأحداث",
         "done": "تم",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "تعيين ساعات النوم الليلي"
+        "sleep_hours": "تعيين ساعات النوم الليلي",
+        "manage_medicines": "إدارة الأدوية"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "مرة واحدة",
+        "daily": "كل يوم",
+        "weekly": "كل أسبوع",
+        "biweekly": "كل أسبوعين",
+        "monthly": "كل شهر (اليوم نفسه)",
+        "quarterly": "كل 3 أشهر"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "نوع النوم",
           "description": "نوع النوم (اختياري): nap أو night."
+        },
+        "medicine": {
+          "name": "الدواء",
+          "description": "دواء اختياري للجرعة: اسمه أو معرّفه. أضف الدواء أولًا باستخدام pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "نوع النوم",
           "description": "نوع نوم جديد: nap أو night. النص الفارغ يزيله."
+        },
+        "medicine": {
+          "name": "الدواء",
+          "description": "دواء جديد للجرعة: اسمه أو معرّفه. النص الفارغ يزيله."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "الكلب",
           "description": "اسم الكلب."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "إضافة دواء",
+      "description": "يضيف دواءً لحيوان مع جدوله. يعيد معرّف الدواء.",
+      "fields": {
+        "dog": {
+          "name": "الكلب",
+          "description": "اسم الكلب."
+        },
+        "name": {
+          "name": "الاسم",
+          "description": "اسم الدواء، مثل 3-in-1."
+        },
+        "repeat": {
+          "name": "التكرار",
+          "description": "كم مرة يحصل الحيوان على الدواء."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "تحديث الدواء",
+      "description": "يعيد تسمية الدواء أو يغيّر جدوله.",
+      "fields": {
+        "medicine_id": {
+          "name": "معرّف الدواء",
+          "description": "معرّف الدواء."
+        },
+        "name": {
+          "name": "الاسم",
+          "description": "اسم جديد."
+        },
+        "repeat": {
+          "name": "التكرار",
+          "description": "جدول جديد."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "إزالة الدواء",
+      "description": "يزيل الدواء. تحتفظ الجرعات السابقة بالاسم.",
+      "fields": {
+        "medicine_id": {
+          "name": "معرّف الدواء",
+          "description": "معرّف الدواء."
         }
       }
     }

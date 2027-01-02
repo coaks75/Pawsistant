@@ -29,6 +29,7 @@ The `data` has these keys:
 | `care_schedules` | The care schedules, with no Home Keeper task id |
 | `active_sleep` | The sleeps in progress, keyed by the pet id |
 | `night_hours` | `{start, end}`, or `null` when you did not set them |
+| `medicines` | The medicines of each pet, with the removed medicines |
 | `events` | All events of all years, newest first |
 
 ## Import
@@ -47,6 +48,8 @@ edit the document first.
   duplicates.
 - A record that is not in the document stays. The import never deletes a record.
 - A sleep in progress is imported only for a pet that is not asleep on this install.
+- A medicine matches by id, then by pet and name. A dose of the document gets the medicine
+  that matched.
 - A document with a format number higher than the code is refused.
 - The response is `{ok, dry_run, counts, records, problems}`. A problem is
   `{level, path, message}`, such as `events[2].dog_id`. 1 problem with the level `error`

@@ -17,6 +17,7 @@ starts with the name of the pet, such as `sensor.sharky_most_recent_pee`. The
 | Days Since `<Type>` | The days since the last event, for each type with the metric `days_since` |
 | Recent Timeline | The count of events in the last 24 hours |
 | Sleep State | `asleep` while a sleep is in progress, else `awake` |
+| Medicine Next Due | The first day that a dose of a medicine is due. Empty if no dose is due |
 
 ## Types that have sensors
 
@@ -43,6 +44,7 @@ Every sensor has these attributes:
 | `shown_types` | The shown types, if you set them |
 
 A Most Recent sensor has `event_id`, and `note` and `value` if the last event has them.
+The Most Recent Medicine sensor also has `medicine`, the name of the medicine.
 A Days Since sensor has `event_id` and `note`.
 The Recent Timeline sensor has `events`, a list of the events of
 the last 24 hours. It also has `daily_counts`, `days_since` and `last_event_ts`, each keyed
@@ -51,6 +53,16 @@ by event type.
 The Sleep State sensor has `sleeping_since`, the start of the sleep in progress, and
 `awake_since`, the end of the last sleep. It has `started_by_name` when a person started
 the sleep, and `night_start` and `night_end`, the night hours.
+
+The Medicine Next Due sensor has `medicines`, a list with 1 item for each medicine of the
+pet. An item has `id`, `name`, `repeat`, `last_dose`, `next_due` and `days_left`.
+`days_left` is less than 0 when the dose is overdue. This template gives the days to the
+next dose of `3-in-1`:
+
+```jinja
+{{ (state_attr('sensor.sharky_medicine_next_due', 'medicines')
+    | selectattr('name', 'eq', '3-in-1') | first).days_left }}
+```
 
 ## Diagnostics
 
