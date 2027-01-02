@@ -252,6 +252,7 @@ export const tr: Dict = {
   'filter.label': 'Zaman çizelgesini filtrele',
   'filter.all': 'Tümü',
   'timeline.empty_filter': 'Bu türde kayıt henüz yok',
+  'editor.animation_plays': 'Kayıttan sonra animasyonun kaç kez oynatılacağı',
   'editor.show_summary': 'Özeti göster',
   'editor.event_types_hint': 'Buradaki değişiklikler hemen ve tüm panolar için kaydedilir. İptal bunları geri almaz.',
   'pictures.title': 'Resimler',

@@ -252,6 +252,7 @@ export const ko: Dict = {
   'filter.label': '타임라인 필터',
   'filter.all': '전체',
   'timeline.empty_filter': '이 유형의 기록이 아직 없습니다',
+  'editor.animation_plays': '기록 후 애니메이션 재생 횟수',
   'editor.show_summary': '요약 표시',
   'editor.event_types_hint': '여기서 바꾼 내용은 모든 대시보드에 바로 저장됩니다. 취소해도 되돌릴 수 없습니다.',
   'pictures.title': '사진',

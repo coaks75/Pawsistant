@@ -4,6 +4,12 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.110.0] - 2027-01-02
+
+### Changed
+- The animation of an action plays 3 times after a log, so it stays longer. Set 1 to 5 plays in
+  the editor of the card.
+
 ## [2.109.0] - 2027-01-02
 
 ### Added

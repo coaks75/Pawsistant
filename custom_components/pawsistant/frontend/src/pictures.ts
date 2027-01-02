@@ -23,7 +23,16 @@ export interface Picture {
 
 /** An action shows for this time at least, and at most. */
 export const PLAY_MIN_MS = 3000;
-export const PLAY_MAX_MS = 8000;
+export const PLAY_MAX_MS = 30_000;
+/** How many times an animation can play. The user sets it in the card. */
+export const PLAYS_MAX = 5;
+export const PLAYS_DEFAULT = 3;
+
+/** The number of plays from the card config. A bad value gives the default. */
+export function playsOf(value: unknown): number {
+  const plays = Number(value);
+  return Number.isInteger(plays) && plays >= 1 && plays <= PLAYS_MAX ? plays : PLAYS_DEFAULT;
+}
 
 /** The pictures of a pet by slot, or null when Home Assistant has an older Pawsistant. */
 export function picturesOf(hass: HomeAssistant | null | undefined, dog: string): Record<string, Picture> | null {
@@ -36,10 +45,15 @@ export function picturesOf(hass: HomeAssistant | null | undefined, dog: string):
   return null;
 }
 
-/** The time to show an action: whole loops for 3 seconds or more, and 8 seconds at most. */
-export function playTime(pic: Picture): number {
+/**
+ * The time to show an action: *plays* loops, and more if that is less than 3 seconds. Only
+ * whole loops count, so a long animation plays fewer times in the 30 seconds that it has.
+ */
+export function playTime(pic: Picture, plays = PLAYS_DEFAULT): number {
   if (!pic.animated || pic.ms <= 0) return PLAY_MIN_MS;
-  return Math.min(PLAY_MAX_MS, Math.ceil(PLAY_MIN_MS / pic.ms) * pic.ms);
+  const wanted = Math.max(plays, Math.ceil(PLAY_MIN_MS / pic.ms));
+  const loops = Math.min(wanted, Math.floor(PLAY_MAX_MS / pic.ms));
+  return loops ? loops * pic.ms : PLAY_MAX_MS;
 }
 
 export class DogPicture {
@@ -67,7 +81,7 @@ export class DogPicture {
   }
 
   /** Play the animation of an event type, if the pet has one. */
-  async play(type: string, label: string): Promise<void> {
+  async play(type: string, label: string, plays?: number): Promise<void> {
     const pic = picturesOf(this.hass, this.dog)?.[`action_${type}`];
     if (!pic) return;
     const turn = ++this.turn;
@@ -97,7 +111,7 @@ export class DogPicture {
       this.el.classList.add('fixed');
     }
     this.draw(img, label);
-    this.timer = setTimeout(() => this.stop(), playTime(pic));
+    this.timer = setTimeout(() => this.stop(), playTime(pic, plays));
   }
 
   /** Go back to the Awake or Asleep picture now. */

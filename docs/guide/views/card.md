@@ -52,7 +52,7 @@ The card can show your own pictures of the pet. Every picture is optional.
 | --- | --- |
 | Awake | The pet is awake |
 | Asleep | A sleep is in progress. See [Sleep](../logs/logging.md#sleep) |
-| An event type, such as Food | For 3 to 8 seconds after you log that event on this card |
+| An event type, such as Food | After you log that event on this card. An animation plays 3 times |
 
 To add a picture:
 
@@ -60,6 +60,11 @@ To add a picture:
 2. Go to **Pictures** and select **Choose** next to a picture.
 3. Select a file. The row shows the picture, and says if it is animated.
 4. Select **Save**.
+
+To change how many times the animation of an event plays, set **How many times an animation plays
+after a log** in the visual editor. It always shows for at least 3 seconds, and for 30 seconds at
+most. The file must be an animation that repeats. If it plays only 1 time, it stops on its last
+frame.
 
 A file can be a WebP, GIF, PNG or JPEG image of 5 MB or less. On an iPhone, pick an animation
 from Files. Photos can turn it into a still image. Only an administrator can change the
@@ -77,6 +82,7 @@ person who has the address can see the picture.
 | `shown_types` | `poop`, `pee`, `medicine`, `sick`, `weight` | The event types to show as buttons, in order. The card uses it only if the pet has no stored shown types. The card shows at most 12 buttons |
 | `weight_unit` | `lbs` | The unit of the weight. `lbs` or `kg` |
 | `show_summary` | `true` | Shows the summary at the top of the card |
+| `animation_plays` | `3` | How many times the animation of an event plays after a log. From 1 to 5 |
 | `buttons_per_row` | automatic | Buttons in each row. From 2 to 6 |
 | `timeline_entity` | found by the card | The entity id of the recent timeline sensor |
 | `pee_count_entity` | found by the card | The entity id of the daily pee count sensor |

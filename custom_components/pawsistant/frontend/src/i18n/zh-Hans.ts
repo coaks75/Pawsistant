@@ -252,6 +252,7 @@ export const zhHans: Dict = {
   'filter.label': '筛选时间线',
   'filter.all': '全部',
   'timeline.empty_filter': '还没有此类记录',
+  'editor.animation_plays': '记录后动画播放次数',
   'editor.show_summary': '显示概览',
   'editor.event_types_hint': '此处的更改会立即保存到所有仪表板。取消不会撤销这些更改。',
   'pictures.title': '图片',

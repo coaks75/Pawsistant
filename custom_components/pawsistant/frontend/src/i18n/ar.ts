@@ -252,6 +252,7 @@ export const ar: Dict = {
   'filter.label': 'تصفية السجل الزمني',
   'filter.all': 'الكل',
   'timeline.empty_filter': 'لا توجد إدخالات من هذا النوع بعد',
+  'editor.animation_plays': 'عدد مرات تشغيل الصورة المتحركة بعد التسجيل',
   'editor.show_summary': 'إظهار الملخص',
   'editor.event_types_hint': 'تُحفظ التغييرات هنا فورًا لكل لوحات المعلومات. الإلغاء لا يتراجع عنها.',
   'pictures.title': 'الصور',

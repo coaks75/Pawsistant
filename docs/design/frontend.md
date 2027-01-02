@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: b6c4218f204c
+source_hash: a6c225a970e6
 ---
 
 # Frontend
@@ -42,9 +42,9 @@ integration serves the bundle at `/pawsistant/pawsistant-card.js`.
 | `pawsistant-event-types`, `pawsistant-pictures` | The panels in the editor of the main card |
 
 Both cards register in the card picker. The stub config binds to the first pet. The main
-card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_summary` and
-the entity overrides. The button card config has `dog`, `buttons`, `show_title`,
-`show_event_log`, `weight_unit` and `buttons_per_row`.
+card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_summary`,
+`animation_plays` and the entity overrides. The button card config has `dog`, `buttons`,
+`show_title`, `show_event_log`, `weight_unit` and `buttons_per_row`.
 
 ### Data and writes
 

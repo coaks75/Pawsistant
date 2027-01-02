@@ -252,6 +252,7 @@ export const nl: Dict = {
   'filter.label': 'Tijdlijn filteren',
   'filter.all': 'Alles',
   'timeline.empty_filter': 'Nog geen items van dit type',
+  'editor.animation_plays': 'Hoe vaak een animatie na het loggen speelt',
   'editor.show_summary': 'Overzicht tonen',
   'editor.event_types_hint': 'Wijzigingen hier worden meteen opgeslagen, voor elk dashboard. Annuleren maakt ze niet ongedaan.',
   'pictures.title': 'Afbeeldingen',

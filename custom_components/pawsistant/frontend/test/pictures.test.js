@@ -1,7 +1,7 @@
 /** The picture of the pet, and the Pictures panel in the editor. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PawsistantCard } from '../src/index.js';
-import { DogPicture, playTime } from '../src/pictures.js';
+import { DogPicture, playTime, playsOf } from '../src/pictures.js';
 
 const pic = (url, extra = {}) => ({ url, animated: true, ms: 1000, size: 2048, ...extra });
 const ALL = { awake: pic('/p/awake'), asleep: pic('/p/asleep'), action_food: pic('/p/food') };
@@ -40,11 +40,22 @@ afterEach(() => {
 });
 
 describe('playTime', () => {
-  it('shows whole loops for 3 to 8 seconds', () => {
-    expect(playTime(pic('', { ms: 1000 }))).toBe(3000);
-    expect(playTime(pic('', { ms: 2000 }))).toBe(4000);
-    expect(playTime(pic('', { ms: 30000 }))).toBe(8000);
-    expect(playTime(pic('', { animated: false, ms: 0 }))).toBe(3000);
+  it('plays 3 times, or as the card says', () => {
+    expect(playTime(pic('', { ms: 2780 }))).toBe(8340);
+    expect(playTime(pic('', { ms: 2780 }), 1)).toBe(5560); // 1 loop is less than 3 seconds.
+    expect(playTime(pic('', { ms: 3210 }), 1)).toBe(3210);
+    expect(playTime(pic('', { ms: 3210 }), 5)).toBe(16050);
+    expect(playTime(pic('', { ms: 100 }), 5)).toBe(3000);
+  });
+
+  it('plays whole loops in 30 seconds at most, and a still image 3 seconds', () => {
+    expect(playTime(pic('', { ms: 12000 }), 5)).toBe(24000);
+    expect(playTime(pic('', { ms: 45000 }))).toBe(30000);
+    expect(playTime(pic('', { animated: false, ms: 0 }), 5)).toBe(3000);
+  });
+
+  it('takes 1 to 5 from the config, and 3 for anything else', () => {
+    expect([1, '5', 0, 6, 2.5, 'x', undefined, null].map(playsOf)).toEqual([1, 5, 3, 3, 3, 3, 3, 3]);
   });
 });
 
@@ -87,6 +98,40 @@ describe('DogPicture', () => {
 });
 
 describe('the card', () => {
+  it('plays an action as many times as its option says', async () => {
+    vi.useFakeTimers();
+    const card = new PawsistantCard();
+    document.body.appendChild(card);
+    card.setConfig({ ...CONFIG, animation_plays: 5 });
+    card.hass = mockHass();
+    card._playAction('food');
+    await flush();
+    const el = card.shadowRoot.querySelector('.dog-picture');
+    expect(srcOf(el)).toBe('blob:1');
+    el.click(); // A tap does not stop it.
+    vi.advanceTimersByTime(4999);
+    expect(srcOf(el)).toBe('blob:1');
+    vi.advanceTimersByTime(1);
+    expect(srcOf(el)).toBe('/p/awake');
+  });
+
+  it('has the option in the editor, and stores only a value that is not 3', () => {
+    const editor = PawsistantCard.getConfigElement();
+    document.body.appendChild(editor);
+    editor.setConfig(CONFIG);
+    editor.hass = mockHass();
+    const changes = [];
+    editor.addEventListener('config-changed', (e) => changes.push(e.detail.config));
+    const select = editor.shadowRoot.querySelector('#ed-plays');
+    expect(select.value).toBe('3');
+    for (const value of ['5', '3']) {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    }
+    expect(changes[0].animation_plays).toBe(5);
+    expect(changes[1]).not.toHaveProperty('animation_plays');
+  });
+
   it('keeps the same picture element through a redraw', () => {
     const card = new PawsistantCard();
     document.body.appendChild(card);

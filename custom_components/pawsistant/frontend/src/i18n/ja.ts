@@ -252,6 +252,7 @@ export const ja: Dict = {
   'filter.label': 'タイムラインを絞り込む',
   'filter.all': 'すべて',
   'timeline.empty_filter': 'この種類の記録はまだありません',
+  'editor.animation_plays': '記録後にアニメーションを再生する回数',
   'editor.show_summary': '概要を表示',
   'editor.event_types_hint': 'ここでの変更は、すべてのダッシュボードにすぐ保存されます。キャンセルしても元に戻りません。',
   'pictures.title': '画像',

@@ -252,6 +252,7 @@ export const ru: Dict = {
   'filter.label': 'Фильтр ленты',
   'filter.all': 'Все',
   'timeline.empty_filter': 'Записей этого типа пока нет',
+  'editor.animation_plays': 'Сколько раз проигрывать анимацию после записи',
   'editor.show_summary': 'Показывать сводку',
   'editor.event_types_hint': 'Изменения здесь сохраняются сразу, для всех панелей. «Отмена» их не отменяет.',
   'pictures.title': 'Картинки',

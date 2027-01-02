@@ -252,6 +252,7 @@ export const de: Dict = {
   'filter.label': 'Verlauf filtern',
   'filter.all': 'Alle',
   'timeline.empty_filter': 'Noch keine Einträge dieser Art',
+  'editor.animation_plays': 'Wie oft eine Animation nach dem Eintragen läuft',
   'editor.show_summary': 'Übersicht anzeigen',
   'editor.event_types_hint': 'Änderungen hier gelten sofort und für alle Dashboards. Abbrechen macht sie nicht rückgängig.',
   'pictures.title': 'Bilder',

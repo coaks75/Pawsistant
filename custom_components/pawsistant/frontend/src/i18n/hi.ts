@@ -252,6 +252,7 @@ export const hi: Dict = {
   'filter.label': 'टाइमलाइन फ़िल्टर करें',
   'filter.all': 'सभी',
   'timeline.empty_filter': 'इस प्रकार की अभी कोई प्रविष्टि नहीं',
+  'editor.animation_plays': 'दर्ज करने के बाद एनिमेशन कितनी बार चले',
   'editor.show_summary': 'सारांश दिखाएँ',
   'editor.event_types_hint': 'यहाँ के बदलाव तुरंत और हर डैशबोर्ड के लिए सहेजे जाते हैं। रद्द करें इन्हें वापस नहीं लेता।',
   'pictures.title': 'चित्र',
