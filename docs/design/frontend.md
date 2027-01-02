@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: a502de89f777
+source_hash: d1decd8c286c
 ---
 
 # Frontend
@@ -76,13 +76,19 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 | `menu-logic.ts` | The menu types, the choices, the Save text and the time checks. No DOM |
 | `menu-sheet.ts` | The menu sheet. It is on `document.body` in its own shadow root |
 | `menu-open.ts` | Opens a log or edit menu for a card. A log saves through the pending log |
+| `sleep-logic.ts` | The rules and texts of the Sleep menu, and the sleep state from its sensor. No DOM |
 | `i18n/` | `en.ts` is the typed source. Each locale is a dictionary of the same keys |
 
-A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop and Walk open
-a menu on a tap. A hold opens it too, except for Pee. The menu reads the last event from the
-most recent sensor. It refuses a future time and a second event of a type in the same
-minute. The edit button of a row of these types opens the same menu. The card sends a haptic
-event, which the Companion app turns into device haptics.
+A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop, Walk and
+Sleep open a menu on a tap. A hold opens it too, except for Pee. The menu reads the last
+event from the most recent sensor. It refuses a future time and a second event of a type in
+the same minute. The edit button of a row of these types opens the same menu. The card sends
+a haptic event, which the Companion app turns into device haptics.
+
+The Sleep menu shows Fell asleep and Woke up at all times, with nothing picked. It reads the
+sleep state sensor and checks a choice at once, so a wake-up with no sleep in progress shows
+its reason before Save. Fell asleep, Woke up and Undo call the sleep services. A past sleep
+goes through the pending log.
 
 ### Language
 

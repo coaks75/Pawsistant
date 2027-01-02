@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Ore del sonno notturno",
+        "description": "Un sonno che inizia tra l'ora di inizio e l'ora di fine è sonno notturno. Ogni altro sonno è un pisolino. Ore da 0 a 23.",
+        "data": {
+          "night_start": "La notte inizia (ora)",
+          "night_end": "La notte finisce (ora)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Rimuovi un animale",
         "edit_event_types": "Modifica tipi di evento",
         "done": "Fine",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Imposta le ore del sonno notturno"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Dimensione confezione",
           "description": "Quanti aggiungere quando spunti l'attività di acquisto."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Inizia sonno",
+      "description": "Segna un cane come addormentato. Se dorme già, l'ora di inizio cambia.",
+      "fields": {
+        "dog": {
+          "name": "Cane",
+          "description": "Il nome del cane."
+        },
+        "timestamp": {
+          "name": "Ora",
+          "description": "Quando il cane si è addormentato (ISO 8601). Predefinito: ora."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Termina sonno",
+      "description": "Sveglia un cane. Registra 1 evento di sonno con l'ora di inizio e la durata in minuti.",
+      "fields": {
+        "dog": {
+          "name": "Cane",
+          "description": "Il nome del cane."
+        },
+        "timestamp": {
+          "name": "Ora",
+          "description": "Quando il cane si è svegliato (ISO 8601). Predefinito: ora."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Una nota facoltativa per l'evento di sonno."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Annulla sonno",
+      "description": "Cancella il sonno in corso di un cane. Non viene registrato nulla.",
+      "fields": {
+        "dog": {
+          "name": "Cane",
+          "description": "Il nome del cane."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Stato del sonno",
+        "state": {
+          "asleep": "Addormentato",
+          "awake": "Sveglio"
         }
       }
     }

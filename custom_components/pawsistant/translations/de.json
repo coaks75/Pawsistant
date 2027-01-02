@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Nachtschlafzeiten",
+        "description": "Ein Schlaf, der zwischen der Start- und der Endstunde beginnt, ist Nachtschlaf. Jeder andere Schlaf ist ein Nickerchen. Stunden von 0 bis 23.",
+        "data": {
+          "night_start": "Nacht beginnt (Stunde)",
+          "night_end": "Nacht endet (Stunde)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Haustier entfernen",
         "edit_event_types": "Ereignistypen bearbeiten",
         "done": "Fertig",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Nachtschlafzeiten festlegen"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Packungsgröße",
           "description": "Wie viele hinzukommen, wenn du die Kaufaufgabe abhakst."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Schlaf starten",
+      "description": "Markiert einen Hund als schlafend. Schläft er schon, ändert sich die Startzeit.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Der Name des Hundes."
+        },
+        "timestamp": {
+          "name": "Zeit",
+          "description": "Wann der Hund eingeschlafen ist (ISO 8601). Standard: jetzt."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Schlaf beenden",
+      "description": "Weckt einen Hund. Das speichert 1 Schlaf-Ereignis mit der Startzeit und der Dauer in Minuten.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Der Name des Hundes."
+        },
+        "timestamp": {
+          "name": "Zeit",
+          "description": "Wann der Hund aufgewacht ist (ISO 8601). Standard: jetzt."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Eine optionale Notiz für das Schlaf-Ereignis."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Schlaf abbrechen",
+      "description": "Löscht den laufenden Schlaf eines Hundes. Nichts wird gespeichert.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Der Name des Hundes."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Schlafstatus",
+        "state": {
+          "asleep": "Schläft",
+          "awake": "Wach"
         }
       }
     }

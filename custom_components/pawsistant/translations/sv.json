@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Nattsömnens timmar",
+        "description": "En sömn som börjar mellan starttimmen och sluttimmen är nattsömn. All annan sömn är en tupplur. Timmar 0 till 23.",
+        "data": {
+          "night_start": "Natten börjar (timme)",
+          "night_end": "Natten slutar (timme)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Ta bort ett husdjur",
         "edit_event_types": "Redigera händelsetyper",
         "done": "Klar",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Ställ in nattsömnens timmar"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Förpackningsstorlek",
           "description": "Hur många som läggs till när du bockar av köpuppgiften."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Starta sömn",
+      "description": "Markerar en hund som sovande. Om den redan sover ändras starttiden.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Hundens namn."
+        },
+        "timestamp": {
+          "name": "Tid",
+          "description": "När hunden somnade (ISO 8601). Standard: nu."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Avsluta sömn",
+      "description": "Väcker en hund. Loggar 1 sömnhändelse med starttiden och längden i minuter.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Hundens namn."
+        },
+        "timestamp": {
+          "name": "Tid",
+          "description": "När hunden vaknade (ISO 8601). Standard: nu."
+        },
+        "note": {
+          "name": "Anteckning",
+          "description": "En valfri anteckning för sömnhändelsen."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Avbryt sömn",
+      "description": "Rensar en hunds pågående sömn. Inget loggas.",
+      "fields": {
+        "dog": {
+          "name": "Hund",
+          "description": "Hundens namn."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Sömnstatus",
+        "state": {
+          "asleep": "Sover",
+          "awake": "Vaken"
         }
       }
     }

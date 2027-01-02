@@ -16,6 +16,9 @@ Services:
   pawsistant.import_events  — Bulk-import events from a JSON array (admin only)
   pawsistant.export_data    — Return all data as 1 document (admin only)
   pawsistant.import_data    — Upsert a document from export_data (admin only)
+  pawsistant.start_sleep    — Mark a dog asleep (a sleep in progress is not an event)
+  pawsistant.end_sleep      — Wake a dog up: log 1 sleep event with the length
+  pawsistant.cancel_sleep   — Clear a sleep in progress without a log
 """
 
 from __future__ import annotations
@@ -67,6 +70,7 @@ from .event_fields import (
     value_for_quality,
 )
 from .event_rows import event_row, people_by_id, people_by_name
+from . import sleep as sleep_rules
 from .coordinator import PawsistantCoordinator
 from .store import PawsistantStore, _parse_timestamp
 
@@ -269,6 +273,24 @@ async def async_remove_pet(
         await care_link.delete_task(hass, schedule.get("task_id"))
 
     await store.remove_dog(dog_id)
+
+
+START_SLEEP_SCHEMA = vol.Schema(
+    {
+        vol.Required("dog"): cv.string,
+        vol.Optional("timestamp"): cv.string,
+    }
+)
+
+END_SLEEP_SCHEMA = vol.Schema(
+    {
+        vol.Required("dog"): cv.string,
+        vol.Optional("timestamp"): cv.string,
+        vol.Optional("note", default=""): cv.string,
+    }
+)
+
+CANCEL_SLEEP_SCHEMA = vol.Schema({vol.Required("dog"): cv.string})
 
 
 SET_SHOWN_TYPES_SCHEMA = vol.Schema(
@@ -654,25 +676,44 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def handle_log_event(call: ServiceCall) -> dict[str, Any] | None:
         """Handle pawsistant.log_event. Returns the new event's id, for an undo."""
-        store, coord = _get_store_and_coord()
+        store, _coord = _get_store_and_coord()
         dog_name: str = call.data["dog"]
-        event_type: str = call.data["event_type"]
-        note: str = call.data.get("note", "")
-        value: float | None = call.data.get("value")
-        timestamp: str | None = call.data.get("timestamp")
-
         dog_id = _find_dog_id(store, dog_name)
         if dog_id is None:
             _LOGGER.error("pawsistant.log_event: dog '%s' not found", dog_name)
             return None
+        event = await _log(
+            dog_id,
+            call.data["event_type"],
+            note=call.data.get("note", ""),
+            value=call.data.get("value"),
+            timestamp=call.data.get("timestamp"),
+            given=_fields_for_type(call.data["event_type"], call.data),
+            user_id=call.context.user_id,
+        )
+        _LOGGER.debug(
+            "Logged %s event for '%s' (id=%s)", event["event_type"], dog_name, event["id"]
+        )
+        return {"event_id": event["id"]}
 
+    async def _log(
+        dog_id: str,
+        event_type: str,
+        *,
+        note: str,
+        value: float | None,
+        timestamp: str | None,
+        given: dict[str, Any],
+        user_id: str | None,
+    ) -> dict[str, Any]:
+        """Write 1 event, with its supply draw and its Home Keeper task. Return it."""
+        store, coord = _get_store_and_coord()
         # A supply is drawn once per log. With a care schedule, Home Keeper draws it
         # when the linked task is completed below. Without one, we draw it here and
         # keep what Home Keeper really took on the event, so a delete gives that back.
         found = store.find_care_schedule(dog_id, event_type)
         supply = supplies.event_type_supply(store.get_event_types().get(event_type))
         extra: dict[str, Any] = {}
-        given = _fields_for_type(event_type, call.data)
         # A note in the format of the old dashboard package states the fields too.
         note_fields, _ = fields_from_note(event_type, note, value, {})
         for key in ("quality", "sleep_kind"):
@@ -681,10 +722,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 extra[key] = field_value
         if extra.get("quality"):
             value = float(value_for_quality(extra["quality"]))
+        if event_type == "sleep" and not extra.get("sleep_kind"):
+            # Nap or night follows from the start of the sleep and the night hours.
+            tz = dt_util.get_default_time_zone()
+            start = sleep_rules.parse_time(timestamp, tz) or dt_util.now()
+            extra["sleep_kind"] = sleep_rules.sleep_kind_for(
+                dt_util.as_local(start), store.get_night_hours()
+            )
         # Who logged it comes from Home Assistant, never from the caller. An automation
         # has no user, and then the event has no created_by.
-        if call.context.user_id:
-            extra["created_by"] = call.context.user_id
+        if user_id:
+            extra["created_by"] = user_id
         if supply is not None and not (found and found[1].get("task_id")):
             applied = await supply_link.draw(hass, supply, supply["amount"])
             if applied is not None:
@@ -702,9 +750,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             timestamp=timestamp,
             extra=extra,
         )
-        _LOGGER.debug(
-            "Logged %s event for '%s' (id=%s)", event_type, dog_name, event["id"]
-        )
         await coord.async_refresh()
 
         # Cross-integration: if this activity has a care schedule, mark the linked
@@ -714,7 +759,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await care_link.complete_task(
                 hass, found[1].get("task_id"), event["timestamp"]
             )
-        return {"event_id": event["id"]}
+        return event
 
     hass.services.async_register(
         DOMAIN,
@@ -1330,6 +1375,91 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # ------------------------------------------------------------------
+    # Sleep: a sleep in progress is kept in the store, not as an event. The wake-up
+    # writes 1 sleep event. The rules are in sleep.py.
+    # ------------------------------------------------------------------
+
+    def _sleep_dog(service: str, dog_name: str) -> tuple[PawsistantStore, str]:
+        from homeassistant.exceptions import ServiceValidationError
+
+        store, _coord = _get_store_and_coord()
+        dog_id = _find_dog_id(store, dog_name)
+        if dog_id is None:
+            raise ServiceValidationError(f"pawsistant.{service}: the dog '{dog_name}' is not known.")
+        return store, dog_id
+
+    def _sleep_time(raw: str | None) -> Any:
+        """Return the time of a sleep action: the given time, or now."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        if raw is None:
+            return dt_util.now()
+        parsed = sleep_rules.parse_time(raw, dt_util.get_default_time_zone())
+        if parsed is None:
+            raise ServiceValidationError(f"The time '{raw}' is not an ISO 8601 time.")
+        return parsed
+
+    async def handle_start_sleep(call: ServiceCall) -> None:
+        """Handle pawsistant.start_sleep. A sleep in progress gets the new start."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        store, dog_id = _sleep_dog("start_sleep", call.data["dog"])
+        since = _sleep_time(call.data.get("timestamp"))
+        try:
+            sleep_rules.check_not_future(since, dt_util.now())
+        except sleep_rules.SleepError as err:
+            raise ServiceValidationError(str(err)) from err
+        await store.set_active_sleep(dog_id, since.isoformat(), call.context.user_id)
+        await _get_store_and_coord()[1].async_refresh()
+
+    async def handle_end_sleep(call: ServiceCall) -> dict[str, Any]:
+        """Handle pawsistant.end_sleep: log the sleep, then clear it."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        store, dog_id = _sleep_dog("end_sleep", call.data["dog"])
+        end = _sleep_time(call.data.get("timestamp"))
+        active = store.get_active_sleep(dog_id)
+        tz = dt_util.get_default_time_zone()
+        try:
+            since = sleep_rules.check_end(active, end, dt_util.now(), tz)
+        except sleep_rules.SleepError as err:
+            raise ServiceValidationError(str(err)) from err
+        kind = sleep_rules.sleep_kind_for(dt_util.as_local(since), store.get_night_hours())
+        event = await _log(
+            dog_id,
+            "sleep",
+            note=call.data.get("note", ""),
+            value=float(sleep_rules.sleep_minutes(since, end)),
+            timestamp=(active or {}).get("since") or since.isoformat(),
+            given={"sleep_kind": kind},
+            # The person who put the pet to bed logged the sleep.
+            user_id=(active or {}).get("started_by") or call.context.user_id,
+        )
+        await store.clear_active_sleep(dog_id)
+        await _get_store_and_coord()[1].async_refresh()
+        return {"event_id": event["id"]}
+
+    async def handle_cancel_sleep(call: ServiceCall) -> None:
+        """Handle pawsistant.cancel_sleep: clear a sleep in progress, log nothing."""
+        store, dog_id = _sleep_dog("cancel_sleep", call.data["dog"])
+        if await store.clear_active_sleep(dog_id) is not None:
+            await _get_store_and_coord()[1].async_refresh()
+
+    hass.services.async_register(
+        DOMAIN, "start_sleep", handle_start_sleep, schema=START_SLEEP_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "end_sleep",
+        handle_end_sleep,
+        schema=END_SLEEP_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN, "cancel_sleep", handle_cancel_sleep, schema=CANCEL_SLEEP_SCHEMA
+    )
+
+    # ------------------------------------------------------------------
     # Cross-integration: mirror Home Keeper task completions back into events
     # (Direction B). The opposite direction lives in handle_log_event.
     # ------------------------------------------------------------------
@@ -1492,6 +1622,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "delete_event_type",
             "set_shown_types",
             "update_supply",
+            "start_sleep",
+            "end_sleep",
+            "cancel_sleep",
         ):
             hass.services.async_remove(DOMAIN, service)
 

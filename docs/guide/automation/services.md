@@ -75,6 +75,28 @@ Adds many events from a list. Administrator only. Each event needs `dog_id`, `ev
 and `timestamp`. An event whose `id` exists is skipped. For a full backup, use
 [`import_data`](../reference/import-export.md).
 
+## Sleep
+
+A sleep in progress is not an event. Home Assistant keeps it, and the Sleep State sensor
+shows it. At the wake-up, Pawsistant logs 1 sleep event: its time is the start and its
+value is the length in minutes.
+
+| Service | Fields | Result |
+| --- | --- | --- |
+| `pawsistant.start_sleep` | `dog`, optional `timestamp` | Marks the pet asleep. A pet that is asleep already gets the new start |
+| `pawsistant.end_sleep` | `dog`, optional `timestamp` and `note` | Logs the sleep and clears it. Returns `{event_id}` |
+| `pawsistant.cancel_sleep` | `dog` | Clears the sleep in progress. Nothing is logged |
+
+The default time is now. A time more than 1 minute in the future is refused. `end_sleep`
+is refused when the pet is not asleep, when the time is not after the start, and for a
+sleep longer than 24 hours. The event gets the sleep kind from the
+[night hours](../reference/settings.md#options-of-the-integration), and the person who
+started the sleep.
+
+To log a sleep that is over, use `log_event` with the type `sleep`, the start as the
+`timestamp` and the minutes as the `value`. If you give no `sleep_kind`, Pawsistant sets
+it from the start.
+
 ## Pets
 
 ### `pawsistant.add_dog`

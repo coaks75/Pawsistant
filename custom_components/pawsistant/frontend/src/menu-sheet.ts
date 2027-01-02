@@ -1,5 +1,5 @@
 /**
- * Pawsistant Card — the menu sheet for Food, Pee, Poop and Walk.
+ * Pawsistant Card — the menu sheet for Food, Pee, Poop, Walk and Sleep.
  *
  * Both cards open it from their buttons, and from the edit button of a row. It is a
  * bottom sheet on a phone and a dialog on a wide screen: a header pill with a round
@@ -10,7 +10,9 @@
  * card (overflow, transforms) cannot clip it. The theme variables of Home Assistant
  * still reach it, because they are set on the page.
  *
- * The rules are in menu-logic.ts.
+ * The rules are in menu-logic.ts, and for Sleep in sleep-logic.ts. The Sleep menu
+ * checks its choice at once and shows the reason, because a wrong sleep is hard to see
+ * later (for example, Woke up when the pet is not marked asleep).
  */
 
 import { T } from './i18n';
@@ -23,6 +25,11 @@ import {
   stepMinutes, whatText,
 } from './menu-logic';
 import type { LastEvent, MenuChoice, MenuEntry, MenuType, TextOpts } from './menu-logic';
+import {
+  checkSleep, editSleepChoice, initialSleepChoice, pickSleepAction, sleepEntry, sleepProblemText,
+  sleepStatusText, sleepWhat,
+} from './sleep-logic';
+import type { SleepAction, SleepInfo } from './sleep-logic';
 
 /** How long "Saved ✓" shows before the sheet closes. */
 export const SAVED_MS = 1500;
@@ -55,6 +62,9 @@ export interface MenuOptions {
   save: (entry: MenuSave) => Promise<void>;
   /** Gets the focus back when the sheet closes. */
   returnFocus?: HTMLElement | null;
+  /** Sleep: the sleep state of the pet, and its name for the reasons. */
+  sleep?: SleepInfo | null;
+  dogName?: string;
   /** The clock, for tests. */
   now?: () => Date;
 }
@@ -82,7 +92,9 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   const now = opts.now || (() => new Date());
   const text: TextOpts = { lang: opts.lang };
   const { type, edit } = opts;
-  const choice: MenuChoice = edit ? editChoice(type, edit) : initialChoice(type, opts.last, now());
+  const choice: MenuChoice = type === 'sleep'
+    ? (edit ? editSleepChoice(edit) : initialSleepChoice(now()))
+    : (edit ? editChoice(type, edit) : initialChoice(type, opts.last, now()));
   const startChoice: MenuChoice = { ...choice };
   let state: SaveState = 'idle';
   let problem = '';
@@ -96,8 +108,13 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   const $ = <E extends Element = HTMLElement>(sel: string): E => root.querySelector<E>(sel)!;
   const sheet = $('.sheet');
   const saveBtn = $<HTMLButtonElement>('.save');
-  const timeBtn = $<HTMLButtonElement>('.time');
-  const timeInput = $<HTMLInputElement>('.time-input');
+  const timeBtn = $<HTMLButtonElement>('.main-time');
+  const timeInput = $<HTMLInputElement>('.time-input:not(.start-input)');
+  // Sleep only: the start of a past sleep, and the labels over the 2 time pills.
+  const startBtn = root.querySelector<HTMLButtonElement>('.start-time');
+  const startInput = root.querySelector<HTMLInputElement>('.start-input');
+  const startLabel = root.querySelector<HTMLElement>('.start-label');
+  const timeLabel = root.querySelector<HTMLElement>('.time-label');
 
   let resolveFn: (v: MenuSave | null) => void = () => {};
   const done = new Promise<MenuSave | null>((r) => { resolveFn = r; });
@@ -119,7 +136,32 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
 
   /* ── Drawing the state ─────────────────────────────────────────────── */
 
+  /** The reason a Sleep choice cannot be saved: checked at once, not only on Save. */
+  const sleepProblem = (): string => (type === 'sleep' && state === 'idle'
+    ? sleepProblemText(checkSleep(choice, opts.sleep ?? null, opts.others, now()), opts.sleep ?? null, opts.dogName || '', text)
+    : '');
+
+  const drawSleep = (): void => {
+    const past = choice.action === 'past';
+    if (startBtn && startInput && startLabel) {
+      startLabel.hidden = !past;
+      startBtn.hidden = !past;
+      if (!past) startInput.hidden = true;
+      if (choice.start) {
+        startBtn.querySelector('.time-text')!.textContent = T('menu.time_change', { time: longTime(choice.start, text) });
+      }
+    }
+    if (timeLabel) {
+      timeLabel.hidden = !choice.action || choice.action === 'undo';
+      timeLabel.textContent = T(choice.action === 'asleep' ? 'sleep.fell_asleep' : 'sleep.woke_up');
+    }
+    // Undo needs no time.
+    timeBtn.hidden = choice.action === 'undo';
+    if (timeBtn.hidden) timeInput.hidden = true;
+  };
+
   const update = (): void => {
+    if (type === 'sleep') drawSleep();
     root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => {
       const on = isPicked(b.dataset.pick!, b.dataset.val!, choice);
       b.classList.toggle('on', on);
@@ -131,15 +173,18 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     const ready = isReady(type, choice);
     const hint = $('.hint');
     hint.hidden = ready || state !== 'idle';
+    const shown = problem || sleepProblem();
     const err = $('.error');
-    err.textContent = problem;
-    err.hidden = !problem;
-    saveBtn.classList.toggle('ready', ready && state === 'idle' && !problem);
+    err.textContent = shown;
+    err.hidden = !shown;
+    saveBtn.classList.toggle('ready', ready && state === 'idle' && !shown);
     saveBtn.classList.toggle('saved', state === 'saved');
     // With a problem shown, Save waits for a change (a new time or a new choice).
-    saveBtn.disabled = !ready || !!problem || state === 'saving' || state === 'saved' || state === 'failed';
+    saveBtn.disabled = !ready || !!shown || state === 'saving' || state === 'saved' || state === 'failed';
     const label = saveBtn.querySelector('.save-text')!;
-    const what = ready ? whatText(type, choice, opts.label, text) : '';
+    const what = !ready ? ''
+      : type === 'sleep' ? sleepWhat(choice, opts.sleep ?? null, text)
+        : whatText(type, choice, opts.label, text);
     if (state === 'saving') label.textContent = T('menu.saving');
     else if (state === 'saved') label.textContent = T('menu.saved', { what });
     else if (!ready) label.textContent = T('menu.save_disabled');
@@ -181,6 +226,24 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     }
   });
 
+  startBtn?.addEventListener('click', () => {
+    const open = startInput!.hidden;
+    startInput!.hidden = !open;
+    startBtn.setAttribute('aria-expanded', String(open));
+    if (open && choice.start) {
+      startInput!.value = toLocalInputValue(choice.start);
+      startInput!.max = toLocalInputValue(now());
+      startInput!.focus();
+    }
+  });
+  startInput?.addEventListener('change', () => {
+    const t = new Date(startInput.value);
+    if (!Number.isNaN(t.getTime())) {
+      choice.start = t;
+      changed();
+    }
+  });
+
   $('.close').addEventListener('click', closeFn);
   // A hold opens the menu while the finger is still down. Lifting it can land on the
   // backdrop, so a tap outside counts only after a short moment.
@@ -191,15 +254,27 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
 
   saveBtn.addEventListener('click', () => {
     if (state !== 'idle' || !isReady(type, choice)) return;
-    const entry: MenuSave = entryOf(type, choice);
-    const found = checkEntry(type, choice, entry, opts.others, now());
-    if (found) {
-      problem = found === 'future'
-        ? T('menu.err_future')
-        : T('menu.err_duplicate', { label: opts.label, time: longTime(new Date(entry.iso), text) });
-      fireHaptic(host, 'failure');
-      update();
-      return;
+    let entry: MenuSave;
+    if (type === 'sleep') {
+      const reason = sleepProblem();
+      if (reason) {
+        problem = reason;
+        fireHaptic(host, 'failure');
+        update();
+        return;
+      }
+      entry = sleepEntry(choice, opts.sleep ?? null);
+    } else {
+      entry = entryOf(type, choice);
+      const found = checkEntry(type, choice, entry, opts.others, now());
+      if (found) {
+        problem = found === 'future'
+          ? T('menu.err_future')
+          : T('menu.err_duplicate', { label: opts.label, time: longTime(new Date(entry.iso), text) });
+        fireHaptic(host, 'failure');
+        update();
+        return;
+      }
     }
     if (edit?.noteRepeats && detailsChanged(type, startChoice, choice)) entry.note = '';
     state = 'saving';
@@ -214,9 +289,13 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
       },
       (err: unknown) => {
         if (closed) return;
-        state = edit ? 'idle' : 'failed';
+        // A new entry of the pending log stays in the log with Retry. A sleep action
+        // (Fell asleep, Woke up, Undo) and an edit are not in the log: try again here.
+        const pendingEntry = !edit && (type !== 'sleep' || entry.action === 'past');
+        state = pendingEntry ? 'failed' : 'idle';
         const msg = (err as { message?: string })?.message || '';
-        problem = edit ? T('menu.err_update', { msg }) : T('menu.err_failed');
+        problem = edit ? T('menu.err_update', { msg })
+          : pendingEntry ? T('menu.err_failed') : T('sleep.err_failed', { msg });
         fireHaptic(host, 'failure');
         update();
       },
@@ -259,6 +338,7 @@ function isPicked(kind: string, val: string, c: MenuChoice): boolean {
     case 'didnt': return !!c.didntEat;
     case 'quality': return c.quality === val;
     case 'minutes': return c.minutes === Number(val);
+    case 'sleep': return c.action === val;
     default: return false;
   }
 }
@@ -292,6 +372,9 @@ function pick(kind: string, val: string, c: MenuChoice): void {
     case 'step':
       c.minutes = stepMinutes(c.minutes, Number(val));
       break;
+    case 'sleep':
+      pickSleepAction(c, val as SleepAction);
+      break;
   }
 }
 
@@ -299,6 +382,7 @@ function detailsChanged(type: MenuType, a: MenuChoice, b: MenuChoice): boolean {
   if (type === 'food') return a.didntEat !== b.didntEat || a.whole !== b.whole || a.quarter !== b.quarter;
   if (type === 'poop') return a.quality !== b.quality;
   if (type === 'walk') return a.minutes !== b.minutes;
+  if (type === 'sleep') return a.start?.getTime() !== b.start?.getTime() || a.time.getTime() !== b.time.getTime();
   return false;
 }
 
@@ -311,6 +395,29 @@ function chip(kind: string, val: string | number, label: string, extra = ''): st
 /* Firm and Soft are drawn in CSS (a full and a half disc): the text symbols are tiny in some fonts. */
 const QUALITY_ICONS: Record<string, string> = { firm: '', normal: '✓', soft: '', diarrhea: '!' };
 const FRACTION = ['0', '¼', '½', '¾'];
+
+function sleepChoicesHTML(info: SleepInfo | null): string {
+  const act = (a: SleepAction, ico: string, key: 'sleep.fell_asleep' | 'sleep.woke_up' | 'sleep.undo' | 'sleep.past', extra = '') =>
+    chip('sleep', a, `<span class="ico" aria-hidden="true">${ico}</span>${T(key)}`, extra);
+  // Both Fell asleep and Woke up show at all times, and nothing is picked.
+  const undo = info?.asleep ? act('undo', '↩️', 'sleep.undo') : '';
+  return `
+    <div class="row two">${act('asleep', '😴', 'sleep.fell_asleep')}${act('woke', '☀️', 'sleep.woke_up')}</div>
+    ${undo
+    ? `<div class="row two">${undo}${act('past', '🕘', 'sleep.past')}</div>`
+    : act('past', '🕘', 'sleep.past', 'wide')}`;
+}
+
+/** The time pills of the Sleep menu: the start of a past sleep, and the main time. */
+function sleepTimesHTML(c: MenuChoice, text: TextOpts): string {
+  return `
+    <div class="label start-label" hidden>${T('sleep.fell_asleep')}</div>
+    <button type="button" class="pill time start-time" aria-expanded="false" hidden>
+      <span class="round" aria-hidden="true">🌙</span><span class="time-text">${c.start ? _escapeHTML(longTime(c.start, text)) : ''}</span>
+    </button>
+    <input type="datetime-local" class="time-input start-input" hidden aria-label="${T('sleep.fell_asleep')}">
+    <div class="label time-label" hidden></div>`;
+}
 
 function choicesHTML(type: MenuType): string {
   if (type === 'food') {
@@ -341,9 +448,15 @@ function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts): string {
   const title = opts.edit
     ? T('menu.edit_title', { label: opts.label })
     : opts.label;
-  const last = opts.last
-    ? `<div class="last"><b>${T('menu.last')}</b> ${_escapeHTML(lastText(opts.type, opts.last, text))}</div>`
-    : `<div class="last">${T('menu.none_yet', { label: opts.label })}</div>`;
+  const sleepStatus = opts.type === 'sleep' ? sleepStatusText(opts.sleep ?? null, opts.now ? opts.now() : new Date(), text) : '';
+  const last = sleepStatus
+    ? `<div class="last sleep-status">${_escapeHTML(sleepStatus)}</div>`
+    : opts.last
+      ? `<div class="last"><b>${T('menu.last')}</b> ${_escapeHTML(lastText(opts.type, opts.last, text))}</div>`
+      : `<div class="last">${T('menu.none_yet', { label: opts.label })}</div>`;
+  const isSleep = opts.type === 'sleep';
+  // The Sleep menu shows its actions first: the action says what the time means.
+  const sleepChoices = isSleep && !opts.edit ? sleepChoicesHTML(opts.sleep ?? null) : '';
   return `
     <div class="backdrop"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pm-title" tabindex="-1">
@@ -352,8 +465,10 @@ function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts): string {
         <button type="button" class="round close" aria-label="${T('menu.close')}">✕</button>
       </div>
       ${opts.edit ? '' : last}
+      ${sleepChoices}
+      ${isSleep ? sleepTimesHTML(c, text) : ''}
       ${opts.type === 'walk' ? `<div class="label">${T('menu.walk_ended')}</div>` : ''}
-      <button type="button" class="pill time" aria-expanded="false">
+      <button type="button" class="pill time main-time" aria-expanded="false">
         <span class="round" aria-hidden="true">🕒</span><span class="time-text">${_escapeHTML(longTime(c.time, text))}</span>
       </button>
       <input type="datetime-local" class="time-input" hidden aria-label="${T('menu.time_label')}">

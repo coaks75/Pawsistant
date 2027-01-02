@@ -4,6 +4,27 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.103.0] - 2027-01-02
+
+### Added
+- **Sleep.** A tap on Sleep opens a menu with **Fell asleep** and **Woke up**. Home Assistant
+  keeps the sleep in progress, so a restart keeps it. At the wake-up, Pawsistant logs 1 sleep
+  event with the start, the length and the kind (nap or night).
+- **Undo: not asleep** clears a sleep in progress and logs nothing.
+- **Log past sleep** logs a sleep with a start and an end. It does not change the sleep in
+  progress.
+- The menu shows the reason, and saves nothing, for a wake-up with no sleep in progress or
+  before the start of the sleep.
+- The services `start_sleep`, `end_sleep` and `cancel_sleep`.
+- The Sleep State sensor of each pet: `asleep` or `awake`.
+- **Set the night sleep hours** in the options. A sleep that starts in these hours is a night
+  sleep. The default is 8 PM to 5 AM.
+- The edit button of a sleep opens the menu with the 2 times of the sleep.
+
+### Changed
+- `log_event` sets the sleep kind of a sleep that has none, from its start.
+- The export has the sleeps in progress and the night hours.
+
 ## [2.102.0] - 2027-01-01
 
 ### Added

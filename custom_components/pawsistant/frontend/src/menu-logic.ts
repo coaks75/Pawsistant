@@ -1,5 +1,6 @@
 /**
  * Pawsistant Card — the rules of the menus for Food, Pee, Poop and Walk (no DOM).
+ * The rules of the Sleep menu are in sleep-logic.ts.
  *
  * menu-sheet.ts draws a menu and calls these functions. Both cards use the menus.
  *
@@ -15,8 +16,8 @@ import { T, TP } from './i18n';
 import type { TranslationKey } from './i18n';
 import { cupsAmount } from './event-detail';
 
-export type MenuType = 'food' | 'pee' | 'poop' | 'walk';
-export const MENU_TYPES: readonly MenuType[] = ['food', 'pee', 'poop', 'walk'];
+export type MenuType = 'food' | 'pee' | 'poop' | 'walk' | 'sleep';
+export const MENU_TYPES: readonly MenuType[] = ['food', 'pee', 'poop', 'walk', 'sleep'];
 export const POOP_QUALITIES = ['firm', 'normal', 'soft', 'diarrhea'] as const;
 export const WALK_PICKS = [10, 15, 20, 30];
 export const WHOLE_CUPS = [0, 1, 2, 3];
@@ -46,6 +47,9 @@ export interface MenuChoice {
   quality?: string | null;
   /** Walk. */
   minutes?: number | null;
+  /** Sleep: the action, and the start of a past sleep (time is then its end). */
+  action?: 'asleep' | 'woke' | 'undo' | 'past' | null;
+  start?: Date | null;
 }
 
 /** What a menu saves. */
@@ -53,6 +57,9 @@ export interface MenuEntry {
   iso: string;
   value?: number;
   quality?: string;
+  /** Sleep: what to do, and the kind of a past sleep. */
+  action?: 'asleep' | 'woke' | 'undo' | 'past';
+  sleepKind?: string;
 }
 
 /** The last event of a type, as the Most Recent sensor gives it. */
@@ -78,6 +85,8 @@ export function isReady(type: MenuType, c: MenuChoice): boolean {
   switch (type) {
     case 'pee':
       return true;
+    case 'sleep':
+      return !!c.action && (c.action !== 'past' || !!c.start);
     case 'poop':
       return !!c.quality && (POOP_QUALITIES as readonly string[]).includes(c.quality);
     case 'walk':
@@ -94,6 +103,7 @@ export function isReady(type: MenuType, c: MenuChoice): boolean {
 export function entryOf(type: MenuType, c: MenuChoice): MenuEntry {
   switch (type) {
     case 'pee':
+    case 'sleep': // The Sleep menu saves with sleepEntry (sleep-logic.ts).
       return { iso: c.time.toISOString() };
     case 'poop':
       return {

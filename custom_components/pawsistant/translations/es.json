@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Horas de sueño nocturno",
+        "description": "Un sueño que empieza entre la hora de inicio y la hora de fin es sueño nocturno. Cualquier otro sueño es una siesta. Horas de 0 a 23.",
+        "data": {
+          "night_start": "La noche empieza (hora)",
+          "night_end": "La noche termina (hora)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Eliminar una mascota",
         "edit_event_types": "Editar tipos de evento",
         "done": "Hecho",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Definir las horas de sueño nocturno"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Tamaño del paquete",
           "description": "Cuántos se suman al marcar la tarea de compra."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Iniciar sueño",
+      "description": "Marca a un perro como dormido. Si ya está dormido, cambia la hora de inicio.",
+      "fields": {
+        "dog": {
+          "name": "Perro",
+          "description": "El nombre del perro."
+        },
+        "timestamp": {
+          "name": "Hora",
+          "description": "Cuándo se durmió el perro (ISO 8601). Por defecto: ahora."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Terminar sueño",
+      "description": "Despierta a un perro. Registra 1 evento de sueño con la hora de inicio y la duración en minutos.",
+      "fields": {
+        "dog": {
+          "name": "Perro",
+          "description": "El nombre del perro."
+        },
+        "timestamp": {
+          "name": "Hora",
+          "description": "Cuándo se despertó el perro (ISO 8601). Por defecto: ahora."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Una nota opcional para el evento de sueño."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Cancelar sueño",
+      "description": "Borra el sueño en curso de un perro. No se registra nada.",
+      "fields": {
+        "dog": {
+          "name": "Perro",
+          "description": "El nombre del perro."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Estado de sueño",
+        "state": {
+          "asleep": "Dormido",
+          "awake": "Despierto"
         }
       }
     }

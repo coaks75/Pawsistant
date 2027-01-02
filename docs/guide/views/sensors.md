@@ -16,6 +16,7 @@ starts with the name of the pet, such as `sensor.sharky_most_recent_pee`. The
 | Weight | The last weight, in pounds |
 | Days Since `<Type>` | The days since the last event, for each type with the metric `days_since` |
 | Recent Timeline | The count of events in the last 24 hours |
+| Sleep State | `asleep` while a sleep is in progress, else `awake` |
 
 ## Types that have sensors
 
@@ -46,6 +47,10 @@ A Days Since sensor has `event_id` and `note`.
 The Recent Timeline sensor has `events`, a list of the events of
 the last 24 hours. It also has `daily_counts`, `days_since` and `last_event_ts`, each keyed
 by event type.
+
+The Sleep State sensor has `sleeping_since`, the start of the sleep in progress, and
+`awake_since`, the end of the last sleep. It has `started_by_name` when a person started
+the sleep, and `night_start` and `night_end`, the night hours.
 
 ## Diagnostics
 

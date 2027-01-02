@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Godziny snu nocnego",
+        "description": "Sen, który zaczyna się między godziną początku a godziną końca, to sen nocny. Każdy inny sen to drzemka. Godziny od 0 do 23.",
+        "data": {
+          "night_start": "Noc zaczyna się (godzina)",
+          "night_end": "Noc kończy się (godzina)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Usuń pupila",
         "edit_event_types": "Edytuj typy zdarzeń",
         "done": "Gotowe",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Ustaw godziny snu nocnego"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Wielkość opakowania",
           "description": "Ile dodać po odhaczeniu zadania zakupu."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Rozpocznij sen",
+      "description": "Oznacza psa jako śpiącego. Jeśli już śpi, zmienia się czas początku.",
+      "fields": {
+        "dog": {
+          "name": "Pies",
+          "description": "Imię psa."
+        },
+        "timestamp": {
+          "name": "Czas",
+          "description": "Kiedy pies zasnął (ISO 8601). Domyślnie: teraz."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Zakończ sen",
+      "description": "Budzi psa. Zapisuje 1 zdarzenie snu z czasem początku i długością w minutach.",
+      "fields": {
+        "dog": {
+          "name": "Pies",
+          "description": "Imię psa."
+        },
+        "timestamp": {
+          "name": "Czas",
+          "description": "Kiedy pies się obudził (ISO 8601). Domyślnie: teraz."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Opcjonalna notatka do zdarzenia snu."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Anuluj sen",
+      "description": "Czyści trwający sen psa. Nic nie jest zapisywane.",
+      "fields": {
+        "dog": {
+          "name": "Pies",
+          "description": "Imię psa."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Stan snu",
+        "state": {
+          "asleep": "Śpi",
+          "awake": "Nie śpi"
         }
       }
     }

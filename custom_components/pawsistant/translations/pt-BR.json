@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Horas do sono noturno",
+        "description": "Um sono que começa entre a hora de início e a hora de fim é sono noturno. Qualquer outro sono é uma soneca. Horas de 0 a 23.",
+        "data": {
+          "night_start": "A noite começa (hora)",
+          "night_end": "A noite termina (hora)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Remover um pet",
         "edit_event_types": "Editar tipos de evento",
         "done": "Concluído",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Definir as horas do sono noturno"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Tamanho do pacote",
           "description": "Quantos somar ao marcar a tarefa de compra."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Iniciar sono",
+      "description": "Marca um cão como dormindo. Se ele já estiver dormindo, a hora de início muda.",
+      "fields": {
+        "dog": {
+          "name": "Cão",
+          "description": "O nome do cão."
+        },
+        "timestamp": {
+          "name": "Hora",
+          "description": "Quando o cão adormeceu (ISO 8601). Padrão: agora."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Encerrar sono",
+      "description": "Acorda um cão. Registra 1 evento de sono com a hora de início e a duração em minutos.",
+      "fields": {
+        "dog": {
+          "name": "Cão",
+          "description": "O nome do cão."
+        },
+        "timestamp": {
+          "name": "Hora",
+          "description": "Quando o cão acordou (ISO 8601). Padrão: agora."
+        },
+        "note": {
+          "name": "Nota",
+          "description": "Uma nota opcional para o evento de sono."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Cancelar sono",
+      "description": "Limpa o sono em andamento de um cão. Nada é registrado.",
+      "fields": {
+        "dog": {
+          "name": "Cão",
+          "description": "O nome do cão."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Estado do sono",
+        "state": {
+          "asleep": "Dormindo",
+          "awake": "Acordado"
         }
       }
     }

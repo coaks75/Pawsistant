@@ -18,7 +18,8 @@ Each button of the card or of the button card is 1 event type.
 | Tap | Opens the log form. Select **Log Event** to save |
 | Hold for half a second | Logs the event at once, at the current time |
 
-Food, Pee, Poop and Walk open a menu instead. See [Menus](#menus).
+Food, Pee, Poop, Walk and Sleep open a menu instead. See [Menus](#menus) and
+[Sleep](#sleep).
 
 ![The log form with the time slider and a note](../../images/log-form.png)
 
@@ -51,6 +52,32 @@ in the same minute is not allowed.
 
 The ✕ button, the Escape key and a tap outside the menu close it. Nothing is saved until
 you tap Save.
+
+## Sleep
+
+A tap or a hold on Sleep opens the Sleep menu. The top line shows `Asleep since 9:15 PM
+(2h 10m), Alex` or `Awake since 6:00 AM`. The menu always shows **Fell asleep** and
+**Woke up**, and nothing is selected.
+
+| Action | Result |
+| --- | --- |
+| Fell asleep | Marks the pet asleep at the time in the menu. If it is asleep already, the start changes |
+| Woke up | Ends the sleep and logs it, such as `Night sleep, 8h 45m` |
+| Undo: not asleep | Shows only while the pet is asleep. Clears the sleep and logs nothing |
+| Log past sleep | Shows 2 times, **Fell asleep** and **Woke up**, and logs that sleep |
+
+A sleep in progress is not in the event log. The log gets 1 sleep event at the wake-up.
+A sleep that starts from 8 PM up to 5 AM is a night sleep. Any other sleep is a nap. You
+can change these hours in the [options](../reference/settings.md#options-of-the-integration).
+
+The menu shows the reason, and Save stays grey, when:
+
+- You select Woke up and the pet is not asleep.
+- The wake-up time is not after the start of the sleep.
+- A past sleep ends after the start of the sleep in progress.
+- A sleep is longer than 24 hours, or a time is in the future.
+
+A past sleep does not change the sleep in progress.
 
 ## Backdate an event
 
@@ -121,7 +148,8 @@ A pending entry exists only in the open page. Closing the page removes it.
 Each row of the event log has an edit button. The form can change the time and the note.
 For a weight, it can also change the value. It cannot change the event type.
 
-For Food, Pee, Poop and Walk, the edit button opens the menu with the values of the event.
+For Food, Pee, Poop, Walk and Sleep, the edit button opens the menu with the values of the
+event. For a sleep, the menu shows the 2 times.
 The Save button shows `Save changes`.
 
 ![The edit form of an event](../../images/edit-form.png)

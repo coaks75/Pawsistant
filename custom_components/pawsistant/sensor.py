@@ -32,6 +32,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .event_rows import event_row, people_by_id, people_by_name
+from . import sleep as sleep_rules
 from .const import DEFAULT_SPECIES, DOMAIN
 from .coordinator import PawsistantCoordinator
 
@@ -299,6 +300,11 @@ async def async_setup_entry(
         # Recent timeline sensor (last 24h events for dashboard)
         # ------------------------------------------------------------------
         entities.append(PawsistantRecentTimelineSensor(coordinator, dog_id, dog_name, species))
+
+        # ------------------------------------------------------------------
+        # Sleep state (asleep or awake)
+        # ------------------------------------------------------------------
+        entities.append(PawsistantSleepStateSensor(coordinator, dog_id, dog_name, species))
 
     async_add_entities(entities)
 
@@ -581,3 +587,58 @@ class PawsistantRecentTimelineSensor(_PawsistantSensorBase):
             "days_since": days_since,
             "last_event_ts": last_event_ts,
         }
+
+
+class PawsistantSleepStateSensor(_PawsistantSensorBase):
+    """Sensor: ``asleep`` while a sleep is in progress, else ``awake``.
+
+    The card finds it by the attribute ``pawsistant_sensor: sleep_state``. The
+    attributes give the start of the sleep in progress, the end of the last sleep and
+    the night hours, so the Sleep menu can show nap or night before a save.
+    """
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["asleep", "awake"]
+    _attr_translation_key = "sleep_state"
+
+    def __init__(
+        self,
+        coordinator: PawsistantCoordinator,
+        dog_id: str,
+        dog_name: str,
+        species: str = DEFAULT_SPECIES,
+    ) -> None:
+        super().__init__(coordinator, dog_id, dog_name, species)
+        self._attr_unique_id = f"pawsistant_{dog_id}_sleep_state"
+        self._attr_name = "Sleep State"
+
+    def _active(self) -> dict[str, Any] | None:
+        return self.coordinator.store.get_active_sleep(self._dog_id)
+
+    @property
+    def native_value(self) -> str:
+        return "asleep" if self._active() else "awake"
+
+    @property
+    def icon(self) -> str:
+        return "mdi:sleep" if self._active() else "mdi:sleep-off"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        active = self._active()
+        night_start, night_end = self.coordinator.store.get_night_hours()
+        woke = sleep_rules.awake_since(self._dog_events(), dt_util.get_default_time_zone())
+        attrs: dict[str, Any] = {
+            **super().extra_state_attributes,
+            "pawsistant_sensor": "sleep_state",
+            "sleeping_since": (active or {}).get("since"),
+            "awake_since": woke.isoformat() if woke and not active else None,
+            "night_start": night_start,
+            "night_end": night_end,
+        }
+        started_by = (active or {}).get("started_by")
+        if started_by:
+            name = people_by_id(self.hass).get(started_by)
+            if name:
+                attrs["started_by_name"] = name
+        return attrs

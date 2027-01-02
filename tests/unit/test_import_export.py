@@ -492,3 +492,70 @@ class TestSettings:
         doc = {"event_types": {"theirs": {"name": "Theirs", "icon": "mdi:star", "color": "#FFFFFF"}}}
         plan = ie.plan_import(doc, current)
         assert plan.event_types == {"theirs": doc["event_types"]["theirs"]}
+
+
+class TestSleep:
+    """The sleep in progress and the night hours (stage 4)."""
+
+    SINCE = "2026-12-31T21:15:00-05:00"
+
+    def _with_sleep(self) -> dict:
+        snapshot = _sample_store()
+        snapshot["active_sleep"] = {"dog-a": {"since": self.SINCE, "started_by": "user-1"}}
+        snapshot["night_hours"] = {"start": 22, "end": 6}
+        return snapshot
+
+    def test_export(self):
+        data = ie.build_export(self._with_sleep())
+        assert data["active_sleep"] == {"dog-a": {"since": self.SINCE, "started_by": "user-1"}}
+        assert data["night_hours"] == {"start": 22, "end": 6}
+
+    def test_export_without_sleep(self):
+        data = ie.build_export(_sample_store())
+        assert data["active_sleep"] == {}
+        assert data["night_hours"] is None
+
+    def test_import_to_an_empty_install(self):
+        doc = ie.build_export(self._with_sleep())
+        current = _as_current(_sample_store())
+        plan = ie.plan_import(doc, current)
+        assert _errors(plan) == []
+        assert plan.active_sleep == {"dog-a": {"since": self.SINCE, "started_by": "user-1"}}
+        assert plan.night_hours == {"start": 22, "end": 6}
+        assert plan.has_changes
+
+    def test_the_sleep_of_this_install_is_kept(self):
+        doc = ie.build_export(self._with_sleep())
+        current = _as_current(self._with_sleep())
+        current["active_sleep"]["dog-a"]["since"] = "2026-12-31T22:00:00-05:00"
+        plan = ie.plan_import(doc, current)
+        assert plan.active_sleep == {}
+        assert [p["path"] for p in plan.problems if p["level"] == "warning"] == [
+            "active_sleep.dog-a"
+        ]
+
+    def test_a_second_import_changes_nothing(self):
+        snapshot = self._with_sleep()
+        plan = ie.plan_import(ie.build_export(snapshot), _as_current(snapshot))
+        assert (plan.active_sleep, plan.night_hours) == ({}, None)
+
+    @pytest.mark.parametrize(
+        ("doc", "path"),
+        [
+            ({"active_sleep": {"dog-a": {"since": "2026-12-31T21:15"}}}, "active_sleep.dog-a"),
+            ({"active_sleep": {"dog-a": "yes"}}, "active_sleep.dog-a"),
+            ({"active_sleep": {"dog-a": {"since": SINCE, "started_by": 5}}}, "active_sleep.dog-a"),
+            ({"night_hours": {"start": 24, "end": 5}}, "night_hours"),
+            ({"night_hours": {"start": 20}}, "night_hours"),
+        ],
+    )
+    def test_bad_values(self, doc, path):
+        plan = ie.plan_import(doc, _as_current(_sample_store()))
+        assert [p["path"] for p in _errors(plan)] == [path]
+
+    def test_an_older_export_has_no_sleep(self):
+        doc = ie.build_export(_sample_store())
+        del doc["active_sleep"], doc["night_hours"]
+        plan = ie.plan_import(doc, _as_current(self._with_sleep()))
+        assert _errors(plan) == []
+        assert (plan.active_sleep, plan.night_hours) == ({}, None)

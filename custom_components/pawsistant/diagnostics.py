@@ -208,6 +208,12 @@ async def async_get_config_entry_diagnostics(
         "loaded_years": loaded_years,
         "storage_files": storage_files,
         "sensor_states": sensor_states_all,
+        # The sleeps in progress, without the user id of the person who started them.
+        "active_sleep": {
+            dog_id: {"since": active.get("since")}
+            for dog_id, active in store.get_active_sleeps().items()
+        },
+        "night_hours": list(store.get_night_hours()),
         "card_registration": _card_registration(hass, card_file),
     }
 

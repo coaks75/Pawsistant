@@ -9,14 +9,14 @@ implements:
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
 related: [data-model, frontend, home-keeper-link]
-source_hash: a2e16114a757
+source_hash: 39792aef1064
 ---
 
 # Architecture
 
 Pawsistant is a Home Assistant integration with domain `pawsistant`. It records the
 events of a pet, such as a walk or a meal. It stores them on the Home Assistant instance.
-It adds sensors, 14 services, 1 websocket command and 2 dashboard cards.
+It adds sensors, 17 services, 1 websocket command and 2 dashboard cards.
 
 ## Goals
 
@@ -42,14 +42,14 @@ It adds sensors, 14 services, 1 websocket command and 2 dashboard cards.
 
 | Module | Role |
 | --- | --- |
-| `__init__.py` | Setup, the 14 services, the websocket command, the card registration |
+| `__init__.py` | Setup, the 17 services, the websocket command, the card registration |
 | `coordinator.py` | 1 `PawsistantCoordinator` for each config entry. It reads the store |
 | `sensor.py` | The sensor entities of each pet |
-| `config_flow.py` | The first-pet flow and the options flow |
+| `config_flow.py` | The first-pet flow and the options flow, with the night hours of sleep |
 | `diagnostics.py` | The diagnostics download, with the card registration state. No user id |
 | `const.py` | The domain, the 14 built-in event types and the validation rules |
 | `store.py` | The storage layer. See [data-model.md](data-model.md) |
-| `event_fields.py`, `event_rows.py` | The optional event fields and the log rows. See [data-model.md](data-model.md) |
+| `event_fields.py`, `event_rows.py`, `sleep.py` | The optional event fields, the log rows and the sleep rules. See [data-model.md](data-model.md) |
 | `care_link.py`, `supply_link.py` | The Home Keeper link. See [home-keeper-link.md](home-keeper-link.md) |
 
 ### Write path
@@ -93,18 +93,25 @@ entity.
 | Weight | The last weight, in pounds |
 | Days since | The days since the last event of each type with the metric `days_since` |
 | Recent timeline | The count of events in the last 24 hours |
+| Sleep state | `asleep` while a sleep is in progress, else `awake` |
 
 The recent timeline sensor also has the attributes `events`, `daily_counts`,
 `days_since` and `last_event_ts`. The attributes are keyed by event type. The button card
 reads its badges from them, so it works for a custom type. The rows of `events` and of
 `pawsistant/get_events` come from the same function, `event_row`.
 
+The sleep state sensor has `pawsistant_sensor: sleep_state`, so the card finds it. Its
+attributes give the start of the sleep in progress, the end of the last sleep, the name of
+the person who started the sleep, and the night hours.
+
 ### Services and admin check
 
 Each service is registered once, for the whole domain. The services `remove_dog`,
 `import_events`, `export_data`, `import_data` and `delete_event_type` call
 `_verify_admin` first. A call with no user, from an automation or from Home Keeper, is
-trusted, as in Home Assistant core. `list_events` and `import_data` return a response.
+trusted, as in Home Assistant core. `list_events`, `import_data` and `end_sleep` return a
+response. The sleep services refuse a time in the future and a wake-up with no sleep in
+progress, with a message that the card shows.
 
 A real `import_data` fires the event `pawsistant_data_imported` with the counts.
 
