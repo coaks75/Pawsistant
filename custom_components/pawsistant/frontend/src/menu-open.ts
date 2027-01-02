@@ -66,8 +66,14 @@ function knownRows(card: MenuCard): TimelineEvent[] {
   return rows;
 }
 
+/** The hooks of a menu. onSaved also gets the choice, for the action of the Sleep menu. */
+export interface MenuHooks {
+  onSaved?: (eventId: string | null, entry?: MenuSave) => void;
+  onFailed?: () => void;
+}
+
 /** Open the menu for a new entry. Resolves with the saved entry, or null. */
-export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hooks: PendingHooks = {}): Promise<MenuSave | null> {
+export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hooks: MenuHooks = {}): Promise<MenuSave | null> {
   const last = lastEventOf(card.hass, card.dog, type);
   const medicines = type === 'medicine' ? medicinesOf(card.hass, card.dog) ?? [] : [];
   return openMenu({
@@ -92,7 +98,7 @@ export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hook
         if (entry.action === 'asleep') await startSleep(card.hass, card.dog, entry.iso);
         else if (entry.action === 'woke') await endSleep(card.hass, card.dog, entry.iso);
         else if (entry.action === 'undo') await cancelSleep(card.hass, card.dog);
-        hooks.onSaved?.(null);
+        hooks.onSaved?.(null, entry);
         return;
       }
       await addPending(card, type, entry, hooks);

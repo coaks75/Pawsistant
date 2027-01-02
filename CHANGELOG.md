@@ -4,6 +4,18 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.106.0] - 2027-01-02
+
+### Added
+- **Pictures of the pet.** The top of the card can show a picture of the pet while it is awake
+  and another while it is asleep. You upload them in the visual editor of the card. Home
+  Assistant keeps the files, so every dashboard shows the same pictures.
+- **Animations after a log.** Each event type can have an animation, such as the pet eating.
+  The card plays it for a few seconds after you log that event.
+- **Medicine reminders on phones.** Select the phones and a time in the options of the
+  integration. Each due medicine sends a notification each day until you log a dose. The
+  button **Given** logs the dose from the notification.
+
 ## [2.105.0] - 2027-01-02
 
 ### Added

@@ -139,6 +139,21 @@
           "repeat": "Ripeti",
           "remove": "Rimuovi questo farmaco"
         }
+      },
+      "medicine_reminders": {
+        "title": "Promemoria dei farmaci",
+        "description": "Ogni giorno a quest'ora, ogni telefono scelto riceve una notifica per ogni farmaco da dare o in ritardo, finché non registri una dose. Il pulsante Dato registra la dose.",
+        "data": {
+          "phones": "Telefoni",
+          "time": "Ora",
+          "path": "Dashboard da aprire",
+          "send_test": "Invia ora una notifica di prova"
+        },
+        "data_description": {
+          "phones": "Nessun telefono: nessun promemoria. L'elenco mostra i telefoni con l'app Home Assistant che consentono le notifiche.",
+          "path": "Il percorso che si apre toccando la notifica, per esempio /my-dog/home. Vuoto: si apre solo l'app.",
+          "send_test": "La prova va ai telefoni scelti sopra."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "La metrica del pulsante deve essere una tra: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Il nome è vuoto, troppo lungo o lo ha già un altro farmaco dell'animale."
+      "medicine_name": "Il nome è vuoto, troppo lungo o lo ha già un altro farmaco dell'animale.",
+      "invalid_path": "Il percorso deve iniziare con / e non avere spazi.",
+      "phone_required": "Scegli un telefono per la prova."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Fine",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Imposta le ore del sonno notturno",
-        "manage_medicines": "Gestisci i farmaci"
+        "manage_medicines": "Gestisci i farmaci",
+        "medicine_reminders": "Promemoria dei farmaci"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Da dare oggi. Ultima dose: {last}.",
+    "reminder_overdue": "Era da dare il {due}. Ultima dose: {last}.",
+    "reminder_given": "Dato",
+    "reminder_test": "Questa è una prova. I promemoria dei farmaci arrivano a questo telefono."
   }
 }

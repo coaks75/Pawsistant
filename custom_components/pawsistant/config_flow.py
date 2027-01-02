@@ -59,6 +59,7 @@ ACTION_EDIT_EVENT_TYPES = "edit_event_types"
 ACTION_MANAGE_CARE = "manage_care_schedules"
 ACTION_SLEEP_HOURS = "sleep_hours"
 ACTION_MEDICINES = "manage_medicines"
+ACTION_REMINDERS = "medicine_reminders"
 
 # Allowed button metric values
 VALID_BUTTON_METRICS = ["daily_count", "days_since", "last_value", "hours_since"]
@@ -195,6 +196,8 @@ class PawsistantOptionsFlow(OptionsFlow):
                 return await self.async_step_sleep_hours()
             if action == ACTION_MEDICINES:
                 return await self.async_step_manage_medicines()
+            if action == ACTION_REMINDERS:
+                return await self.async_step_medicine_reminders()
             # ACTION_DONE or anything else — close the dialog
             return self.async_create_entry(title="", data={})
 
@@ -230,6 +233,7 @@ class PawsistantOptionsFlow(OptionsFlow):
             )
         options.append(SelectOptionDict(value=ACTION_SLEEP_HOURS, label=ACTION_SLEEP_HOURS))
         options.append(SelectOptionDict(value=ACTION_MEDICINES, label=ACTION_MEDICINES))
+        options.append(SelectOptionDict(value=ACTION_REMINDERS, label=ACTION_REMINDERS))
         options.append(SelectOptionDict(value=ACTION_DONE, label=ACTION_DONE))
 
         action_selector = SelectSelector(
@@ -449,6 +453,73 @@ class PawsistantOptionsFlow(OptionsFlow):
                 {vol.Required("medicine", default=ACTION_DONE): vol.In(options)}
             ),
             description_placeholders={"count": str(len(medicines))},
+        )
+
+    # ------------------------------------------------------------------
+    # medicine_reminders — the phones, the time and the dashboard of the reminders
+    # ------------------------------------------------------------------
+
+    async def async_step_medicine_reminders(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Set which phones get the medicine reminders, and when."""
+        from homeassistant.helpers.selector import BooleanSelector, TextSelector, TimeSelector
+
+        from .reminders import PHONE_PREFIX, find_dashboard, phone_services
+
+        store, coord = self._get_store_and_coord()
+        if store is None or coord is None:
+            return self.async_create_entry(title="", data={})
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            path = str(user_input.get("path") or "").strip()
+            if path and not re.match(r"^/(?!/)\S*$", path):
+                errors["path"] = "invalid_path"
+            elif user_input.get("send_test") and not user_input.get("phones"):
+                errors["phones"] = "phone_required"
+            else:
+                await store.set_reminders(
+                    phones=list(user_input.get("phones") or []),
+                    time=str(user_input["time"])[:5],
+                    path=path,
+                )
+                coord.reminders.schedule()
+                if user_input.get("send_test"):
+                    await coord.reminders.send_test()
+                return self.async_create_entry(title="", data={})
+        saved = store.get_reminders()
+        shown = user_input or {
+            **saved, "path": saved["path"] or await find_dashboard(self.hass)
+        }
+        # A chosen phone that is gone stays in the list, so the user can take it out.
+        phones = sorted({*phone_services(self.hass), *saved["phones"]})
+        return self.async_show_form(
+            step_id="medicine_reminders",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("phones", default=list(shown.get("phones") or [])): (
+                        SelectSelector(
+                            SelectSelectorConfig(
+                                options=[
+                                    SelectOptionDict(
+                                        value=name,
+                                        label=name.removeprefix(PHONE_PREFIX).replace("_", " "),
+                                    )
+                                    for name in phones
+                                ],
+                                multiple=True,
+                                mode=SelectSelectorMode.LIST,
+                            )
+                        )
+                    ),
+                    vol.Required("time", default=shown["time"]): TimeSelector(),
+                    vol.Optional(
+                        "path", description={"suggested_value": shown.get("path") or ""}
+                    ): TextSelector(),
+                    vol.Optional("send_test", default=False): BooleanSelector(),
+                }
+            ),
+            errors=errors,
         )
 
     async def async_step_edit_medicine(

@@ -139,6 +139,21 @@
           "repeat": "Repetir",
           "remove": "Remover este medicamento"
         }
+      },
+      "medicine_reminders": {
+        "title": "Lembretes de medicamentos",
+        "description": "Todos os dias neste horário, cada telefone escolhido recebe uma notificação para cada medicamento do dia ou atrasado, até você registrar uma dose. O botão Dado registra a dose.",
+        "data": {
+          "phones": "Telefones",
+          "time": "Horário",
+          "path": "Painel para abrir",
+          "send_test": "Enviar uma notificação de teste agora"
+        },
+        "data_description": {
+          "phones": "Sem telefones, sem lembretes. A lista mostra os telefones com o app Home Assistant que permitem notificações.",
+          "path": "O caminho que um toque na notificação abre, por exemplo /my-dog/home. Vazio: só o app abre.",
+          "send_test": "O teste vai para os telefones escolhidos acima."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "A métrica do botão deve ser uma destas: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "O nome está vazio, longo demais, ou outro medicamento do pet já o tem."
+      "medicine_name": "O nome está vazio, longo demais, ou outro medicamento do pet já o tem.",
+      "invalid_path": "O caminho deve começar com / e não ter espaços.",
+      "phone_required": "Escolha um telefone para o teste."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Concluído",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Definir as horas do sono noturno",
-        "manage_medicines": "Gerenciar medicamentos"
+        "manage_medicines": "Gerenciar medicamentos",
+        "medicine_reminders": "Lembretes de medicamentos"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "É hoje. Última dose: {last}.",
+    "reminder_overdue": "Era para {due}. Última dose: {last}.",
+    "reminder_given": "Dado",
+    "reminder_test": "Isto é um teste. Os lembretes de medicamentos chegam a este telefone."
   }
 }

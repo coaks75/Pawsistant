@@ -139,6 +139,21 @@
           "repeat": "Wiederholen",
           "remove": "Dieses Medikament entfernen"
         }
+      },
+      "medicine_reminders": {
+        "title": "Medikamenten-Erinnerungen",
+        "description": "Jeden Tag zu dieser Uhrzeit erhält jedes gewählte Telefon eine Benachrichtigung für jedes fällige oder überfällige Medikament, bis eine Dosis eingetragen ist. Die Schaltfläche „Gegeben“ trägt die Dosis ein.",
+        "data": {
+          "phones": "Telefone",
+          "time": "Uhrzeit",
+          "path": "Dashboard zum Öffnen",
+          "send_test": "Jetzt eine Testbenachrichtigung senden"
+        },
+        "data_description": {
+          "phones": "Keine Telefone: keine Erinnerungen. Die Liste zeigt Telefone mit der Home-Assistant-App, die Benachrichtigungen erlauben.",
+          "path": "Der Pfad, den ein Tippen auf die Benachrichtigung öffnet, zum Beispiel /my-dog/home. Leer: Nur die App öffnet sich.",
+          "send_test": "Der Test geht an die oben gewählten Telefone."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Die Schaltflächen-Metrik muss eine der folgenden sein: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Der Name ist leer, zu lang oder ein anderes Medikament des Haustiers hat ihn."
+      "medicine_name": "Der Name ist leer, zu lang oder ein anderes Medikament des Haustiers hat ihn.",
+      "invalid_path": "Der Pfad muss mit / beginnen und darf keine Leerzeichen enthalten.",
+      "phone_required": "Wähle ein Telefon für den Test."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Fertig",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Nachtschlafzeiten festlegen",
-        "manage_medicines": "Medikamente verwalten"
+        "manage_medicines": "Medikamente verwalten",
+        "medicine_reminders": "Medikamenten-Erinnerungen"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Heute fällig. Letzte Dosis: {last}.",
+    "reminder_overdue": "War am {due} fällig. Letzte Dosis: {last}.",
+    "reminder_given": "Gegeben",
+    "reminder_test": "Dies ist ein Test. Medikamenten-Erinnerungen erreichen dieses Telefon."
   }
 }

@@ -217,6 +217,10 @@ async def async_get_config_entry_diagnostics(
         "medicine_count": sum(
             1 for med in store.get_medicines().values() if not med.get("archived")
         ),
+        "picture_count": sum(len(store.get_pictures(dog_id)) for dog_id in dogs),
+        # How many phones, and not their names.
+        "reminder_phone_count": len(store.get_reminders()["phones"]),
+        "reminder_time": store.get_reminders()["time"],
         "card_registration": _card_registration(hass, card_file),
     }
 

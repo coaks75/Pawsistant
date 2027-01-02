@@ -66,6 +66,7 @@ from .const import (
 from .event_fields import FIELD_KEYS, fields_from_note, keep_poop_in_step
 from .sleep import ACTIVE_SLEEP_KEY, NIGHT_HOURS_KEY, night_hours
 from .medicines import MEDICINES_KEY
+from .pictures import PICTURES_DIR, PICTURES_KEY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,6 +75,10 @@ STORAGE_KEY_EVENTS_PREFIX = "pawsistant_events_"
 STORAGE_VERSION = 1
 # Set in the meta store once the fields that old notes state are filled in.
 NOTES_READ_KEY = "notes_read"
+REMINDERS_KEY = "medicine_reminders"
+DEFAULT_REMINDERS: dict[str, Any] = {
+    "phones": [], "time": "09:00", "path": "", "last_sent": None
+}
 
 # What ``_parse_timestamp`` returns for a timestamp it can't read. Sorting treats it
 # as ancient (so malformed entries prune safely); equality matching must treat it as
@@ -423,6 +428,7 @@ class PawsistantStore:
             if med.get("dog_id") == dog_id
         ]:
             del self._meta[MEDICINES_KEY][med_id]
+        old_pictures = self._meta.get(PICTURES_KEY, {}).pop(dog_id, {})
 
         # Ensure all known years are loaded so we can scrub events completely
         for year in self._meta.get("known_years", []):
@@ -442,6 +448,7 @@ class PawsistantStore:
                 await self._save_year(year)
 
         await self._save_meta()
+        await self._delete_picture_files([pic["file"] for pic in old_pictures.values()])
         _LOGGER.info(
             "Pawsistant: removed dog '%s' and %d events", name, total_removed
         )
@@ -1118,6 +1125,73 @@ class PawsistantStore:
                 med.pop("archived", None)
         await self._save_meta()
         return dict(med)
+
+    # -----------------------------------------------------------------------
+    # Medicine reminders (reminders.py sends them)
+    # -----------------------------------------------------------------------
+
+    def get_reminders(self) -> dict[str, Any]:
+        """Return ``{phones, time, path, last_sent}``. No phones means no reminders."""
+        return {**DEFAULT_REMINDERS, **self._meta.get(REMINDERS_KEY, {})}
+
+    async def set_reminders(self, **changes: Any) -> None:
+        """Change some of the reminder settings."""
+        self._meta[REMINDERS_KEY] = {**self.get_reminders(), **changes}
+        await self._save_meta()
+
+    # -----------------------------------------------------------------------
+    # Pictures (the rules are in pictures.py)
+    # -----------------------------------------------------------------------
+
+    def get_pictures(self, dog_id: str) -> dict[str, dict[str, Any]]:
+        """Return ``{slot: {file, animated, ms, size}}`` of a pet."""
+        return {
+            slot: dict(pic)
+            for slot, pic in self._meta.get(PICTURES_KEY, {}).get(dog_id, {}).items()
+        }
+
+    async def set_picture(
+        self, dog_id: str, slot: str, data: bytes, info: Mapping[str, Any]
+    ) -> None:
+        """Write the file of a checked picture, then drop the old file of the slot."""
+        name = f"{uuid.uuid4().hex}.{info['ext']}"
+        folder = Path(self._hass.config.path(PICTURES_DIR))
+
+        def _write() -> None:
+            folder.mkdir(exist_ok=True)
+            (folder / name).write_bytes(data)
+
+        await self._hass.async_add_executor_job(_write)
+        slots = self._meta.setdefault(PICTURES_KEY, {}).setdefault(dog_id, {})
+        old = slots.get(slot)
+        slots[slot] = {
+            "file": name, "animated": info["animated"], "ms": info["ms"], "size": len(data)
+        }
+        await self._save_meta()
+        if old:
+            await self._delete_picture_files([old["file"]])
+
+    async def remove_picture(self, dog_id: str, slot: str) -> bool:
+        """Remove the picture of a slot and its file. Return False if there is none."""
+        old = self._meta.get(PICTURES_KEY, {}).get(dog_id, {}).pop(slot, None)
+        if old is None:
+            return False
+        await self._save_meta()
+        await self._delete_picture_files([old["file"]])
+        return True
+
+    async def _delete_picture_files(self, names: list[str]) -> None:
+        folder = Path(self._hass.config.path(PICTURES_DIR))
+
+        def _delete() -> None:
+            for name in names:
+                try:
+                    (folder / name).unlink(missing_ok=True)
+                except OSError as err:
+                    _LOGGER.warning("Could not delete the picture %s: %s", name, err)
+
+        if names:
+            await self._hass.async_add_executor_job(_delete)
 
     # -----------------------------------------------------------------------
     # Export and import (Home Keeper's combined export, see import_export.py)

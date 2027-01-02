@@ -35,6 +35,7 @@ from .event_rows import event_row, people_by_id, people_by_name
 from . import sleep as sleep_rules
 from . import medicines as med_rules
 from . import totals
+from .pictures import PICTURE_URL
 from .const import DEFAULT_SPECIES, DOMAIN
 from .coordinator import PawsistantCoordinator
 
@@ -611,11 +612,14 @@ class PawsistantSleepStateSensor(_PawsistantSensorBase):
 
     The card finds it by the attribute ``pawsistant_sensor: sleep_state``. The
     attributes give the start of the sleep in progress, the end of the last sleep and
-    the night hours, so the Sleep menu can show nap or night before a save.
+    the night hours, so the Sleep menu can show nap or night before a save. The attribute
+    ``pictures`` gives the pictures of the pet, which the card shows.
     """
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["asleep", "awake"]
+    # The addresses of the pictures are of no use in the history.
+    _unrecorded_attributes = frozenset({"pictures"})
     _attr_translation_key = "sleep_state"
 
     def __init__(
@@ -652,6 +656,15 @@ class PawsistantSleepStateSensor(_PawsistantSensorBase):
             "awake_since": woke.isoformat() if woke and not active else None,
             "night_start": night_start,
             "night_end": night_end,
+            "pictures": {
+                slot: {
+                    "url": PICTURE_URL.format(file=pic["file"]),
+                    "animated": pic["animated"],
+                    "ms": pic["ms"],
+                    "size": pic["size"],
+                }
+                for slot, pic in self.coordinator.store.get_pictures(self._dog_id).items()
+            },
         }
         started_by = (active or {}).get("started_by")
         if started_by:

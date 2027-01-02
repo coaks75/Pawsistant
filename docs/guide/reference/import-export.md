@@ -15,7 +15,10 @@ of Pawsistant. The import of that file calls `import_data` for Pawsistant.
 ## Export
 
 `pawsistant.export_data` returns `{format, version, data, skipped}`. The field `files_dir`
-is set by Home Keeper, and Pawsistant does not use it because it has no files.
+is set by Home Keeper, and Pawsistant does not use it.
+
+The export does not have the pictures and the settings of the medicine reminders. To keep
+them, make a full backup of Home Assistant.
 
 The `data` has these keys:
 

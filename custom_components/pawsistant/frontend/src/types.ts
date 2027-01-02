@@ -35,6 +35,7 @@ export interface HomeAssistant {
   config?: { time_zone?: string };
   // The current user. The card uses is_admin to show admin-only controls.
   user?: { is_admin?: boolean };
+  fetchWithAuth?: (path: string, init?: RequestInit) => Promise<Response>;
 }
 
 /* ── Event / Timeline types ───────────────────────────────────────── */

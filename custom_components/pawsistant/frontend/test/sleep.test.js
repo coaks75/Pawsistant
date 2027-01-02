@@ -314,7 +314,7 @@ describe('the Sleep menu of a card', () => {
     q('.save').click();
     await flush();
     expect(callService).toHaveBeenCalledWith('pawsistant', 'start_sleep', expect.objectContaining({ dog: 'Biscuit' }));
-    expect(onSaved).toHaveBeenCalledWith(null);
+    expect(onSaved).toHaveBeenCalledWith(null, expect.objectContaining({ action: 'asleep' }));
   });
 
   it('Woke up calls end_sleep, and Undo calls cancel_sleep', async () => {

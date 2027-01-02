@@ -139,6 +139,21 @@
           "repeat": "التكرار",
           "remove": "إزالة هذا الدواء"
         }
+      },
+      "medicine_reminders": {
+        "title": "تذكيرات الأدوية",
+        "description": "كل يوم في هذا الوقت، يتلقى كل هاتف مختار إشعارًا لكل دواء مستحق أو متأخر، حتى تسجل جرعة. زر «أُعطي» يسجل الجرعة.",
+        "data": {
+          "phones": "الهواتف",
+          "time": "الوقت",
+          "path": "لوحة المعلومات التي تُفتح",
+          "send_test": "أرسل إشعارًا تجريبيًا الآن"
+        },
+        "data_description": {
+          "phones": "بدون هواتف لا توجد تذكيرات. تعرض القائمة الهواتف التي عليها تطبيق Home Assistant وتسمح بالإشعارات.",
+          "path": "المسار الذي يفتحه النقر على الإشعار، مثل /my-dog/home. إذا كان فارغًا يُفتح التطبيق فقط.",
+          "send_test": "يذهب الاختبار إلى الهواتف المختارة أعلاه."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "يجب أن يكون مقياس الزر أحد القيم التالية: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "الاسم فارغ أو طويل جدًا أو يستخدمه دواء آخر للحيوان."
+      "medicine_name": "الاسم فارغ أو طويل جدًا أو يستخدمه دواء آخر للحيوان.",
+      "invalid_path": "يجب أن يبدأ المسار بـ / وألا يحتوي على مسافات.",
+      "phone_required": "اختر هاتفًا للاختبار."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "تم",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "تعيين ساعات النوم الليلي",
-        "manage_medicines": "إدارة الأدوية"
+        "manage_medicines": "إدارة الأدوية",
+        "medicine_reminders": "تذكيرات الأدوية"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "مستحق اليوم. آخر جرعة: {last}.",
+    "reminder_overdue": "كان مستحقًا في {due}. آخر جرعة: {last}.",
+    "reminder_given": "أُعطي",
+    "reminder_test": "هذا اختبار. تذكيرات الأدوية تصل إلى هذا الهاتف."
   }
 }

@@ -51,7 +51,7 @@ def _complete_onboarding():
     )
     if r.status_code == 200:
         auth_code = r.json()["auth_code"]
-    elif r.status_code == 403:
+    elif r.status_code in (403, 404):
         # Onboarding already completed (container restarted) — log in instead
         return _login("test", "testtest1")
     else:

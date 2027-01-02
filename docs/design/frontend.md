@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: 65f97f2db927
+source_hash: a9b27f071f02
 ---
 
 # Frontend
@@ -17,7 +17,7 @@ integration serves the bundle at `/pawsistant/pawsistant-card.js`.
 
 - **G1.** The card never builds an entity id from a pet name. It finds the entities of a pet by
   the `dog` attribute, and an `*_entity` option of the config wins.
-- **G2.** The cards write only through the services of the integration.
+- **G2.** The cards write only through the services and the picture view of the integration.
 - **G3.** Every user text goes through the `T` function, so each locale can translate it.
 - **G4.** Every delete asks first. The 1 dialog names the item.
 - **G5.** A log that Home Assistant has not saved is visible and can be retried.
@@ -39,7 +39,7 @@ integration serves the bundle at `/pawsistant/pawsistant-card.js`.
 | `pawsistant-card` | The summary, the log buttons and the event log |
 | `pawsistant-button-card` | Quick-log buttons for 1 pet, with an optional event log popup |
 | `pawsistant-card-editor`, `pawsistant-button-card-editor` | The visual editors |
-| `pawsistant-event-types` | The event type panel, in the editor of the main card |
+| `pawsistant-event-types`, `pawsistant-pictures` | The panels in the editor of the main card |
 
 Both cards register in the card picker. The stub config binds to the first pet. The main
 card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_summary` and
@@ -77,6 +77,7 @@ the entity overrides. The button card config has `dog`, `buttons`, `show_title`,
 | `summary.ts` | The rows of the summary, from the sensors. No DOM |
 | `timeline-filter.ts` | The filter chips of the event log. Both cards use them |
 | `event-types-panel.ts`, `shown-types.ts` | The event type panel, and the shown types of a pet |
+| `pictures.ts`, `pictures-panel.ts` | The picture on the card, and the panel that uploads |
 | `interactions.ts` | Tap, hold, cooldown and the haptic event |
 | `menu-logic.ts` | The menu types, the choices, the Save text and the time checks. No DOM |
 | `menu-sheet.ts` | The menu sheet. It is on `document.body` in its own shadow root |
@@ -107,6 +108,11 @@ Assistant and of the card config leave an open form as it is. The confirm dialog
 native modal `dialog`, because the edit dialog of Home Assistant blocks all that is outside it.
 
 The summary redraws each 30 seconds, because its durations grow with no update.
+
+The picture is 1 element that stays through the redraws, so an animation does not start again.
+After a save on this card, and after the menu is closed, it plays the animation of the type
+from a new blob address, which starts at the first frame. The pictures panel sends a file with
+`check=1` first. Home Assistant says if it is animated, and nothing is saved before Save.
 
 ### Language
 

@@ -139,6 +139,21 @@
           "repeat": "繰り返し",
           "remove": "この薬を削除"
         }
+      },
+      "medicine_reminders": {
+        "title": "薬のリマインダー",
+        "description": "毎日この時刻に、投与日または期限を過ぎた薬ごとに、選んだ各スマートフォンへ通知します。投与を記録するまで毎日続きます。「投与済み」ボタンで記録できます。",
+        "data": {
+          "phones": "スマートフォン",
+          "time": "時刻",
+          "path": "開くダッシュボード",
+          "send_test": "今すぐテスト通知を送る"
+        },
+        "data_description": {
+          "phones": "選ばなければリマインダーは送られません。Home Assistant アプリがあり、通知を許可しているスマートフォンが表示されます。",
+          "path": "通知をタップすると開くパス（例: /my-dog/home）。空の場合はアプリだけが開きます。",
+          "send_test": "テストは上で選んだスマートフォンに送られます。"
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "ボタンメトリクスは次のいずれかである必要があります：daily_count、days_since、last_value、hours_since。",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "名前が空、長すぎる、またはペットの別の薬と同じです。"
+      "medicine_name": "名前が空、長すぎる、またはペットの別の薬と同じです。",
+      "invalid_path": "パスは / で始まり、空白を含まない必要があります。",
+      "phone_required": "テスト用のスマートフォンを選んでください。"
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "完了",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "夜の睡眠時間を設定",
-        "manage_medicines": "薬を管理"
+        "manage_medicines": "薬を管理",
+        "medicine_reminders": "薬のリマインダー"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "今日が投与日です。前回の投与: {last}。",
+    "reminder_overdue": "投与日は {due} でした。前回の投与: {last}。",
+    "reminder_given": "投与済み",
+    "reminder_test": "これはテストです。薬のリマインダーはこのスマートフォンに届きます。"
   }
 }

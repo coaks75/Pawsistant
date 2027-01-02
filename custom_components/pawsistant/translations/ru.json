@@ -139,6 +139,21 @@
           "repeat": "Повтор",
           "remove": "Удалить это лекарство"
         }
+      },
+      "medicine_reminders": {
+        "title": "Напоминания о лекарствах",
+        "description": "Каждый день в это время каждый выбранный телефон получает уведомление о каждом лекарстве, которое пора дать или которое просрочено, пока вы не запишете дозу. Кнопка «Дано» записывает дозу.",
+        "data": {
+          "phones": "Телефоны",
+          "time": "Время",
+          "path": "Какую панель открыть",
+          "send_test": "Отправить тестовое уведомление сейчас"
+        },
+        "data_description": {
+          "phones": "Нет телефонов — нет напоминаний. В списке телефоны с приложением Home Assistant, которые разрешают уведомления.",
+          "path": "Путь, который открывает нажатие на уведомление, например /my-dog/home. Пусто: откроется только приложение.",
+          "send_test": "Тест придёт на телефоны, выбранные выше."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Метрика кнопки должна быть одной из: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Название пустое, слишком длинное или уже есть у другого лекарства питомца."
+      "medicine_name": "Название пустое, слишком длинное или уже есть у другого лекарства питомца.",
+      "invalid_path": "Путь должен начинаться с / и не содержать пробелов.",
+      "phone_required": "Выберите телефон для теста."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Готово",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Задать часы ночного сна",
-        "manage_medicines": "Управлять лекарствами"
+        "manage_medicines": "Управлять лекарствами",
+        "medicine_reminders": "Напоминания о лекарствах"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Дать сегодня. Последняя доза: {last}.",
+    "reminder_overdue": "Нужно было дать {due}. Последняя доза: {last}.",
+    "reminder_given": "Дано",
+    "reminder_test": "Это тест. Напоминания о лекарствах приходят на этот телефон."
   }
 }

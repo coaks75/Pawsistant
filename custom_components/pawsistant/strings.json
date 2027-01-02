@@ -139,6 +139,21 @@
           "repeat": "Repeat",
           "remove": "Remove this medicine"
         }
+      },
+      "medicine_reminders": {
+        "title": "Medicine reminders",
+        "description": "Each day at this time, each chosen phone gets a notification for each medicine that is due or overdue, until you log a dose. The button Given logs the dose.",
+        "data": {
+          "phones": "Phones",
+          "time": "Time",
+          "path": "Dashboard to open",
+          "send_test": "Send a test notification now"
+        },
+        "data_description": {
+          "phones": "No phones: no reminders. The list shows the phones that have the Home Assistant app and allow notifications.",
+          "path": "The path that a tap on the notification opens, for example /my-dog/home. Empty: only the app opens.",
+          "send_test": "The test goes to the phones that you chose above."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Button metric must be one of: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "The name is empty, too long, or another medicine of the pet has it."
+      "medicine_name": "The name is empty, too long, or another medicine of the pet has it.",
+      "invalid_path": "The path must start with / and have no spaces.",
+      "phone_required": "Pick a phone for the test."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Done",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Set the night sleep hours",
-        "manage_medicines": "Manage medicines"
+        "manage_medicines": "Manage medicines",
+        "medicine_reminders": "Medicine reminders"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Due today. Last dose: {last}.",
+    "reminder_overdue": "Was due on {due}. Last dose: {last}.",
+    "reminder_given": "Given",
+    "reminder_test": "This is a test. Medicine reminders reach this phone."
   }
 }

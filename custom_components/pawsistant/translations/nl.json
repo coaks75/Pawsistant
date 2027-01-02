@@ -139,6 +139,21 @@
           "repeat": "Herhalen",
           "remove": "Dit medicijn verwijderen"
         }
+      },
+      "medicine_reminders": {
+        "title": "Medicijnherinneringen",
+        "description": "Elke dag op dit tijdstip krijgt elke gekozen telefoon een melding voor elk medicijn dat nodig of te laat is, tot je een dosis logt. De knop Gegeven logt de dosis.",
+        "data": {
+          "phones": "Telefoons",
+          "time": "Tijd",
+          "path": "Dashboard om te openen",
+          "send_test": "Nu een testmelding sturen"
+        },
+        "data_description": {
+          "phones": "Geen telefoons: geen herinneringen. De lijst toont telefoons met de Home Assistant-app die meldingen toestaan.",
+          "path": "Het pad dat opent als je op de melding tikt, bijvoorbeeld /my-dog/home. Leeg: alleen de app opent.",
+          "send_test": "De test gaat naar de telefoons die je hierboven koos."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Knopmetriek moet een van de volgende zijn: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "De naam is leeg, te lang, of een ander medicijn van het huisdier heeft hem al."
+      "medicine_name": "De naam is leeg, te lang, of een ander medicijn van het huisdier heeft hem al.",
+      "invalid_path": "Het pad moet met / beginnen en mag geen spaties hebben.",
+      "phone_required": "Kies een telefoon voor de test."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Klaar",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Nachtslaapuren instellen",
-        "manage_medicines": "Medicijnen beheren"
+        "manage_medicines": "Medicijnen beheren",
+        "medicine_reminders": "Medicijnherinneringen"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Vandaag nodig. Laatste dosis: {last}.",
+    "reminder_overdue": "Was nodig op {due}. Laatste dosis: {last}.",
+    "reminder_given": "Gegeven",
+    "reminder_test": "Dit is een test. Medicijnherinneringen komen aan op deze telefoon."
   }
 }

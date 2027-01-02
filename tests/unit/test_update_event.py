@@ -78,6 +78,15 @@ _meds_mod = importlib.util.module_from_spec(_spec_meds)
 _spec_meds.loader.exec_module(_meds_mod)
 sys.modules["custom_components.pawsistant.medicines"] = _meds_mod
 
+# Load pictures.py from real source (store.py imports it; it has no HA import)
+_spec_pics = importlib.util.spec_from_file_location(
+    "custom_components.pawsistant.pictures",
+    _repo_root / "custom_components" / "pawsistant" / "pictures.py"
+)
+_pics_mod = importlib.util.module_from_spec(_spec_pics)
+_spec_pics.loader.exec_module(_pics_mod)
+sys.modules["custom_components.pawsistant.pictures"] = _pics_mod
+
 # Load store.py from real source
 _spec_store = importlib.util.spec_from_file_location(
     "custom_components.pawsistant.store",
