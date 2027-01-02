@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: 0e1406f8a836
+source_hash: a502de89f777
 ---
 
 # Frontend
