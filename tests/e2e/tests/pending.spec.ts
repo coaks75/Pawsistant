@@ -157,7 +157,7 @@ test.describe('Pawsistant card — pending log entries', () => {
     await expect(card.locator('#timeline-body .event-row').first()).toBeVisible();
     const before = await card.locator('#timeline-body .event-row').count();
 
-    await holdToLog(page, card.locator('.log-btn[data-type="poop"]'));
+    await holdToLog(page, card.locator('.log-btn[data-type="pee"]'));
     const row = pendingRow(card);
     await expect(row).toContainText('Not saved yet');
     const dialog = page.locator('.pw-confirm-scrim [role="alertdialog"]');

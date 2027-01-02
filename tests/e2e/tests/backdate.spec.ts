@@ -12,7 +12,8 @@ test.describe('Pawsistant card — arbitrary backdating', () => {
     await openDashboard(page);
     const card = page.locator('pawsistant-card').first();
 
-    await card.locator('.log-btn[data-type="poop"]').click();
+    // Sick has no menu, so a tap opens the log form (Food, Pee, Poop and Walk open a menu).
+    await card.locator('.log-btn[data-type="sick"]').click();
 
     // Default: quick slider mode.
     await expect(card.locator('#bd-minutes-slider')).toBeVisible();
@@ -33,7 +34,8 @@ test.describe('Pawsistant card — arbitrary backdating', () => {
     await openDashboard(page);
     const card = page.locator('pawsistant-card').first();
 
-    await card.locator('.log-btn[data-type="poop"]').click();
+    // Sick has no menu, so a tap opens the log form (Food, Pee, Poop and Walk open a menu).
+    await card.locator('.log-btn[data-type="sick"]').click();
     await card.locator('#bd-toggle').click();
 
     const target = new Date(Date.now() - 10 * 24 * 60 * 60000); // 10 days ago
@@ -50,7 +52,7 @@ test.describe('Pawsistant card — arbitrary backdating', () => {
       const res = await hass.callService(
         'pawsistant',
         'list_events',
-        { dog: 'Testdog', event_type: 'poop', days: 60 },
+        { dog: 'Testdog', event_type: 'sick', days: 60 },
         undefined,
         false,
         true,

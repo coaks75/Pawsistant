@@ -17,6 +17,9 @@ import { findEntitiesByDog, stateNum, stateAttr, toDisplayWeight, _escapeHTML, g
 import { renderPawsistantButton } from './button';
 import { closeConfirm } from './confirm-dialog';
 import { openBackdateForm, openWeightForm } from './standalone-forms';
+import { hasMenu, holdLogsAtOnce } from './menu-logic';
+import type { MenuType } from './menu-logic';
+import { openLogMenu } from './menu-open';
 import { displayLabel, ensureTimelineStyles } from './timeline-render';
 import { createEventLog } from './standalone-timeline';
 import { PendingLog } from './pending';
@@ -454,6 +457,8 @@ export class PawsistantButtonCard extends HTMLElement {
         onTap: () => {
           if (isWeight) {
             this._openWeight(btn, meta, btnCfg.event_type);
+          } else if (hasMenu(btnCfg.event_type)) {
+            this._openMenu(btn, meta, btnCfg.event_type);
           } else {
             this._openBackdate(btn, meta, btnCfg.event_type);
           }
@@ -461,6 +466,9 @@ export class PawsistantButtonCard extends HTMLElement {
         onLongPress: () => {
           if (isWeight) {
             this._openWeight(btn, meta, btnCfg.event_type);
+          } else if (!holdLogsAtOnce(btnCfg.event_type) && hasMenu(btnCfg.event_type)) {
+            // Food, Poop and Walk need a choice, so a hold opens the menu too.
+            this._openMenu(btn, meta, btnCfg.event_type);
           } else {
             this._instantLog(btn, btnCfg.event_type);
           }
@@ -597,6 +605,8 @@ export class PawsistantButtonCard extends HTMLElement {
         registry,
         weightUnit: this._config.weight_unit === 'kg' ? 'kg' : 'lbs',
         pending: this._pending,
+        dog: this._config.dog,
+        timelineEntity: this._entities().timeline,
       });
     } else {
       body.innerHTML = `<div class="empty">${T('timeline.empty_no_events')}</div>`;
@@ -687,6 +697,23 @@ export class PawsistantButtonCard extends HTMLElement {
 
     this._activeForm = false;
     if (result) this._logPending(btn, meta, eventType, result.timestamp, result.note);
+  }
+
+  /** Open the menu of Food, Pee, Poop or Walk. Save adds a pending entry. */
+  _openMenu(btn: HTMLButtonElement, meta: EventMeta, eventType: MenuType): void {
+    if (this._activeForm || !this._hass) return;
+    const before = stockOf(this._hass, meta.supply);
+    void openLogMenu(
+      { hass: this._hass, dog: this._config.dog, pending: this._pending, timelineEntity: this._entities().timeline },
+      eventType,
+      { label: this._displayLabel(eventType, meta), emoji: meta.emoji, returnFocus: btn },
+      {
+        onSaved: (eventId) => {
+          this._showSuccessFlash(btn);
+          this._supplyToast(meta, eventType, before, eventId);
+        },
+      },
+    );
   }
 
   /** Add a pending entry. It shows in the popup log, and the button flashes when it is saved. */

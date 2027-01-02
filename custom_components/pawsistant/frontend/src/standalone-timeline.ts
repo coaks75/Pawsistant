@@ -15,6 +15,8 @@ import { buildEventRowsHTML, displayLabel, ensureTimelineStyles } from './timeli
 import { closeConfirm, confirmDestructive } from './confirm-dialog';
 import { eventDeleteText } from './confirm-texts';
 import { openEditForm } from './standalone-forms';
+import { hasMenu } from './menu-logic';
+import { openEditMenu, rowDataOf } from './menu-open';
 import { T } from './i18n';
 
 export interface EventLogOptions {
@@ -29,6 +31,10 @@ export interface EventLogOptions {
   pageSize?: number;
   /** Entries that wait for Home Assistant. They show as faded rows in the list. */
   pending?: PendingLog;
+  /** The pet name. With it, an edit of Food, Pee, Poop or Walk opens the menu. */
+  dog?: string;
+  /** The Recent Timeline sensor of the pet, for the same-minute check of a menu. */
+  timelineEntity?: string;
 }
 
 export interface EventLogHandle {
@@ -209,6 +215,18 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     if (!eventId) return;
 
     editing = true;
+    if (hasMenu(eventType) && opts.dog && opts.pending) {
+      const meta = getMeta(eventType, registry);
+      const changed = await openEditMenu(
+        { hass, dog: opts.dog, pending: opts.pending, timelineEntity: opts.timelineEntity, rows: events },
+        eventType,
+        rowDataOf(row),
+        { label: displayLabel(eventType, meta), emoji: meta.emoji, returnFocus: btn },
+      );
+      editing = false;
+      if (!disposed && changed) refresh();
+      return;
+    }
     const result = await openEditForm({
       container: formSlot,
       hass,

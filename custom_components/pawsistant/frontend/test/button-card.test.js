@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PawsistantButtonCard } from '../src/button-card.js';
+import { isMenuOpen, closeMenu } from '../src/menu-sheet.js';
 
 // Stub customElements.define to avoid duplicate registration errors
 const originalDefine = customElements.define.bind(customElements);
@@ -643,7 +644,8 @@ describe('PawsistantButtonCard supplies', () => {
 describe('PawsistantButtonCard after a move in the page', () => {
   it('still answers a tap after it is taken out and put back', () => {
     const card = new PawsistantButtonCard();
-    card.setConfig({ type: 'custom:pawsistant-button-card', dog: 'Sharky', buttons: [{ event_type: 'poop' }] });
+    // A type with no menu opens the form (Food, Pee, Poop and Walk open a menu).
+    card.setConfig({ type: 'custom:pawsistant-button-card', dog: 'Sharky', buttons: [{ event_type: 'treat' }] });
     const hass = mockHass();
     card.hass = hass;
     document.body.appendChild(card);
@@ -652,6 +654,20 @@ describe('PawsistantButtonCard after a move in the page', () => {
     card.shadowRoot.querySelector('.log-btn').click();
     expect(card._activeForm).toBe(true);
     expect(card.shadowRoot.querySelector('#pbc-form-submit')).not.toBeNull();
+    card.remove();
+  });
+
+  it('opens the menu for a tap on Poop after it is taken out and put back', () => {
+    const card = new PawsistantButtonCard();
+    card.setConfig({ type: 'custom:pawsistant-button-card', dog: 'Sharky', buttons: [{ event_type: 'poop' }] });
+    card.hass = mockHass();
+    document.body.appendChild(card);
+    card.remove();
+    document.body.appendChild(card);
+    card.shadowRoot.querySelector('.log-btn').click();
+    expect(isMenuOpen()).toBe(true);
+    closeMenu();
+    expect(isMenuOpen()).toBe(false);
     card.remove();
   });
 });

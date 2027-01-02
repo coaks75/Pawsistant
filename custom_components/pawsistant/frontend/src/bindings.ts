@@ -10,6 +10,7 @@ import { askDiscard } from './pending';
 import { getMeta } from './registry';
 import { displayLabel } from './timeline-render';
 import { setupLongPress } from './interactions';
+import { hasMenu, holdLogsAtOnce } from './menu-logic';
 import { openBackdateForm, openWeightForm, openEditForm, closeForm } from './forms';
 
 interface LongPressBtn extends HTMLButtonElement {
@@ -39,6 +40,10 @@ export function bindTimelineButtons(card: PawsistantCard, root: ParentNode): voi
       const note = row.dataset.note;
       const value = row.dataset.value;
       const eventId = row.dataset.id;
+      if (hasMenu(eventType) && eventId) {
+        void card._openEditMenu(row, btn, eventType);
+        return;
+      }
       openEditForm(card, eventType, timestamp, note, value, eventId);
     });
   });
@@ -89,11 +94,15 @@ export function bindEvents(card: PawsistantCard, root: ShadowRoot): void {
       const cleanup = setupLongPress(btn, {
         onLongPress: (b) => {
           const type = b.dataset.type || '';
-          card._instantLog(b, type);
+          // Food, Poop and Walk need a choice, so a hold opens the menu too.
+          if (hasMenu(type) && !holdLogsAtOnce(type)) card._openMenu(b, type);
+          else card._instantLog(b, type);
         },
         onTap: (b) => {
           const type = b.dataset.type;
-          if (card._activeForm === 'backdate' && card._activeType === type) {
+          if (hasMenu(type)) {
+            card._openMenu(b, type);
+          } else if (card._activeForm === 'backdate' && card._activeType === type) {
             closeForm(card);
           } else {
             openBackdateForm(card, b, type);
@@ -105,9 +114,11 @@ export function bindEvents(card: PawsistantCard, root: ShadowRoot): void {
       return;
     }
 
-    // Fallback: simple click = backdate form
+    // Fallback: simple click = menu, or the backdate form
     btn.addEventListener('click', () => {
-      openBackdateForm(card, btn, btn.dataset.type);
+      const type = btn.dataset.type;
+      if (hasMenu(type)) card._openMenu(btn, type);
+      else openBackdateForm(card, btn, type);
     });
   });
 

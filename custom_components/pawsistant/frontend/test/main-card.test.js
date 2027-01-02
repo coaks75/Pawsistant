@@ -1,9 +1,11 @@
 /**
  * Pawsistant Card — main card (pawsistant-card) tests
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { PawsistantCard } from '../src/index.js';
 import { openBackdateForm, openWeightForm, openEditForm } from '../src/forms.js';
+import { isMenuOpen, closeMenu } from '../src/menu-sheet.js';
+import { bindTimelineButtons } from '../src/bindings.js';
 
 function mockHass(dogs = ['Sharky']) {
   const states = {};
@@ -232,5 +234,57 @@ describe('PawsistantCard weight form note', () => {
     expect(card._hass.callService).toHaveBeenCalledWith('pawsistant', 'update_event', expect.objectContaining({
       note: '',
     }));
+  });
+});
+
+describe('PawsistantCard menus', () => {
+  function mount(types = ['food', 'pee', 'poop', 'walk', 'treat']) {
+    const card = new PawsistantCard();
+    card.setConfig({ type: 'custom:pawsistant-card', dog: 'Sharky', shown_types: types });
+    card.hass = mockHass(['Sharky']);
+    return card;
+  }
+  const btnOf = (card, type) => card.shadowRoot.querySelector(`.log-btn[data-type="${type}"]`);
+  const menuTitle = () => document.querySelector('.pawsistant-menu-host')?.shadowRoot.querySelector('#pm-title')?.textContent;
+
+  afterEach(() => closeMenu());
+
+  it('a tap on Food, Pee, Poop or Walk opens its menu', () => {
+    const card = mount();
+    for (const type of ['food', 'pee', 'poop', 'walk']) {
+      btnOf(card, type).click();
+      expect(isMenuOpen()).toBe(true);
+      closeMenu();
+    }
+  });
+
+  it('a type with no menu keeps its form', () => {
+    const card = mount();
+    btnOf(card, 'treat').click();
+    expect(isMenuOpen()).toBe(false);
+    expect(card._activeForm).toBe('backdate');
+  });
+
+  it('Save in a menu adds a pending entry with the details', () => {
+    const card = mount();
+    card._openMenu(btnOf(card, 'poop'), 'poop');
+    const root = document.querySelector('.pawsistant-menu-host').shadowRoot;
+    root.querySelector('[data-pick="quality"][data-val="normal"]').click();
+    root.querySelector('.save').click();
+    expect(card._pending.entries[0]).toMatchObject({ type: 'poop', value: 2, quality: 'normal' });
+    expect(card._hass.callService).toHaveBeenCalledWith(
+      'pawsistant', 'log_event', expect.objectContaining({ event_type: 'poop', value: 2, quality: 'normal' }),
+      undefined, true, true,
+    );
+  });
+
+  it('the edit button of a Poop row opens the edit menu', () => {
+    const card = mount();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="event-row" data-id="e1" data-type="poop" data-timestamp="2026-12-31T15:00:00.000Z" data-value="3" data-quality="soft">
+      <button class="edit-btn" data-id="e1"></button></div>`;
+    bindTimelineButtons(card, wrap);
+    wrap.querySelector('.edit-btn').click();
+    expect(menuTitle()).toBe('Edit Poop');
   });
 });

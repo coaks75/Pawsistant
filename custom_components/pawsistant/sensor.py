@@ -391,8 +391,14 @@ class PawsistantMostRecentSensor(_PawsistantSensorBase):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return event_id and optional note/value as extra attributes."""
+        """Return event_id and optional note/value as extra attributes.
+
+        ``event_type`` says which type the sensor covers, so the card finds the sensor
+        by its attributes. The optional fields and the name of the person who logged
+        the event fill the "Last" line of a menu.
+        """
         attrs: dict[str, Any] = {**super().extra_state_attributes}
+        attrs["event_type"] = self.entity_description.event_type
         event = _get_most_recent_event(
             self._dog_events(), self.entity_description.event_type
         )
@@ -403,6 +409,12 @@ class PawsistantMostRecentSensor(_PawsistantSensorBase):
             attrs["note"] = event["note"]
         if event.get("value") is not None:
             attrs["value"] = event["value"]
+        for key in ("quality", "sleep_kind"):
+            if event.get(key):
+                attrs[key] = event[key]
+        name = people_by_id(self.hass).get(event.get("created_by") or "")
+        if name:
+            attrs["created_by_name"] = name
         return attrs
 
 
