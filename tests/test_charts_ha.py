@@ -74,7 +74,11 @@ async def _compile(hass) -> None:
 
 
 async def _days(hass, entity_id: str, kind: str) -> dict[int, float]:
-    """Return the value of each day as a graph shows it, keyed by the days ago."""
+    """Return the value of each past day as a graph shows it, keyed by the days ago.
+
+    Today is left out. Home Assistant writes the hourly row of today only in the last 5 minutes
+    of an hour, so a test that expects it, or expects none, depends on the clock.
+    """
     await async_wait_recording_done(hass)
     found = await get_instance(hass).async_add_executor_job(
         statistics_during_period, hass, _ago(40), None, {entity_id}, "day", None, {kind}
@@ -84,7 +88,7 @@ async def _days(hass, entity_id: str, kind: str) -> dict[int, float]:
         (today - dt_util.as_local(dt_util.utc_from_timestamp(row["start"])).date()).days:
             round(row[kind], 2)
         for row in found.get(entity_id, [])
-        if row.get(kind) is not None
+        if row.get(kind) is not None and row["start"] < _ago(0, 0).timestamp()
     }
 
 
