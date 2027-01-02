@@ -48,7 +48,7 @@ import shutil
 import uuid
 from collections.abc import Mapping
 from pathlib import Path
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -76,6 +76,8 @@ STORAGE_VERSION = 1
 # Set in the meta store once the fields that old notes state are filled in.
 NOTES_READ_KEY = "notes_read"
 REMINDERS_KEY = "medicine_reminders"
+# The first day that charts.py corrects, for each pet and sensor.
+CHART_START_KEY = "chart_start"
 DEFAULT_REMINDERS: dict[str, Any] = {
     "phones": [], "time": "09:00", "path": "", "last_sent": None
 }
@@ -109,6 +111,8 @@ class PawsistantStore:
         """Initialise (does not touch disk yet — call load() after creation)."""
         self._hass = hass
         self._meta_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_META)
+        # Goes up at each change of the events. charts.py compares it.
+        self.revision = 0
 
         # In-memory meta: dogs dict + known_years list
         self._meta: dict[str, Any] = {"dogs": {}, "known_years": []}
@@ -151,6 +155,7 @@ class PawsistantStore:
 
     async def _save_year(self, year: int) -> None:
         """Atomically persist a year's events to disk."""
+        self.revision += 1
         store = self._get_year_store(year)
         await store.async_save({"events": self._year_events.get(year, [])})
 
@@ -423,6 +428,7 @@ class PawsistantStore:
         name = self._meta["dogs"][dog_id].get("name", dog_id)
         del self._meta["dogs"][dog_id]
         self._meta.get(ACTIVE_SLEEP_KEY, {}).pop(dog_id, None)
+        self._meta.get(CHART_START_KEY, {}).pop(dog_id, None)
         for med_id in [
             mid for mid, med in self._meta.get(MEDICINES_KEY, {}).items()
             if med.get("dog_id") == dog_id
@@ -1137,6 +1143,26 @@ class PawsistantStore:
     async def set_reminders(self, **changes: Any) -> None:
         """Change some of the reminder settings."""
         self._meta[REMINDERS_KEY] = {**self.get_reminders(), **changes}
+        await self._save_meta()
+
+    # -----------------------------------------------------------------------
+    # Chart history (charts.py corrects it)
+    # -----------------------------------------------------------------------
+
+    retention_days = DEFAULT_RETENTION_DAYS
+
+    def get_chart_start(self, dog_id: str, key: str) -> date | None:
+        """Return the first day that a correction of this sensor covers."""
+        value = self._meta.get(CHART_START_KEY, {}).get(dog_id, {}).get(key)
+        try:
+            return date.fromisoformat(value) if value else None
+        except (TypeError, ValueError):
+            return None
+
+    async def set_chart_start(self, dog_id: str, key: str, day: date) -> None:
+        """Keep the first day that a correction of this sensor covers."""
+        days = self._meta.setdefault(CHART_START_KEY, {}).setdefault(dog_id, {})
+        days[key] = day.isoformat()
         await self._save_meta()
 
     # -----------------------------------------------------------------------

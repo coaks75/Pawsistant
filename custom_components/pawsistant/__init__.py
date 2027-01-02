@@ -1715,6 +1715,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.reminders.start()
     entry.async_on_unload(coordinator.reminders.stop)
 
+    from .charts import ChartHistory
+
+    coordinator.charts = ChartHistory(hass, coordinator)
+    coordinator.charts.start()
+    entry.async_on_unload(coordinator.charts.stop)
+
     # Register WebSocket command for paginated timeline (safe to re-register on reload)
     websocket_api.async_register_command(hass, _ws_handle_get_events)
 

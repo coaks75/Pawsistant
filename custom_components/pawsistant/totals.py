@@ -47,6 +47,41 @@ def _of_type(
             yield start.astimezone(tz), _amount(event)
 
 
+def _sleep_end(start: datetime, minutes: float, tz: tzinfo) -> datetime:
+    """Return the wake-up. Absolute time, so a clock change does not move it."""
+    return datetime.fromtimestamp(start.timestamp() + minutes * 60, tz)
+
+
+def totals_by_day(
+    events: Iterable[Mapping[str, Any]], event_type: str, tz: tzinfo
+) -> dict[date, tuple[float, datetime]]:
+    """Return the total and the time of the last event of each day that has an event.
+
+    The unit and the rounding are those of the sensor: cups for food, minutes for walks and
+    hours for sleep.
+    """
+    days: dict[date, tuple[float, datetime]] = {}
+    for when, amount in _of_type(events, event_type, tz):
+        if event_type == "sleep":
+            if not amount:
+                continue
+            when = _sleep_end(when, amount, tz)
+        total, last = days.get(when.date(), (0.0, when))
+        days[when.date()] = (total + (amount or 0.0), max(last, when))
+    rounded = {
+        "food": lambda total: round(total, 2),
+        "walk": round,
+        "sleep": lambda total: round(total / 60, 1),
+    }[event_type]
+    return {day: (float(rounded(total)), last) for day, (total, last) in days.items()}
+
+
+def weights(events: Iterable[Mapping[str, Any]], tz: tzinfo) -> list[tuple[datetime, float]]:
+    """Return the time and the pounds of each weight, oldest first."""
+    found = [(when, amount) for when, amount in _of_type(events, "weight", tz) if amount]
+    return sorted(found, key=lambda item: item[0])
+
+
 def food_by_day(
     events: Iterable[Mapping[str, Any]], today: date, tz: tzinfo, days: int = FOOD_DAYS
 ) -> list[dict[str, Any]]:
@@ -86,9 +121,7 @@ def sleep_on(
         for start, amount in _of_type((event,), "sleep", tz):
             if not amount:
                 continue
-            # Add the length in absolute time, so a clock change does not move the end.
-            end = datetime.fromtimestamp(start.timestamp() + amount * 60, tz)
-            if end.date() != day:
+            if _sleep_end(start, amount, tz).date() != day:
                 continue
             minutes += amount
             kind = event.get("sleep_kind") or sleep_kind_for(start, hours)

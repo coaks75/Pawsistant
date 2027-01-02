@@ -8,8 +8,8 @@ implements:
   - custom_components/pawsistant/sensor.py
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
-related: [data-model, frontend, home-keeper-link, pictures-reminders]
-source_hash: a955bf42d7ac
+related: [data-model, frontend, home-keeper-link, pictures-reminders, chart-history]
+source_hash: e1ce32fd9435
 ---
 
 # Architecture
@@ -51,6 +51,7 @@ It adds sensors, 20 services, 1 websocket command, 2 HTTP views and 2 dashboard 
 | `store.py` | The storage layer. See [data-model.md](data-model.md) |
 | `event_fields.py`, `event_rows.py`, `sleep.py`, `medicines.py`, `totals.py` | The optional event fields, the log rows, the sleep and medicine rules, and the day totals. See [data-model.md](data-model.md) |
 | `pictures.py`, `pictures_api.py`, `reminders.py` | See [pictures-reminders.md](pictures-reminders.md) |
+| `charts.py`, `chart_math.py` | See [chart-history.md](chart-history.md) |
 | `care_link.py`, `supply_link.py` | The Home Keeper link. See [home-keeper-link.md](home-keeper-link.md) |
 
 ### Write path
