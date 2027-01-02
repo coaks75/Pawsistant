@@ -157,4 +157,18 @@ export const sv: Dict = {
   'confirm.discard_title': 'Kasta den här posten {type}?',
   'confirm.discard_body': 'Den är inte sparad än. Om den nådde Home Assistant tas den bort.',
   'confirm.discard_confirm': 'Kasta post',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Fast',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Mjuk',
+  'detail.quality.diarrhea': 'Diarré',
+  'detail.sleep.nap': 'Tupplur',
+  'detail.sleep.night': 'Nattsömn',
+  'detail.hours_minutes': '{h} h {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': 'Åt inte',
+  'detail.cups.one': '{amount} kopp',
+  'detail.cups.other': '{amount} koppar',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

@@ -157,4 +157,18 @@ export const fr: Dict = {
   'confirm.discard_title': 'Abandonner cette entrée {type} ?',
   'confirm.discard_body': 'Elle n’est pas encore enregistrée. Si elle a atteint Home Assistant, elle est supprimée.',
   'confirm.discard_confirm': 'Abandonner l’entrée',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Ferme',
+  'detail.quality.normal': 'Normale',
+  'detail.quality.soft': 'Molle',
+  'detail.quality.diarrhea': 'Diarrhée',
+  'detail.sleep.nap': 'Sieste',
+  'detail.sleep.night': 'Nuit',
+  'detail.hours_minutes': '{h} h {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': "N'a pas mangé",
+  'detail.cups.one': '{amount} tasse',
+  'detail.cups.other': '{amount} tasses',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

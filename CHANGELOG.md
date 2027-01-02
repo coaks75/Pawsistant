@@ -4,6 +4,27 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.101.0] - 2027-01-01
+
+### Added
+- **The person who logged an event.** Each new event keeps the Home Assistant user who logged
+  it. The event log shows the name of that person. An automation logs with no person.
+- **Poop quality and sleep kind.** The `log_event` and `update_event` services take the
+  optional fields `quality` (firm, normal, soft, diarrhea) and `sleep_kind` (nap, night). A
+  poop quality also sets the value, from 1 to 4. The event log shows these details.
+- **Details from old notes.** Pawsistant reads the notes that a dashboard package wrote, such
+  as `Soft, Alex`, one time after the update. It adds the details to the events and keeps the
+  notes. Before the first change, it copies the storage files to `pawsistant_backups`.
+
+### Fixed
+- The first event of a new year now adds the year to the list of known years. Without this
+  fix, the events of such a year could go missing from the log 1 year later. At the start,
+  Pawsistant also adds a missing current or previous year to the list.
+
+### Changed
+- The export contains the new fields. An import of an older export keeps the fields that an
+  event already has.
+
 ## [2.100.0] - 2027-01-01
 
 First release of this fork of

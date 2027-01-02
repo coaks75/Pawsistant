@@ -53,6 +53,28 @@ log_event:
       required: false
       selector:
         text:
+    quality:
+      name: Quality
+      description: >
+        Optional quality of a poop. It sets the value to 1 to 4 in this order:
+        firm, normal, soft, diarrhea.
+      required: false
+      selector:
+        select:
+          options:
+            - firm
+            - normal
+            - soft
+            - diarrhea
+    sleep_kind:
+      name: Sleep kind
+      description: Optional kind of a sleep, nap or night.
+      required: false
+      selector:
+        select:
+          options:
+            - nap
+            - night
 
 delete_event:
   name: Delete Event
@@ -101,6 +123,28 @@ update_event:
       selector:
         number:
           mode: box
+    quality:
+      name: Quality
+      description: >
+        New quality of a poop. An empty text removes it. It sets the value to 1 to 4 in this order:
+        firm, normal, soft, diarrhea.
+      required: false
+      selector:
+        select:
+          options:
+            - firm
+            - normal
+            - soft
+            - diarrhea
+    sleep_kind:
+      name: Sleep kind
+      description: New kind of a sleep, nap or night. An empty text removes it.
+      required: false
+      selector:
+        select:
+          options:
+            - nap
+            - night
 
 add_dog:
   name: Add Pet

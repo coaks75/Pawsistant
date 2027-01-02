@@ -4,8 +4,10 @@ summary: The storage files of Pawsistant, the records in them, and the export an
 implements:
   - custom_components/pawsistant/store.py
   - custom_components/pawsistant/import_export.py
+  - custom_components/pawsistant/event_fields.py
+  - custom_components/pawsistant/event_rows.py
 related: [architecture, home-keeper-link]
-source_hash: f10a5539e089
+source_hash: 480b2ef5a12b
 ---
 
 # Data model
@@ -22,6 +24,9 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 - **G4.** Weight, medicine and vaccine events stay for good. Other events are pruned.
 - **G5.** An export and an import of the same file twice make no duplicate.
 - **G6.** The import and export code has no Home Assistant import, so a test runs it alone.
+  The note reader in `event_fields.py` has no Home Assistant import too.
+- **G7.** Only the user changes the note, the timestamp, the id or the value of a stored event.
+  Code that runs alone adds keys and never changes them.
 
 ## Non-goals
 
@@ -34,7 +39,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 
 | File | Content |
 | --- | --- |
-| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types and the links from tasks to supplies |
+| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types, the links from tasks to supplies and the `notes_read` marker |
 | `.storage/pawsistant_events_YYYY` | The events of 1 year, newest first |
 
 The store loads the current year and the year before at setup. It loads an older year
@@ -46,7 +51,7 @@ first load.
 | Record | Keys |
 | --- | --- |
 | Pet | `name`, `breed`, `birth_date`, `species`. The key is a generated id |
-| Event | `id`, `dog_id`, `event_type`, `timestamp`, `note`. Also `value` for a number |
+| Event | `id`, `dog_id`, `event_type`, `timestamp`, `note`. Also `value` for a number, and the optional fields |
 | Care schedule | `dog_id`, `event_type`, the recurrence, an anchor and the Home Keeper `task_id` |
 | Event type override | `name`, `icon`, `color` and an optional supply. `null` marks a deleted built-in type |
 
@@ -57,6 +62,29 @@ first load.
 - `supply_links` maps a Home Keeper task id to the part that Pawsistant linked to it. The
   export leaves it out, because the ids are valid on 1 install only.
 - The shown types of a pet are in the meta file, under `shown_types_` and the pet name.
+- `add_event` saves the meta file when an event is in a year that is not known yet.
+  At load, the store adds the current or previous year if its file has events.
+
+### Optional fields
+
+| Key | Values |
+| --- | --- |
+| `quality` | Of a poop: `firm`, `normal`, `soft` or `diarrhea`. The value is 1 to 4 in that order |
+| `sleep_kind` | Of a sleep: `nap` or `night`. The value is the length in minutes |
+| `created_by` | The Home Assistant user id of the person who logged the event |
+
+- The `log_event` service takes `created_by` from the context of the call, never from
+  the caller. An automation has no user, so its event has no `created_by`.
+- The quality and the value of a poop stay in step. A set quality sets the value.
+- A dashboard package wrote these details in the note, such as `Soft, Alex`.
+  `fields_from_note` reads them. It accepts only the exact formats, and the value has to
+  agree. A name gives a user id only when exactly 1 person with a user has that name.
+- Once, after the start of Home Assistant, the store adds the fields that the notes
+  state. It copies the storage files to `pawsistant_backups/` first. Then it sets
+  `notes_read` in the meta file, so it does not run again.
+- `event_row` makes the row of the event log for the websocket and the timeline sensor.
+  It shows the name of the person, not the user id. `note_repeats` is true when the note
+  states only the fields that the row has.
 
 ### Event type registry
 
@@ -82,15 +110,19 @@ writes a plan only if it has no error.
 - A document with a format number higher than the code is refused.
 - A care schedule is exported with no `task_id`. The Home Keeper link makes the task again.
 - The shown types are keyed by pet id in the document.
+- The optional fields are in the export. An import of a document that has none of them
+  keeps the fields of the stored event.
 
 ## Trade-offs
 
 - Year files keep reads small. A query over many years loads many files.
 - The key of the shown types of a pet comes from the pet name, not from the pet id.
 - Retention is fixed at 1095 days. A setting for it is not built.
+- The note reader accepts only exact formats. A note in another format gets no field.
 
 ## One-way doors
 
 - The storage keys `pawsistant` and `pawsistant_events_YYYY`, and the event keys.
+- The optional fields `quality`, `sleep_kind` and `created_by`, and their values.
 - The export format number 1, and the keys of the document.
 - The metric names and the key rules of an event type.

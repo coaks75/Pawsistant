@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "타임스탬프",
           "description": "선택적 ISO 8601 타임스탬프 재정의 (예: \"2026-03-18T10:30:00-04:00\"). 생략하면 현재 시간이 기본값입니다."
+        },
+        "quality": {
+          "name": "상태",
+          "description": "배변 상태(선택). 값을 이 순서로 1~4로 설정합니다: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "수면 종류",
+          "description": "수면 종류(선택), nap 또는 night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "값",
           "description": "새 숫자 값 (예: lbs 단위 체중). 원래 값을 유지하려면 생략하세요."
+        },
+        "quality": {
+          "name": "상태",
+          "description": "새 배변 상태. 빈 텍스트는 이를 제거합니다."
+        },
+        "sleep_kind": {
+          "name": "수면 종류",
+          "description": "새 수면 종류, nap 또는 night. 빈 텍스트는 이를 제거합니다."
         }
       }
     },

@@ -157,4 +157,18 @@ export const ja: Dict = {
   'confirm.discard_title': 'この{type}の記録を破棄しますか?',
   'confirm.discard_body': 'まだ保存されていません。Home Assistantに届いていた場合は削除されます。',
   'confirm.discard_confirm': '記録を破棄',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': '硬い',
+  'detail.quality.normal': '普通',
+  'detail.quality.soft': '柔らかい',
+  'detail.quality.diarrhea': '下痢',
+  'detail.sleep.nap': '昼寝',
+  'detail.sleep.night': '夜の睡眠',
+  'detail.hours_minutes': '{h}時間{m}分',
+  'detail.minutes_short': '{m}分',
+  'detail.food_none': '食べなかった',
+  'detail.cups.one': '{amount} カップ',
+  'detail.cups.other': '{amount} カップ',
+  'detail.walk_minutes.one': '{n}分',
+  'detail.walk_minutes.other': '{n}分',
 };

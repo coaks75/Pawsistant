@@ -157,4 +157,18 @@ export const hi: Dict = {
   'confirm.discard_title': 'यह {type} प्रविष्टि छोड़ दें?',
   'confirm.discard_body': 'यह अभी सहेजी नहीं गई है। यदि यह Home Assistant तक पहुँच गई, तो इसे हटा दिया जाएगा।',
   'confirm.discard_confirm': 'प्रविष्टि छोड़ें',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'सख्त',
+  'detail.quality.normal': 'सामान्य',
+  'detail.quality.soft': 'नरम',
+  'detail.quality.diarrhea': 'दस्त',
+  'detail.sleep.nap': 'झपकी',
+  'detail.sleep.night': 'रात की नींद',
+  'detail.hours_minutes': '{h} घं {m} मि',
+  'detail.minutes_short': '{m} मि',
+  'detail.food_none': 'नहीं खाया',
+  'detail.cups.one': '{amount} कप',
+  'detail.cups.other': '{amount} कप',
+  'detail.walk_minutes.one': '{n} मिनट',
+  'detail.walk_minutes.other': '{n} मिनट',
 };

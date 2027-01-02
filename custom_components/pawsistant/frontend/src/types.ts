@@ -48,6 +48,12 @@ export interface TimelineEvent {
   iso: string;
   note: string;
   value?: number | string | null;
+  /** Optional fields of the event, and who logged it (see event-detail.ts). */
+  quality?: string;
+  sleep_kind?: string;
+  created_by_name?: string;
+  /** True when the note only repeats the fields above. */
+  note_repeats?: boolean;
   /** Set on a row that is not saved yet (see pending.ts). */
   pending?: { id: string; state: 'saving' | 'failed' };
 }

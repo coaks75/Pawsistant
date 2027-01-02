@@ -157,4 +157,18 @@ export const it: Dict = {
   'confirm.discard_title': 'Scartare questa voce {type}?',
   'confirm.discard_body': 'Non è ancora salvata. Se è arrivata a Home Assistant, viene rimossa.',
   'confirm.discard_confirm': 'Scarta voce',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Sode',
+  'detail.quality.normal': 'Normali',
+  'detail.quality.soft': 'Morbide',
+  'detail.quality.diarrhea': 'Diarrea',
+  'detail.sleep.nap': 'Pisolino',
+  'detail.sleep.night': 'Sonno notturno',
+  'detail.hours_minutes': '{h} h {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': 'Non ha mangiato',
+  'detail.cups.one': '{amount} tazza',
+  'detail.cups.other': '{amount} tazze',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

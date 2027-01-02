@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Tijdstempel",
           "description": "Optionele ISO 8601-tijdstempel als overschrijving (bijv. \"2026-03-18T10:30:00-04:00\"). Standaard de huidige tijd als weggelaten."
+        },
+        "quality": {
+          "name": "Kwaliteit",
+          "description": "Optionele kwaliteit van een ontlasting. Zet de waarde op 1 tot 4 in deze volgorde: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Soort slaap",
+          "description": "Optionele soort slaap, nap of night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Waarde",
           "description": "Nieuwe numerieke waarde (bijv. gewicht in lbs). Weglaten om de oorspronkelijke waarde te behouden."
+        },
+        "quality": {
+          "name": "Kwaliteit",
+          "description": "Nieuwe kwaliteit van een ontlasting. Een lege tekst verwijdert deze."
+        },
+        "sleep_kind": {
+          "name": "Soort slaap",
+          "description": "Nieuwe soort slaap, nap of night. Een lege tekst verwijdert deze."
         }
       }
     },

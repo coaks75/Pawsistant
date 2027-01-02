@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "タイムスタンプ",
           "description": "任意の ISO 8601 タイムスタンプの上書き（例：\"2026-03-18T10:30:00-04:00\"）。省略した場合は現在時刻が使用されます。"
+        },
+        "quality": {
+          "name": "状態",
+          "description": "うんちの状態（任意）。値を次の順で 1〜4 に設定します: firm、normal、soft、diarrhea。"
+        },
+        "sleep_kind": {
+          "name": "睡眠の種類",
+          "description": "睡眠の種類（任意）。nap または night。"
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "値",
           "description": "新しい数値（例：体重（lbs））。元の値を保持するには省略してください。"
+        },
+        "quality": {
+          "name": "状態",
+          "description": "うんちの新しい状態。空のテキストで削除します。"
+        },
+        "sleep_kind": {
+          "name": "睡眠の種類",
+          "description": "睡眠の新しい種類。nap または night。空のテキストで削除します。"
         }
       }
     },

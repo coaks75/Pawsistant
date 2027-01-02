@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Timestamp",
           "description": "Sostituzione facoltativa del timestamp ISO 8601 (es. \"2026-03-18T10:30:00-04:00\"). Se omesso, usa l'ora attuale."
+        },
+        "quality": {
+          "name": "Qualità",
+          "description": "Qualità facoltativa di una feci. Imposta il valore da 1 a 4 in questo ordine: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Tipo di sonno",
+          "description": "Tipo di sonno facoltativo, nap o night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Valore",
           "description": "Nuovo valore numerico (es. peso in lbs). Ometti per mantenere il valore originale."
+        },
+        "quality": {
+          "name": "Qualità",
+          "description": "Nuova qualità delle feci. Un testo vuoto la rimuove."
+        },
+        "sleep_kind": {
+          "name": "Tipo di sonno",
+          "description": "Nuovo tipo di sonno, nap o night. Un testo vuoto lo rimuove."
         }
       }
     },

@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Zeitstempel",
           "description": "Optionaler ISO-8601-Zeitstempel zum Überschreiben (z. B. \"2026-03-18T10:30:00-04:00\"). Standardmäßig die aktuelle Zeit, falls ausgelassen."
+        },
+        "quality": {
+          "name": "Beschaffenheit",
+          "description": "Optionale Beschaffenheit eines Kots. Setzt den Wert auf 1 bis 4 in dieser Reihenfolge: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Schlafart",
+          "description": "Optionale Art des Schlafs, nap oder night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Wert",
           "description": "Neuer numerischer Wert (z. B. Gewicht in lbs). Auslassen, um den ursprünglichen Wert beizubehalten."
+        },
+        "quality": {
+          "name": "Beschaffenheit",
+          "description": "Neue Beschaffenheit eines Kots. Ein leerer Text entfernt sie."
+        },
+        "sleep_kind": {
+          "name": "Schlafart",
+          "description": "Neue Art des Schlafs, nap oder night. Ein leerer Text entfernt sie."
         }
       }
     },

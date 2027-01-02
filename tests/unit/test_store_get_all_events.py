@@ -55,6 +55,15 @@ _const_mod = importlib.util.module_from_spec(_spec_const)
 _spec_const.loader.exec_module(_const_mod)
 sys.modules["custom_components.pawsistant.const"] = _const_mod
 
+# Load event_fields.py from real source (store.py imports it; it has no HA import)
+_spec_fields = importlib.util.spec_from_file_location(
+    "custom_components.pawsistant.event_fields",
+    _repo_root / "custom_components" / "pawsistant" / "event_fields.py"
+)
+_fields_mod = importlib.util.module_from_spec(_spec_fields)
+_spec_fields.loader.exec_module(_fields_mod)
+sys.modules["custom_components.pawsistant.event_fields"] = _fields_mod
+
 _spec_store = importlib.util.spec_from_file_location(
     "custom_components.pawsistant.store",
     _repo_root / "custom_components" / "pawsistant" / "store.py",

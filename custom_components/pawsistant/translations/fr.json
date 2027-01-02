@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Horodatage",
           "description": "Remplacement facultatif de l'horodatage ISO 8601 (p. ex. \"2026-03-18T10:30:00-04:00\"). Par défaut, l'heure actuelle si omis."
+        },
+        "quality": {
+          "name": "Qualité",
+          "description": "Qualité facultative d'une selle. Elle fixe la valeur de 1 à 4 dans cet ordre : firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Type de sommeil",
+          "description": "Type de sommeil facultatif, nap ou night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Valeur",
           "description": "Nouvelle valeur numérique (p. ex. poids en lbs). Omettez-la pour conserver la valeur d'origine."
+        },
+        "quality": {
+          "name": "Qualité",
+          "description": "Nouvelle qualité d'une selle. Un texte vide la supprime."
+        },
+        "sleep_kind": {
+          "name": "Type de sommeil",
+          "description": "Nouveau type de sommeil, nap ou night. Un texte vide le supprime."
         }
       }
     },

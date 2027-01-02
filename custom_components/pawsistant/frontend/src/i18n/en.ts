@@ -174,6 +174,20 @@ export const en = {
   'confirm.discard_title': 'Discard this {type} entry?',
   'confirm.discard_body': 'It is not saved yet. If it reached Home Assistant, it is removed.',
   'confirm.discard_confirm': 'Discard entry',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Firm',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Soft',
+  'detail.quality.diarrhea': 'Diarrhea',
+  'detail.sleep.nap': 'Nap',
+  'detail.sleep.night': 'Night sleep',
+  'detail.hours_minutes': '{h}h {m}m',
+  'detail.minutes_short': '{m}m',
+  'detail.food_none': "Didn't eat",
+  'detail.cups.one': '{amount} cup',
+  'detail.cups.other': '{amount} cups',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 } as const;
 
 export type TranslationKey = keyof typeof en;

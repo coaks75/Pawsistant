@@ -9,7 +9,7 @@ implements:
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
 related: [data-model, frontend, home-keeper-link]
-source_hash: acb8c7137434
+source_hash: fe08b11a14f0
 ---
 
 # Architecture
@@ -46,9 +46,10 @@ It adds sensors, 14 services, 1 websocket command and 2 dashboard cards.
 | `coordinator.py` | 1 `PawsistantCoordinator` for each config entry. It reads the store |
 | `sensor.py` | The sensor entities of each pet |
 | `config_flow.py` | The first-pet flow and the options flow |
-| `diagnostics.py` | The diagnostics download, with the card registration state |
+| `diagnostics.py` | The diagnostics download, with the card registration state. No user id |
 | `const.py` | The domain, the 14 built-in event types and the validation rules |
 | `store.py` | The storage layer. See [data-model.md](data-model.md) |
+| `event_fields.py`, `event_rows.py` | The optional event fields and the log rows. See [data-model.md](data-model.md) |
 | `care_link.py`, `supply_link.py` | The Home Keeper link. See [home-keeper-link.md](home-keeper-link.md) |
 
 ### Write path
@@ -95,7 +96,8 @@ entity.
 
 The recent timeline sensor also has the attributes `events`, `daily_counts`,
 `days_since` and `last_event_ts`. The attributes are keyed by event type. The button card
-reads its badges from them, so it works for a custom type.
+reads its badges from them, so it works for a custom type. The rows of `events` and of
+`pawsistant/get_events` come from the same function, `event_row`.
 
 ### Services and admin check
 

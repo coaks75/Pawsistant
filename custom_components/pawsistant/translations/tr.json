@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Zaman Damgası",
           "description": "İsteğe bağlı ISO 8601 zaman damgası geçersiz kılma (örn. \"2026-03-18T10:30:00-04:00\"). Belirtilmezse varsayılan olarak şu anki zaman kullanılır."
+        },
+        "quality": {
+          "name": "Kıvam",
+          "description": "Dışkının isteğe bağlı kıvamı. Değeri bu sırayla 1 ile 4 arasına ayarlar: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Uyku türü",
+          "description": "İsteğe bağlı uyku türü, nap veya night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Değer",
           "description": "Yeni sayısal değer (örn. lbs cinsinden ağırlık). Özgün değeri korumak için atlanabilir."
+        },
+        "quality": {
+          "name": "Kıvam",
+          "description": "Dışkının yeni kıvamı. Boş metin onu kaldırır."
+        },
+        "sleep_kind": {
+          "name": "Uyku türü",
+          "description": "Yeni uyku türü, nap veya night. Boş metin onu kaldırır."
         }
       }
     },

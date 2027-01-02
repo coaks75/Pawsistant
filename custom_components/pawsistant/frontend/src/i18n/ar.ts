@@ -157,4 +157,18 @@ export const ar: Dict = {
   'confirm.discard_title': 'هل تتخلص من سجل {type} هذا؟',
   'confirm.discard_body': 'لم يُحفظ بعد. إذا وصل إلى Home Assistant فسيُزال.',
   'confirm.discard_confirm': 'تخلص من السجل',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'متماسك',
+  'detail.quality.normal': 'طبيعي',
+  'detail.quality.soft': 'لين',
+  'detail.quality.diarrhea': 'إسهال',
+  'detail.sleep.nap': 'قيلولة',
+  'detail.sleep.night': 'نوم الليل',
+  'detail.hours_minutes': '{h}س {m}د',
+  'detail.minutes_short': '{m}د',
+  'detail.food_none': 'لم يأكل',
+  'detail.cups.one': '{amount} كوب',
+  'detail.cups.other': '{amount} أكواب',
+  'detail.walk_minutes.one': '{n} دقيقة',
+  'detail.walk_minutes.other': '{n} دقيقة',
 };

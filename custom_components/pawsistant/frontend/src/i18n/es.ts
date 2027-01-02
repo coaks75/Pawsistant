@@ -157,4 +157,18 @@ export const es: Dict = {
   'confirm.discard_title': '¿Descartar esta entrada de {type}?',
   'confirm.discard_body': 'Aún no está guardada. Si llegó a Home Assistant, se elimina.',
   'confirm.discard_confirm': 'Descartar entrada',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Firme',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Blanda',
+  'detail.quality.diarrhea': 'Diarrea',
+  'detail.sleep.nap': 'Siesta',
+  'detail.sleep.night': 'Sueño nocturno',
+  'detail.hours_minutes': '{h} h {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': 'No comió',
+  'detail.cups.one': '{amount} taza',
+  'detail.cups.other': '{amount} tazas',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

@@ -42,6 +42,7 @@ except ImportError:
         path: str
         cache_headers: bool
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.start import async_at_started
 
 from .const import (
     DOMAIN,
@@ -59,6 +60,13 @@ from .const import (
     DEFAULT_SPECIES,
 )
 from . import care_link, supplies, supply_link
+from .event_fields import (
+    POOP_QUALITIES,
+    SLEEP_KINDS,
+    fields_from_note,
+    value_for_quality,
+)
+from .event_rows import event_row, people_by_id, people_by_name
 from .coordinator import PawsistantCoordinator
 from .store import PawsistantStore, _parse_timestamp
 
@@ -78,6 +86,8 @@ LOG_EVENT_SCHEMA = vol.Schema(
         vol.Optional("note", default=""): cv.string,
         vol.Optional("value"): vol.Coerce(float),
         vol.Optional("timestamp"): cv.string,
+        vol.Optional("quality"): vol.In(POOP_QUALITIES),
+        vol.Optional("sleep_kind"): vol.In(SLEEP_KINDS),
     }
 )
 
@@ -93,6 +103,9 @@ UPDATE_EVENT_SCHEMA = vol.Schema(
         vol.Optional("timestamp"): cv.string,
         vol.Optional("note"): cv.string,
         vol.Optional("value"): vol.Coerce(float),
+        # An empty text removes the field.
+        vol.Optional("quality"): vol.In([*POOP_QUALITIES, ""]),
+        vol.Optional("sleep_kind"): vol.In([*SLEEP_KINDS, ""]),
     }
 )
 
@@ -484,22 +497,11 @@ async def _ws_handle_get_events(
     total = len(all_events)
     page = all_events[offset : offset + limit]
 
-    result_events: list[dict[str, Any]] = []
-    for e in page:
-        ts = _parse_timestamp(e.get("timestamp", ""))
-        local_ts = ts.astimezone(dt_util.DEFAULT_TIME_ZONE)
-        entry: dict[str, Any] = {
-            "type": e.get("event_type", ""),
-            "time": local_ts.strftime("%I:%M %p").lstrip("0"),
-            "day": local_ts.strftime("%a"),
-            "date": local_ts.strftime("%m/%d"),
-            "iso": local_ts.isoformat(),
-            "note": e.get("note", ""),
-            "event_id": e.get("id", ""),
-        }
-        if e.get("value") is not None:
-            entry["value"] = e["value"]
-        result_events.append(entry)
+    names, user_ids = people_by_id(hass), people_by_name(hass)
+    result_events = [
+        event_row(e, _parse_timestamp(e.get("timestamp", "")), names, user_ids)
+        for e in page
+    ]
 
     connection.send_result(msg["id"], {"events": result_events, "total": total})
 
@@ -548,6 +550,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     coordinator = PawsistantCoordinator(hass, entry, store)
     await coordinator.async_config_entry_first_refresh()
+
+    # Fill in the fields that old notes state, once. It waits for the start of Home
+    # Assistant, because a note names a person, and the people load during the start.
+    if not store.notes_read:
+
+        async def _fill_fields_from_notes(_hass: HomeAssistant) -> None:
+            if await store.fill_fields_from_notes(people_by_name(hass)):
+                await coordinator.async_refresh()
+
+        entry.async_on_unload(async_at_started(hass, _fill_fields_from_notes))
 
     entry.runtime_data = coordinator
 
@@ -627,6 +639,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await supply_link.sync_parts(hass, store.get_event_types())
         await supply_link.sync_links(hass, store)
 
+    def _fields_for_type(event_type: str, data: dict[str, Any]) -> dict[str, Any]:
+        """Return the optional fields of *data* that fit *event_type*.
+
+        A quality is for a poop and a sleep kind is for a sleep. A field on another
+        type is ignored, so a field filled in by mistake does not fail the action.
+        """
+        owners = {"quality": "poop", "sleep_kind": "sleep"}
+        return {
+            key: data[key]
+            for key, owner in owners.items()
+            if key in data and event_type == owner
+        }
+
     async def handle_log_event(call: ServiceCall) -> dict[str, Any] | None:
         """Handle pawsistant.log_event. Returns the new event's id, for an undo."""
         store, coord = _get_store_and_coord()
@@ -647,6 +672,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         found = store.find_care_schedule(dog_id, event_type)
         supply = supplies.event_type_supply(store.get_event_types().get(event_type))
         extra: dict[str, Any] = {}
+        given = _fields_for_type(event_type, call.data)
+        # A note in the format of the old dashboard package states the fields too.
+        note_fields, _ = fields_from_note(event_type, note, value, {})
+        for key in ("quality", "sleep_kind"):
+            field_value = given.get(key) or note_fields.get(key)
+            if field_value:
+                extra[key] = field_value
+        if extra.get("quality"):
+            value = float(value_for_quality(extra["quality"]))
+        # Who logged it comes from Home Assistant, never from the caller. An automation
+        # has no user, and then the event has no created_by.
+        if call.context.user_id:
+            extra["created_by"] = call.context.user_id
         if supply is not None and not (found and found[1].get("task_id")):
             applied = await supply_link.draw(hass, supply, supply["amount"])
             if applied is not None:
@@ -717,13 +755,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         new_timestamp: str | None = call.data.get("timestamp")
         # The old timestamp identifies the Home Keeper completion this event stands
         # for, and update_event returns the already-patched record — so read it first.
-        before = await store.get_event(event_id) if new_timestamp else None
+        wants_fields = "quality" in call.data or "sleep_kind" in call.data
+        before = await store.get_event(event_id) if (new_timestamp or wants_fields) else None
         old_timestamp = (before or {}).get("timestamp")
+        fields = _fields_for_type((before or {}).get("event_type", ""), call.data)
         updated = await store.update_event(
             event_id=event_id,
             timestamp=new_timestamp,
             note=call.data.get("note"),
             value=call.data.get("value"),
+            fields=fields or None,
         )
         if updated is None:
             raise ServiceValidationError(
@@ -1379,7 +1420,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Self-heal care schedules once Home Keeper has had a chance to start (recreate
     # tasks a user deleted, or that were configured while Home Keeper was absent).
-    from homeassistant.helpers.start import async_at_started
 
     @callback
     def _schedule_reconcile(_hass: HomeAssistant) -> None:

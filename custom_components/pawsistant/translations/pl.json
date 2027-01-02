@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Znacznik czasu",
           "description": "Opcjonalne nadpisanie znacznika czasu ISO 8601 (np. \"2026-03-18T10:30:00-04:00\"). Domyślnie bieżący czas, jeśli pominięty."
+        },
+        "quality": {
+          "name": "Konsystencja",
+          "description": "Opcjonalna konsystencja kupy. Ustawia wartość od 1 do 4 w tej kolejności: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Rodzaj snu",
+          "description": "Opcjonalny rodzaj snu, nap lub night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Wartość",
           "description": "Nowa wartość numeryczna (np. waga w lbs). Pomiń, aby zachować oryginalną wartość."
+        },
+        "quality": {
+          "name": "Konsystencja",
+          "description": "Nowa konsystencja kupy. Pusty tekst ją usuwa."
+        },
+        "sleep_kind": {
+          "name": "Rodzaj snu",
+          "description": "Nowy rodzaj snu, nap lub night. Pusty tekst go usuwa."
         }
       }
     },
