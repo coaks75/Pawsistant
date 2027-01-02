@@ -16,6 +16,7 @@ import { METRIC_LABELS } from './metrics';
 import { updateSupply, setShownTypes, addEventType, updateEventType, deleteEventType } from './services';
 import { _escapeHTML } from './utils';
 import { shownTypesOf } from './shown-types';
+import { bindReorder } from './reorder';
 import { displayLabel } from './timeline-render';
 import { stockOf } from './supply';
 import { T } from './i18n';
@@ -41,6 +42,8 @@ export class PawsistantEventTypes extends HTMLElement {
   _lastKey: string = '';
   /** The shown types of a change that Home Assistant has not confirmed yet. */
   _wantedShown: string[] | null = null;
+  /** A row moves now. A redraw would take it away from the finger. */
+  _dragging = false;
 
   constructor() {
     super();
@@ -71,7 +74,7 @@ export class PawsistantEventTypes extends HTMLElement {
 
   /** Draw the list again if it changed. An open form stays as it is. */
   _update() {
-    if (!this._hass || this._editingEventType !== null) return;
+    if (!this._hass || this._editingEventType !== null || this._dragging) return;
     const key = JSON.stringify([
       this._hass.language, this._config.dog, this._registry(), this._shownTypes(), this._hass.user?.is_admin,
     ]);
@@ -140,16 +143,26 @@ export class PawsistantEventTypes extends HTMLElement {
           transition: background 0.15s;
         }
         .event-type-row:hover { background: var(--secondary-background-color, #f5f5f5); }
-        .event-type-row.et-dragging { opacity: 0.4; }
-        .event-type-row.et-drag-over { background: var(--primary-color-light, #e3f2fd); outline: 2px dashed var(--primary-color, #2196f3); }
+        .event-type-row.et-dragging {
+          background: var(--secondary-background-color, #f5f5f5);
+          outline: 2px solid var(--primary-color, #2196f3);
+        }
         .et-drag-handle {
           cursor: grab;
           font-size: 16px;
           color: var(--secondary-text-color);
           flex-shrink: 0;
           user-select: none;
-          padding: 0 2px;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+          /* A finger on the handle moves the row, and does not scroll the page. */
+          touch-action: none;
+          background: none;
+          border: none;
+          padding: 0;
         }
+        .et-drag-handle, .et-drag-space { width: 28px; min-height: 44px; flex-shrink: 0; }
+        .et-drag-handle:focus-visible { outline: 2px solid var(--primary-color, #2196f3); }
         .et-drag-handle:active { cursor: grabbing; }
         .et-visibility-toggle {
           cursor: pointer;
@@ -372,8 +385,10 @@ export class PawsistantEventTypes extends HTMLElement {
       const icon = displayMeta.icon ? iconToEmoji(displayMeta.icon) : displayMeta.emoji;
       const isVisible = shownInOrder.includes(key);
       return `
-        <li class="event-type-row" data-et-key="${esc(key)}" draggable="true">
-          <span class="et-drag-handle" title="${T('panel.drag_to_reorder')}">☰</span>
+        <li class="event-type-row" data-et-key="${esc(key)}">
+          ${isVisible
+            ? `<button type="button" class="et-drag-handle" title="${T('panel.drag_to_reorder')}" aria-label="${T('panel.drag_to_reorder')}: ${esc(displayLabel(key, displayMeta))}">☰</button>`
+            : '<span class="et-drag-space"></span>'}
           <span class="et-color-swatch" style="background:${esc(displayMeta.color)}" title="${esc(displayMeta.color)}"></span>
           <span class="et-icon" title="${esc(displayMeta.icon || '')}">${icon}</span>
           <span class="et-name">${esc(displayLabel(key, displayMeta))}</span>
@@ -785,50 +800,23 @@ export class PawsistantEventTypes extends HTMLElement {
       });
     });
 
-    // Drag-to-reorder on event type rows
-    let _dragKey: string | null = null;
-    root.querySelectorAll<HTMLElement>('.event-type-row[draggable]').forEach(row => {
-      row.addEventListener('dragstart', (e: DragEvent) => {
-        _dragKey = row.dataset.etKey || null;
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', _dragKey || '');
-        }
-        row.classList.add('et-dragging');
+    // The order of the buttons
+    const list = root.querySelector<HTMLElement>('#et-list');
+    if (list) {
+      bindReorder(list, '.et-drag-handle', {
+        onActive: (active) => {
+          this._dragging = active;
+          if (!active) this._update();
+        },
+        onOrder: (keys, moved) => {
+          // Only the shown types have an order.
+          const shown = this._shownTypes();
+          this._saveShownTypes(keys.filter((k) => shown.includes(k)));
+          // The list is new now: keep the focus, so the arrow keys can move the row again.
+          root.querySelector<HTMLElement>(`[data-et-key="${moved}"] .et-drag-handle`)?.focus();
+        },
       });
-      row.addEventListener('dragend', () => {
-        row.classList.remove('et-dragging');
-        root.querySelectorAll<HTMLElement>('.event-type-row').forEach(r => r.classList.remove('et-drag-over'));
-        _dragKey = null;
-      });
-      row.addEventListener('dragover', (e: DragEvent) => {
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-        root.querySelectorAll<HTMLElement>('.event-type-row').forEach(r => r.classList.remove('et-drag-over'));
-        row.classList.add('et-drag-over');
-      });
-      row.addEventListener('drop', (e: DragEvent) => {
-        e.preventDefault();
-        const fromKey = _dragKey;
-        const toKey = row.dataset.etKey;
-        if (!fromKey || fromKey === toKey) return;
-
-        // Get current full ordered list from DOM
-        const allRows = [...root.querySelectorAll<HTMLElement>('.event-type-row')];
-        const orderedAll = allRows.map(r => r.dataset.etKey as string);
-
-        // Reorder: move fromKey to toKey's position
-        const fromIdx = orderedAll.indexOf(fromKey);
-        const toIdx = orderedAll.indexOf(toKey!);
-        orderedAll.splice(fromIdx, 1);
-        orderedAll.splice(toIdx, 0, fromKey);
-
-        // Only keep keys that were in shown_types (preserve visibility state)
-        const shownTypes = this._shownTypes();
-        const newShown = orderedAll.filter(k => shownTypes.includes(k));
-        this._saveShownTypes(newShown);
-      });
-    });
+    }
 
     // Live-update key preview when name input changes (add mode)
     const nameInput = root.querySelector<HTMLInputElement>('#et-name-input');

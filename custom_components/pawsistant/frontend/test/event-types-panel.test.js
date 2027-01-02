@@ -95,6 +95,61 @@ describe('the editor', () => {
     expect(visible(panel)).toEqual(['poop', 'pee']);
   });
 
+  describe('the order', () => {
+    const handle = (panel, key) => panel.shadowRoot.querySelector(`.event-type-row[data-et-key="${key}"] .et-drag-handle`);
+    const saved = (panel) => panel._hass.callService.mock.calls.map((c) => c[2].shown_types);
+    /** jsdom has no layout: give each row 40 px in the order of the list. */
+    const layout = (panel) => panel.shadowRoot.querySelectorAll('.event-type-row').forEach((r) => {
+      r.getBoundingClientRect = () => ({ top: [...r.parentElement.children].indexOf(r) * 40, height: 40 });
+    });
+    const fire = (el, type, clientY = 0) => {
+      const e = new MouseEvent(type, { bubbles: true, clientY, button: 0 });
+      Object.defineProperty(e, 'isPrimary', { value: true });
+      Object.defineProperty(e, 'pointerId', { value: 1 });
+      el.dispatchEvent(e);
+    };
+
+    it('follows a drag of the handle, and saves 1 time on release', () => {
+      const panel = panelOf(mountEditor(CONFIG, mockHass(['poop', 'pee', 'sick'])));
+      layout(panel);
+      const h = handle(panel, 'poop');
+      fire(h, 'pointerdown', 20);
+      fire(h, 'pointermove', 65);
+      fire(h, 'pointermove', 105);
+      panel.hass = mockHass(['sick']); // An update during the drag does not redraw the list.
+      expect(h.isConnected).toBe(true);
+      panel._hass = mockHass(['poop', 'pee', 'sick']);
+      fire(h, 'pointerup', 105);
+      expect(saved(panel)).toEqual([['pee', 'sick', 'poop']]);
+    });
+
+    it('saves nothing for a tap or a canceled drag', () => {
+      const panel = panelOf(mountEditor());
+      layout(panel);
+      let h = handle(panel, 'poop');
+      fire(h, 'pointerdown', 20);
+      fire(h, 'pointerup', 20);
+      fire(h, 'pointerdown', 20);
+      fire(h, 'pointermove', 65);
+      fire(h, 'pointercancel', 65);
+      expect(saved(panel)).toEqual([]);
+      expect(visible(panel)).toEqual(['poop', 'pee']);
+    });
+
+    it('moves a row with the arrow keys and keeps the focus', () => {
+      const panel = panelOf(mountEditor());
+      handle(panel, 'pee').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      expect(saved(panel)).toEqual([['pee', 'poop']]);
+      expect(panel.shadowRoot.activeElement).toBe(handle(panel, 'pee'));
+    });
+
+    it('has no handle on a hidden type, because only buttons have an order', () => {
+      const panel = panelOf(mountEditor());
+      expect(handle(panel, 'food')).toBeNull();
+      expect(handle(panel, 'poop')).not.toBeNull();
+    });
+  });
+
   it('sets show_summary only when it is off', () => {
     const editor = mountEditor();
     const changes = [];
