@@ -24,6 +24,7 @@ async function setMinutesAgo(page: Page, minutes: number): Promise<Date> {
 }
 
 async function holdOn(page: Page, btn: Locator): Promise<void> {
+  await btn.hover(); // Waits until the page stops moving after the load.
   const box = (await btn.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -136,4 +137,18 @@ test.describe('Pawsistant card — menus', () => {
     await expect(sheet(page).locator('#pm-title')).toHaveText('Poop');
     await sheet(page).locator('.close').click();
   });
+});
+
+test('a tap stays a tap when new data arrives while the finger is down', async ({ page }) => {
+  // A hold on Pee logs at once. A lost release must not turn a tap into a hold.
+  await openDashboard(page);
+  const card = page.locator('pawsistant-card').first();
+  const btn = card.locator('.log-btn[data-type="pee"]');
+  await btn.hover();
+  await page.mouse.down();
+  await card.evaluate((el) => (el as unknown as { _render: () => void })._render());
+  await page.mouse.up();
+  await page.waitForTimeout(700); // Longer than a hold.
+  await expect(sheet(page)).toBeVisible();
+  await expect(card.locator('#timeline-body .event-row[data-pending-id]')).toHaveCount(0);
 });

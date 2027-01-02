@@ -9,14 +9,26 @@ Pawsistant needs Home Assistant 2025.1 or newer.
 
 ## Install with Marketplace
 
-Pawsistant is in the default list of Home Assistant Marketplace.
+This fork is not in the default list of Home Assistant Marketplace, so you add its address.
 
-1. Go to **Settings** > **Marketplace** and search for **Pawsistant**, or
-   [open it in Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=prestomation&repository=pawsistant&category=integration).
-2. Install it.
-3. Restart Home Assistant.
+1. Go to **Settings** > **Marketplace**, open the ⋮ menu and select **Custom repositories**.
+2. Add `https://github.com/coaks75/Pawsistant` with the type **Integration**.
+3. Open **Pawsistant** in the list and download it.
+4. Restart Home Assistant.
 
-With Home Assistant before 2026.11, use HACS: the same link opens it there.
+With Home Assistant before 2026.11, do the same steps in HACS.
+
+## Change from the original Pawsistant
+
+The fork uses the domain, the data and the entities of the original, so your pets and events stay.
+
+1. Make a full backup of Home Assistant.
+2. In Marketplace, remove the download of the original. If a dialog says that Pawsistant is in
+   use, remove only the download. Do not delete Pawsistant in **Devices & services**, and do not
+   remove a pet.
+3. Install the fork with the steps above.
+
+To go back, remove the download of the fork, download the original and restart.
 
 ## Install by hand
 

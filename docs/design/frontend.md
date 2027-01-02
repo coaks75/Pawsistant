@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: c9e9d2636a93
+source_hash: fe07c831642b
 ---
 
 # Frontend
@@ -78,6 +78,7 @@ the entity overrides. The button card config has `dog`, `buttons`, `show_title`,
 | `timeline-filter.ts` | The filter chips of the event log. Both cards use them |
 | `event-types-panel.ts`, `shown-types.ts` | The event type panel, and the shown types of a pet |
 | `pictures.ts`, `pictures-panel.ts` | The picture on the card, and the panel that uploads |
+| `press-guard.ts` | Keeps a redraw until the finger leaves a button, so no tap is lost |
 | `reorder.ts` | The handle that moves a row, with pointer events for a finger and a mouse |
 | `interactions.ts` | Tap, hold, cooldown and the haptic event |
 | `menu-logic.ts` | The menu types, the choices, the Save text and the time checks. No DOM |

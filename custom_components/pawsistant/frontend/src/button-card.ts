@@ -20,6 +20,7 @@ import { openBackdateForm, openWeightForm } from './standalone-forms';
 import { hasMenu, holdLogsAtOnce } from './menu-logic';
 import type { MenuType } from './menu-logic';
 import { openLogMenu } from './menu-open';
+import { PressGuard } from './press-guard';
 import { displayLabel, ensureTimelineStyles } from './timeline-render';
 import { createEventLog } from './standalone-timeline';
 import { FILTER_CSS } from './timeline-filter';
@@ -66,9 +67,11 @@ export class PawsistantButtonCard extends HTMLElement {
   _toast: { text: string; sub: string; eventId: string | null; until: number } | null = null;
   _closeSupplies: (() => void) | null = null;
 
+  _press: PressGuard;
+
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this._press = new PressGuard(this.attachShadow({ mode: 'open' }));
   }
 
   static getConfigElement(): HTMLElement {
@@ -249,6 +252,10 @@ export class PawsistantButtonCard extends HTMLElement {
   }
 
   _render(): void {
+    if (this._press.defer(() => {
+      if (this._activeForm) this._lastHash = null;
+      else this._render();
+    })) return;
     const hass = this._hass;
     if (!hass) return;
 
@@ -803,6 +810,7 @@ export class PawsistantButtonCard extends HTMLElement {
     }
     this._timers = [];
     closeConfirm();
+    this._press.reset();
     this._cleanupButtons();
     if (this._formCleanup) {
       this._formCleanup();
