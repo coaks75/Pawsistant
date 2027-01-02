@@ -252,6 +252,7 @@ export const es: Dict = {
   'filter.label': 'Filtrar el historial',
   'filter.all': 'Todo',
   'timeline.empty_filter': 'Aún no hay registros de este tipo',
+  'editor.animation_plays': 'Veces que se reproduce una animación tras registrar',
   'editor.show_summary': 'Mostrar el resumen',
   'editor.event_types_hint': 'Los cambios aquí se guardan al instante, para todos los paneles. Cancelar no los deshace.',
   'pictures.title': 'Imágenes',

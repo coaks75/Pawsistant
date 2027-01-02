@@ -252,6 +252,7 @@ export const pl: Dict = {
   'filter.label': 'Filtruj oś czasu',
   'filter.all': 'Wszystko',
   'timeline.empty_filter': 'Brak wpisów tego typu',
+  'editor.animation_plays': 'Ile razy odtwarzać animację po zapisaniu',
   'editor.show_summary': 'Pokaż podsumowanie',
   'editor.event_types_hint': 'Zmiany tutaj zapisują się od razu, dla wszystkich pulpitów. Anuluj ich nie cofa.',
   'pictures.title': 'Obrazki',

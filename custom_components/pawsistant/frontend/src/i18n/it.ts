@@ -252,6 +252,7 @@ export const it: Dict = {
   'filter.label': 'Filtra la cronologia',
   'filter.all': 'Tutto',
   'timeline.empty_filter': 'Ancora nessuna voce di questo tipo',
+  'editor.animation_plays': "Quante volte riprodurre un'animazione dopo la registrazione",
   'editor.show_summary': 'Mostra il riepilogo',
   'editor.event_types_hint': 'Le modifiche qui si salvano subito, per tutte le dashboard. Annulla non le ripristina.',
   'pictures.title': 'Immagini',

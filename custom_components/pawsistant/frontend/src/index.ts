@@ -29,7 +29,7 @@ import { badgeHTML, stockOf, supplyRows, openSuppliesDialog, showToast, toastTex
 import type { Stock } from './supply';
 import { shownTypesOf } from './shown-types';
 import { SUMMARY_CSS, SUMMARY_TICK_MS, summaryHTML, summaryRows } from './summary';
-import { DogPicture, PICTURE_CSS } from './pictures';
+import { DogPicture, PICTURE_CSS, playsOf } from './pictures';
 import { PressGuard } from './press-guard';
 import { FILTER_CSS, bindFilter, filterHTML, filterTypes, markFilter } from './timeline-filter';
 import type { EventMeta, SupplyFormState } from './types';
@@ -1044,7 +1044,8 @@ export class PawsistantCard extends HTMLElement {
 
   /** Play the animation of a type, if the pet has one. */
   _playAction(type: string) {
-    void this._picture.play(type, this._displayLabel(type, getMeta(type, this._registry().registry)));
+    void this._picture.play(type, this._displayLabel(type, getMeta(type, this._registry().registry)),
+      playsOf(this._config.animation_plays));
   }
 
   /* ── Success flash ─────────────────────────────────────────────────── */

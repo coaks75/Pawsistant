@@ -252,6 +252,7 @@ export const ptBR: Dict = {
   'filter.label': 'Filtrar a linha do tempo',
   'filter.all': 'Tudo',
   'timeline.empty_filter': 'Ainda não há registros deste tipo',
+  'editor.animation_plays': 'Quantas vezes uma animação toca após o registro',
   'editor.show_summary': 'Mostrar o resumo',
   'editor.event_types_hint': 'As mudanças aqui são salvas na hora, para todos os painéis. Cancelar não as desfaz.',
   'pictures.title': 'Imagens',

@@ -3,6 +3,7 @@
  */
 
 import type { HomeAssistant, PawsistantCardConfig } from './types';
+import { PLAYS_DEFAULT, PLAYS_MAX, playsOf } from './pictures';
 import { _escapeHTML, dogNamesFromHass } from './utils';
 import { T } from './i18n';
 import type { PawsistantEventTypes } from './event-types-panel';
@@ -95,6 +96,13 @@ export class PawsistantCardEditor extends HTMLElement {
             <option value="kg" ${weightUnit === 'kg' ? 'selected' : ''}>kg</option>
           </select>
         </div>
+        <div>
+          <label class="field-label" for="ed-plays">${T('editor.animation_plays')}</label>
+          <select id="ed-plays" name="animation_plays">
+            ${Array.from({ length: PLAYS_MAX }, (_, i) => i + 1).map((n) =>
+              `<option value="${n}"${n === playsOf(cfg.animation_plays) ? ' selected' : ''}>${n}</option>`).join('')}
+          </select>
+        </div>
         <label class="check">
           <input type="checkbox" id="ed-show-summary" ${cfg.show_summary === false ? '' : 'checked'} />
           ${T('editor.show_summary')}
@@ -143,6 +151,10 @@ export class PawsistantCardEditor extends HTMLElement {
         delete newConfig[key];
       }
     });
+
+    const plays = playsOf(newConfig.animation_plays);
+    if (plays === PLAYS_DEFAULT) delete newConfig.animation_plays;
+    else newConfig.animation_plays = plays;
 
     // The summary shows unless the config says false, so the default adds no key.
     const summary = this.shadowRoot!.querySelector<HTMLInputElement>('#ed-show-summary');

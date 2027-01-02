@@ -252,6 +252,7 @@ export const fr: Dict = {
   'filter.label': 'Filtrer l\'historique',
   'filter.all': 'Tout',
   'timeline.empty_filter': 'Aucune entrée de ce type',
+  'editor.animation_plays': "Nombre de lectures d'une animation après un enregistrement",
   'editor.show_summary': 'Afficher le résumé',
   'editor.event_types_hint': 'Les changements ici sont enregistrés aussitôt, pour tous les tableaux de bord. Annuler ne les retire pas.',
   'pictures.title': 'Images',

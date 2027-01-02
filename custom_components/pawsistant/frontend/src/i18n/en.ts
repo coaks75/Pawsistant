@@ -269,6 +269,7 @@ export const en = {
   'filter.label': 'Filter the timeline',
   'filter.all': 'All',
   'timeline.empty_filter': 'No entries of this type yet',
+  'editor.animation_plays': 'How many times an animation plays after a log',
   'editor.show_summary': 'Show the summary',
   'editor.event_types_hint': 'Changes here save at once, for every dashboard. Cancel does not undo them.',
   'pictures.title': 'Pictures',

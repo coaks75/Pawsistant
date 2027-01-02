@@ -134,6 +134,8 @@ export interface PawsistantCardConfig {
   shown_types?: string[];
   /** false hides the summary at the top of the card. */
   show_summary?: boolean;
+  /** How many times the animation of an action plays, 1 to 5. */
+  animation_plays?: number;
 }
 
 /* ── Card state ────────────────────────────────────────────────────── */

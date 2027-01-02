@@ -57,6 +57,7 @@ If Home Assistant is off at the set time, it sends the reminders after the next 
 | Event types and supplies | The editor of the card |
 | Pictures of a pet | The editor of the card |
 | Summary of the card | `show_summary` in the card |
+| Plays of an animation | `animation_plays` in the card |
 
 ## Fixed values
 

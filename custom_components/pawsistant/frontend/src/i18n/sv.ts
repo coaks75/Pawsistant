@@ -252,6 +252,7 @@ export const sv: Dict = {
   'filter.label': 'Filtrera tidslinjen',
   'filter.all': 'Alla',
   'timeline.empty_filter': 'Inga poster av den här typen än',
+  'editor.animation_plays': 'Hur många gånger en animation spelas efter loggning',
   'editor.show_summary': 'Visa översikten',
   'editor.event_types_hint': 'Ändringar här sparas direkt, för alla paneler. Avbryt ångrar dem inte.',
   'pictures.title': 'Bilder',
