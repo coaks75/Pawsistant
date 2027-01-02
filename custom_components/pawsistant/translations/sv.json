@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Tidsstämpel",
           "description": "Valfri ISO 8601-tidsstämpel att skriva över med (t.ex. \"2026-03-18T10:30:00-04:00\"). Standardvärdet är nu om det utelämnas."
+        },
+        "quality": {
+          "name": "Kvalitet",
+          "description": "Valfri kvalitet på en bajs. Sätter värdet till 1 till 4 i denna ordning: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Typ av sömn",
+          "description": "Valfri typ av sömn, nap eller night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Värde",
           "description": "Nytt numeriskt värde (t.ex. vikt i lbs). Utelämna för att behålla det ursprungliga värdet."
+        },
+        "quality": {
+          "name": "Kvalitet",
+          "description": "Ny kvalitet på en bajs. En tom text tar bort den."
+        },
+        "sleep_kind": {
+          "name": "Typ av sömn",
+          "description": "Ny typ av sömn, nap eller night. En tom text tar bort den."
         }
       }
     },

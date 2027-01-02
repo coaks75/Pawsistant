@@ -157,4 +157,18 @@ export const nl: Dict = {
   'confirm.discard_title': 'Deze invoer {type} weggooien?',
   'confirm.discard_body': 'Hij is nog niet opgeslagen. Als hij Home Assistant bereikt heeft, wordt hij verwijderd.',
   'confirm.discard_confirm': 'Invoer weggooien',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Stevig',
+  'detail.quality.normal': 'Normaal',
+  'detail.quality.soft': 'Zacht',
+  'detail.quality.diarrhea': 'Diarree',
+  'detail.sleep.nap': 'Dutje',
+  'detail.sleep.night': 'Nachtrust',
+  'detail.hours_minutes': '{h} u {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': 'Niet gegeten',
+  'detail.cups.one': '{amount} kop',
+  'detail.cups.other': '{amount} koppen',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

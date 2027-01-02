@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Marca de tiempo",
           "description": "Sustitución opcional de la marca de tiempo ISO 8601 (p. ej. \"2026-03-18T10:30:00-04:00\"). Si se omite, usa la hora actual."
+        },
+        "quality": {
+          "name": "Calidad",
+          "description": "Calidad opcional de una deposición. Fija el valor de 1 a 4 en este orden: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Tipo de sueño",
+          "description": "Tipo opcional de sueño, nap o night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Valor",
           "description": "Nuevo valor numérico (p. ej. peso en lbs). Omítelo para conservar el valor original."
+        },
+        "quality": {
+          "name": "Calidad",
+          "description": "Nueva calidad de una deposición. Un texto vacío la quita."
+        },
+        "sleep_kind": {
+          "name": "Tipo de sueño",
+          "description": "Nuevo tipo de sueño, nap o night. Un texto vacío lo quita."
         }
       }
     },

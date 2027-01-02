@@ -157,4 +157,18 @@ export const ru: Dict = {
   'confirm.discard_title': 'Отбросить эту запись «{type}»?',
   'confirm.discard_body': 'Она ещё не сохранена. Если она дошла до Home Assistant, она будет удалена.',
   'confirm.discard_confirm': 'Отбросить запись',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Твёрдый',
+  'detail.quality.normal': 'Нормальный',
+  'detail.quality.soft': 'Мягкий',
+  'detail.quality.diarrhea': 'Диарея',
+  'detail.sleep.nap': 'Дневной сон',
+  'detail.sleep.night': 'Ночной сон',
+  'detail.hours_minutes': '{h} ч {m} мин',
+  'detail.minutes_short': '{m} мин',
+  'detail.food_none': 'Не ел',
+  'detail.cups.one': '{amount} чашка',
+  'detail.cups.other': '{amount} чашки',
+  'detail.walk_minutes.one': '{n} мин',
+  'detail.walk_minutes.other': '{n} мин',
 };

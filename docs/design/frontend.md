@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: 227f55b3ebf6
+source_hash: 584e0b3891af
 ---
 
 # Frontend
@@ -50,6 +50,9 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 - The sensors give the registry, the metrics and the shown types as attributes.
 - The event log reads a page of events with the websocket command `pawsistant/get_events`.
   It loads more when the user scrolls.
+- A row can have `quality`, `sleep_kind`, `created_by_name` and `note_repeats`. The row
+  shows these details. It shows the note too, unless `note_repeats` is true. The card
+  reads an amount from the value only when `note_repeats` is true.
 - A tap or a hold calls `log_event`. The forms call `log_event` and `update_event`. A
   delete calls `delete_event`. The event type panel calls the event type services.
 - A tap that fails does not vanish. `pending.ts` keeps an in-memory entry that is
@@ -66,6 +69,7 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 | `forms.ts`, `standalone-forms.ts`, `form-fields.ts` | The log, weight and edit forms |
 | `time-chooser.ts` | The minutes-ago slider and the date and time input. A future time is refused |
 | `timeline-render.ts`, `standalone-timeline.ts` | The event rows and the popup log |
+| `event-detail.ts` | The details of a row, such as `¾ cup · Alex`. Both cards use it |
 | `confirm-dialog.ts`, `confirm-texts.ts` | The dialog for a delete or a Discard, and its texts |
 | `supply.ts` | The stock badge, the stock line, the toast and the Supplies dialog |
 | `interactions.ts` | Tap, hold, cooldown and the haptic event |

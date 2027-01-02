@@ -25,8 +25,15 @@ Logs an event. It returns `{event_id}` if you ask for a response.
 | `note` | no | A note |
 | `value` | no | A number. A weight value is in pounds |
 | `timestamp` | no | An ISO 8601 time, for a backdated event. The default is now |
+| `quality` | no | Of a poop: `firm`, `normal`, `soft` or `diarrhea`. It sets the value to 1 to 4 |
+| `sleep_kind` | no | Of a sleep: `nap` or `night` |
 
 If the pet is not found, the service writes an error to the log and returns nothing.
+
+- A `quality` on an event that is not a poop is ignored. The same applies to a
+  `sleep_kind` on an event that is not a sleep.
+- The event keeps the Home Assistant user who called the service. An automation has no
+  user, so its event has no user. You cannot set the user in the call.
 
 ### `pawsistant.update_event`
 
@@ -39,6 +46,10 @@ event type.
 | `timestamp` | no | A new ISO 8601 time |
 | `note` | no | A new note |
 | `value` | no | A new number |
+| `quality` | no | A new poop quality. An empty text removes it |
+| `sleep_kind` | no | A new sleep kind. An empty text removes it |
+
+A new poop quality also sets the value. A new value of a poop also sets the quality.
 
 ### `pawsistant.delete_event`
 
@@ -55,7 +66,8 @@ Returns the events of a pet as a response. You must use `response_variable`.
 | `event_type` | no | Returns only this type |
 | `days` | no | How many days back. The default is 7. The maximum is 3650 |
 
-The response has `dog`, `event_type`, `days` and `events`.
+The response has `dog`, `event_type`, `days` and `events`. An event can have `quality`,
+`sleep_kind` and `created_by`, the user id of the person who logged it.
 
 ### `pawsistant.import_events`
 

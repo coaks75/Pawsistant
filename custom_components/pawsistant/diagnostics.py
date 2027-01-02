@@ -32,8 +32,9 @@ from .coordinator import PawsistantCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-# No fields to redact — Pawsistant is local-only with no credentials or tokens.
-TO_REDACT: set[str] = set()
+# Pawsistant is local-only with no credentials or tokens. The report shows event counts,
+# not events. If it ever shows an event, the user id of who logged it stays out.
+TO_REDACT: set[str] = {"created_by"}
 
 
 def _card_file_info() -> dict[str, Any]:

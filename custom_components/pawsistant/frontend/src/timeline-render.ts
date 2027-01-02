@@ -9,6 +9,7 @@ import type { EventMeta, Registry, TimelineEvent } from './types';
 import { getMeta, FALLBACK_EVENT_META } from './registry';
 import { _escapeHTML } from './utils';
 import { T } from './i18n';
+import { eventDetail, showsNote } from './event-detail';
 
 /** Localized label for DISPLAY only. Built-in event types are translated;
  *  custom types keep their user-defined name. Never use this for the
@@ -47,6 +48,17 @@ function pendingRowHTML(ev: TimelineEvent, meta: EventMeta, noteHTML: string, la
       `;
 }
 
+/** The note span of a row: the details of the event, then the note unless it repeats them. */
+export function noteSpanHTML(ev: TimelineEvent): string {
+  const detail = eventDetail(ev);
+  const note = showsNote(ev) ? ev.note : '';
+  if (!detail && !note) return '';
+  const title = [detail, note].filter(Boolean).join(' — ');
+  const detailHTML = detail ? `<span class="event-detail">${_escapeHTML(detail)}</span>` : '';
+  const sep = detail && note ? ' — ' : '';
+  return `<span class="event-note" title="${_escapeHTML(title)}">${detailHTML}${sep}${_escapeHTML(note)}</span>`;
+}
+
 /** Generate HTML for a batch of events, including day headers.
  *  `lastDate` is the date of the previously rendered row (or null) so
  *  appended batches don't repeat the day header for a continuing date. */
@@ -65,9 +77,7 @@ export function buildEventRowsHTML(
       html += `<div class="day-header">${_escapeHTML(label)}</div>`;
       currentDate = evDate;
     }
-    const noteHTML = ev.note
-      ? `<span class="event-note" title="${_escapeHTML(ev.note)}">${_escapeHTML(ev.note)}</span>`
-      : '';
+    const noteHTML = noteSpanHTML(ev);
     if (ev.pending) {
       html += pendingRowHTML(ev, meta, noteHTML, displayLabel(ev.type, meta));
       continue;
@@ -173,6 +183,7 @@ export const TIMELINE_STYLES = `
   .event-time { font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; flex-shrink: 0; min-width: 58px; }
   .event-type { font-size: 12px; font-weight: 500; color: var(--primary-text-color); flex-shrink: 0; }
   .event-note { font-size: 12px; color: var(--secondary-text-color); flex: 1; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .event-detail { font-style: normal; }
   .edit-btn {
     background: none;
     border: none;

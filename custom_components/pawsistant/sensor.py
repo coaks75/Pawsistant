@@ -31,6 +31,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
+from .event_rows import event_row, people_by_id, people_by_name
 from .const import DEFAULT_SPECIES, DOMAIN
 from .coordinator import PawsistantCoordinator
 
@@ -516,7 +517,7 @@ class PawsistantRecentTimelineSensor(_PawsistantSensorBase):
     """Sensor: count of events in the last 24 hours.
 
     The state is the count.  The ``events`` extra-state-attribute carries a
-    list of dicts (newest-first) with keys: type, time, note, event_id.
+    list of dicts (newest-first), made by :func:`event_rows.event_row`.
     Dashboard markdown cards can iterate ``state_attr(...)['events']`` to
     render a chronological timeline.
     """
@@ -553,19 +554,11 @@ class PawsistantRecentTimelineSensor(_PawsistantSensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         events = self._recent_events()
-        timeline = []
-        for e in events:
-            ts = _to_datetime(e.get("timestamp"))
-            local_ts = ts.astimezone(dt_util.DEFAULT_TIME_ZONE)
-            timeline.append({
-                "type": e.get("event_type", ""),
-                "time": local_ts.strftime("%I:%M %p").lstrip("0"),
-                "day": local_ts.strftime("%a"),
-                "date": local_ts.strftime("%m/%d"),
-                "iso": local_ts.isoformat(),
-                "note": e.get("note", ""),
-                "event_id": e.get("id", ""),
-            })
+        names, user_ids = people_by_id(self.hass), people_by_name(self.hass)
+        timeline = [
+            event_row(e, _to_datetime(e.get("timestamp")), names, user_ids)
+            for e in events
+        ]
         daily_counts, days_since, last_event_ts = _per_type_metric_maps(
             self._dog_events()
         )

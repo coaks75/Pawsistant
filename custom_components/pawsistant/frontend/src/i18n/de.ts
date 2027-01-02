@@ -157,4 +157,18 @@ export const de: Dict = {
   'confirm.discard_title': 'Diesen Eintrag „{type}“ verwerfen?',
   'confirm.discard_body': 'Er ist noch nicht gespeichert. Falls er Home Assistant erreicht hat, wird er entfernt.',
   'confirm.discard_confirm': 'Eintrag verwerfen',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Fest',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Weich',
+  'detail.quality.diarrhea': 'Durchfall',
+  'detail.sleep.nap': 'Nickerchen',
+  'detail.sleep.night': 'Nachtschlaf',
+  'detail.hours_minutes': '{h} Std. {m} Min.',
+  'detail.minutes_short': '{m} Min.',
+  'detail.food_none': 'Nichts gefressen',
+  'detail.cups.one': '{amount} Tasse',
+  'detail.cups.other': '{amount} Tassen',
+  'detail.walk_minutes.one': '{n} Min.',
+  'detail.walk_minutes.other': '{n} Min.',
 };

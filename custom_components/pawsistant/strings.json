@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Timestamp",
           "description": "Optional ISO 8601 timestamp override (e.g. \"2026-03-18T10:30:00-04:00\"). Defaults to now if omitted."
+        },
+        "quality": {
+          "name": "Quality",
+          "description": "Optional quality of a poop. It sets the value to 1 to 4 in this order: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Sleep kind",
+          "description": "Optional kind of a sleep, nap or night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Value",
           "description": "New numeric value (e.g. weight in lbs). Omit to keep the original value."
+        },
+        "quality": {
+          "name": "Quality",
+          "description": "New quality of a poop. An empty text removes it."
+        },
+        "sleep_kind": {
+          "name": "Sleep kind",
+          "description": "New kind of a sleep, nap or night. An empty text removes it."
         }
       }
     },

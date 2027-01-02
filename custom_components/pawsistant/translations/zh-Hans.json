@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "时间戳",
           "description": "可选的 ISO 8601 时间戳覆盖值（例如 \"2026-03-18T10:30:00-04:00\"）。若省略则默认为当前时间。"
+        },
+        "quality": {
+          "name": "性状",
+          "description": "可选的便便性状。按此顺序将数值设为 1 到 4：firm、normal、soft、diarrhea。"
+        },
+        "sleep_kind": {
+          "name": "睡眠类型",
+          "description": "可选的睡眠类型，nap 或 night。"
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "数值",
           "description": "新的数值（例如体重，单位 lbs）。省略则保留原始数值。"
+        },
+        "quality": {
+          "name": "性状",
+          "description": "新的便便性状。空文本会将其删除。"
+        },
+        "sleep_kind": {
+          "name": "睡眠类型",
+          "description": "新的睡眠类型，nap 或 night。空文本会将其删除。"
         }
       }
     },

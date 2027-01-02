@@ -157,4 +157,18 @@ export const pl: Dict = {
   'confirm.discard_title': 'Odrzucić ten wpis {type}?',
   'confirm.discard_body': 'Nie jest jeszcze zapisany. Jeśli dotarł do Home Assistant, zostanie usunięty.',
   'confirm.discard_confirm': 'Odrzuć wpis',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Twarda',
+  'detail.quality.normal': 'Normalna',
+  'detail.quality.soft': 'Miękka',
+  'detail.quality.diarrhea': 'Biegunka',
+  'detail.sleep.nap': 'Drzemka',
+  'detail.sleep.night': 'Sen nocny',
+  'detail.hours_minutes': '{h} godz. {m} min',
+  'detail.minutes_short': '{m} min',
+  'detail.food_none': 'Nie zjadł',
+  'detail.cups.one': '{amount} szklanka',
+  'detail.cups.other': '{amount} szklanki',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

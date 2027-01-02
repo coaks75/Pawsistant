@@ -157,4 +157,18 @@ export const ptBR: Dict = {
   'confirm.discard_title': 'Descartar esta entrada de {type}?',
   'confirm.discard_body': 'Ela ainda não foi salva. Se chegou ao Home Assistant, será removida.',
   'confirm.discard_confirm': 'Descartar entrada',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Firme',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Mole',
+  'detail.quality.diarrhea': 'Diarreia',
+  'detail.sleep.nap': 'Soneca',
+  'detail.sleep.night': 'Sono noturno',
+  'detail.hours_minutes': '{h}h {m}min',
+  'detail.minutes_short': '{m}min',
+  'detail.food_none': 'Não comeu',
+  'detail.cups.one': '{amount} xícara',
+  'detail.cups.other': '{amount} xícaras',
+  'detail.walk_minutes.one': '{n} min',
+  'detail.walk_minutes.other': '{n} min',
 };

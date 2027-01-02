@@ -790,6 +790,7 @@ export class PawsistantCard extends HTMLElement {
         .event-type { font-size: 12px; font-weight: 500; color: var(--primary-text-color); flex-shrink: 0; }
         /* U14 — truncated notes with title attr for tooltip */
         .event-note { font-size: 12px; color: var(--secondary-text-color); flex: 1; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .event-detail { font-style: normal; }
         ${PENDING_STYLES}
         /* U6 — 44px touch target for delete button */
         .edit-btn {

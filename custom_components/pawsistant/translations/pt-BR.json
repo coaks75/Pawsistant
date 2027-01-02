@@ -169,6 +169,14 @@
         "timestamp": {
           "name": "Carimbo de data/hora",
           "description": "Substituição opcional do carimbo de data/hora ISO 8601 (ex.: \"2026-03-18T10:30:00-04:00\"). Usa o horário atual se omitido."
+        },
+        "quality": {
+          "name": "Qualidade",
+          "description": "Qualidade opcional do cocô. Define o valor de 1 a 4 nesta ordem: firm, normal, soft, diarrhea."
+        },
+        "sleep_kind": {
+          "name": "Tipo de sono",
+          "description": "Tipo de sono opcional, nap ou night."
         }
       }
     },
@@ -201,6 +209,14 @@
         "value": {
           "name": "Valor",
           "description": "Novo valor numérico (ex.: peso em lbs). Omita para manter o valor original."
+        },
+        "quality": {
+          "name": "Qualidade",
+          "description": "Nova qualidade do cocô. Um texto vazio a remove."
+        },
+        "sleep_kind": {
+          "name": "Tipo de sono",
+          "description": "Novo tipo de sono, nap ou night. Um texto vazio o remove."
         }
       }
     },

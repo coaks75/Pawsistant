@@ -157,4 +157,18 @@ export const zhHans: Dict = {
   'confirm.discard_title': '放弃这条{type}记录?',
   'confirm.discard_body': '它尚未保存。如果它已到达 Home Assistant,将被删除。',
   'confirm.discard_confirm': '放弃记录',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': '成形',
+  'detail.quality.normal': '正常',
+  'detail.quality.soft': '偏软',
+  'detail.quality.diarrhea': '腹泻',
+  'detail.sleep.nap': '小睡',
+  'detail.sleep.night': '夜间睡眠',
+  'detail.hours_minutes': '{h}小时{m}分',
+  'detail.minutes_short': '{m}分',
+  'detail.food_none': '没吃',
+  'detail.cups.one': '{amount} 杯',
+  'detail.cups.other': '{amount} 杯',
+  'detail.walk_minutes.one': '{n}分钟',
+  'detail.walk_minutes.other': '{n}分钟',
 };

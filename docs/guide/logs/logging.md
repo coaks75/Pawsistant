@@ -46,6 +46,32 @@ logs nothing, because a weight needs a number.
 - Pawsistant stores the weight in pounds. The card converts the value for the display.
 - The weight sensor shows the last weight in pounds.
 
+## Details in the event log
+
+A row of the event log can show details after the event type:
+
+| Detail | Example |
+| --- | --- |
+| The quality of a poop | `Soft` |
+| The kind and the length of a sleep | `Nap, 2h 30m` |
+| The person who logged the event | `Alex` |
+
+The person is the Home Assistant user who logged the event, and the name comes from
+the person of that user. If you rename the person, the log shows the new name. An
+event that an automation logged has no person.
+
+### Notes from a dashboard package
+
+Some dashboard packages put these details in the note, such as `3/4 cup, Alex`.
+After an update, Pawsistant reads these notes one time and adds the details to the events,
+but it keeps each note as it is. Before the first change, Pawsistant copies the storage
+files to the `pawsistant_backups` folder in your configuration folder.
+
+- The note must be in the exact format of the package, and the value must agree.
+- A name gives a person only when 1 person with a user has exactly that name.
+- If a note states only the details, the row shows the details, such as `¾ cup · Alex`,
+  and not the note. The edit form still shows the note.
+
 ## Pending entries
 
 A log is not always saved at once, such as on a poor network. The log shows the entry

@@ -157,4 +157,18 @@ export const tr: Dict = {
   'confirm.discard_title': 'Bu {type} girdisi silinsin mi?',
   'confirm.discard_body': 'Henüz kaydedilmedi. Home Assistant’a ulaştıysa kaldırılır.',
   'confirm.discard_confirm': 'Girdiyi at',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': 'Sert',
+  'detail.quality.normal': 'Normal',
+  'detail.quality.soft': 'Yumuşak',
+  'detail.quality.diarrhea': 'İshal',
+  'detail.sleep.nap': 'Şekerleme',
+  'detail.sleep.night': 'Gece uykusu',
+  'detail.hours_minutes': '{h} sa {m} dk',
+  'detail.minutes_short': '{m} dk',
+  'detail.food_none': 'Yemedi',
+  'detail.cups.one': '{amount} su bardağı',
+  'detail.cups.other': '{amount} su bardağı',
+  'detail.walk_minutes.one': '{n} dk',
+  'detail.walk_minutes.other': '{n} dk',
 };

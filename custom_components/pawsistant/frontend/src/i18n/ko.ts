@@ -157,4 +157,18 @@ export const ko: Dict = {
   'confirm.discard_title': '이 {type} 기록을 버릴까요?',
   'confirm.discard_body': '아직 저장되지 않았습니다. Home Assistant에 도착했다면 삭제됩니다.',
   'confirm.discard_confirm': '기록 버리기',
+  /* ── Event details in the log (see event-detail.ts) ── */
+  'detail.quality.firm': '단단함',
+  'detail.quality.normal': '보통',
+  'detail.quality.soft': '무름',
+  'detail.quality.diarrhea': '설사',
+  'detail.sleep.nap': '낮잠',
+  'detail.sleep.night': '밤잠',
+  'detail.hours_minutes': '{h}시간 {m}분',
+  'detail.minutes_short': '{m}분',
+  'detail.food_none': '안 먹음',
+  'detail.cups.one': '{amount}컵',
+  'detail.cups.other': '{amount}컵',
+  'detail.walk_minutes.one': '{n}분',
+  'detail.walk_minutes.other': '{n}분',
 };

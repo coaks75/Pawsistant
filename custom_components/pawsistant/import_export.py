@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from .event_fields import FIELD_KEYS, POOP_QUALITIES, SLEEP_KINDS
+
 from .const import (
     CARE_FREQS,
     CARE_UNITS,
@@ -60,7 +62,7 @@ DOCUMENT_KEYS = (
 # The dog fields that are copied. ``name`` is required, the others are optional.
 DOG_FIELDS = ("name", "breed", "birth_date", "species")
 # The event fields that are compared to decide if an existing event changed.
-EVENT_FIELDS = ("dog_id", "event_type", "timestamp", "note", "value")
+EVENT_FIELDS = ("dog_id", "event_type", "timestamp", "note", "value", *FIELD_KEYS)
 # The schedule fields that set the cadence of the Home Keeper task.
 CADENCE_FIELDS = ("recurrence_type", "interval", "unit", "freq", "anchor")
 
@@ -695,6 +697,12 @@ class _Planner:
             event = {"id": event_id, **event}
 
             existing = current.get(event_id)
+            if existing is not None:
+                # A document from before the optional fields has none of them. Keep
+                # the fields of the stored event, so such an import does not lose them.
+                for key in FIELD_KEYS:
+                    if key not in raw and key in existing:
+                        event[key] = existing[key]
             if existing is None:
                 action = "create"
             elif any(existing.get(k) != event.get(k) for k in EVENT_FIELDS):
@@ -743,6 +751,25 @@ class _Planner:
         ):
             self.problem(ERROR, f"{path}.value", "The value must be a number.")
             ok = False
+        fields: dict[str, str] = {}
+        for key, allowed in (("quality", POOP_QUALITIES), ("sleep_kind", SLEEP_KINDS)):
+            field_value = raw.get(key)
+            if field_value is None:
+                continue
+            if field_value not in allowed:
+                self.problem(
+                    ERROR, f"{path}.{key}", f"The {key} must be 1 of: {', '.join(allowed)}."
+                )
+                ok = False
+            else:
+                fields[key] = field_value
+        created_by = raw.get("created_by")
+        if created_by is not None:
+            if not isinstance(created_by, str) or not created_by:
+                self.problem(ERROR, f"{path}.created_by", "created_by must be a text value.")
+                ok = False
+            else:
+                fields["created_by"] = created_by
         if not ok:
             return None
         event: dict[str, Any] = {
@@ -753,6 +780,7 @@ class _Planner:
         }
         if value is not None:
             event["value"] = value
+        event.update(fields)
         return event
 
 

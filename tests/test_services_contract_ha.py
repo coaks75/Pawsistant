@@ -52,6 +52,8 @@ SAMPLES: dict[str, dict[str, Any]] = {
         "note": "sample",
         "value": 1.5,
         "timestamp": "2026-01-05T08:00:00+00:00",
+        "quality": "soft",
+        "sleep_kind": "nap",
     },
     "delete_event": {"event_id": lambda ctx: ctx["event_id"]},
     "update_event": {
@@ -59,6 +61,8 @@ SAMPLES: dict[str, dict[str, Any]] = {
         "timestamp": "2026-01-06T08:00:00+00:00",
         "note": "changed",
         "value": 2.0,
+        "quality": "firm",
+        "sleep_kind": "night",
     },
     "add_dog": {
         "name": "Rex",

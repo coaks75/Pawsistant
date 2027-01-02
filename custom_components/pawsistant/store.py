@@ -44,7 +44,10 @@ from __future__ import annotations
 
 import logging
 import re
+import shutil
 import uuid
+from collections.abc import Mapping
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -60,12 +63,15 @@ from .const import (
     DEFAULT_BUTTON_METRICS,
     DEFAULT_EVENT_TYPES,
 )
+from .event_fields import FIELD_KEYS, fields_from_note, keep_poop_in_step
 
 _LOGGER = logging.getLogger(__name__)
 
 STORAGE_KEY_META = "pawsistant"
 STORAGE_KEY_EVENTS_PREFIX = "pawsistant_events_"
 STORAGE_VERSION = 1
+# Set in the meta store once the fields that old notes state are filled in.
+NOTES_READ_KEY = "notes_read"
 
 # What ``_parse_timestamp`` returns for a timestamp it can't read. Sorting treats it
 # as ancient (so malformed entries prune safely); equality matching must treat it as
@@ -272,6 +278,18 @@ class PawsistantStore:
         current_year = dt_util.now().year
         await self._ensure_year_loaded(current_year)
         await self._ensure_year_loaded(current_year - 1)
+
+        # Repair the known years: before 2.101.0, add_event did not save a new year.
+        missing = [
+            year
+            for year in (current_year - 1, current_year)
+            if self._year_events.get(year) and year not in self._meta["known_years"]
+        ]
+        if missing:
+            for year in missing:
+                self._record_year(year)
+            _LOGGER.info("Pawsistant: added the years %s to the known years", missing)
+            await self._save_meta()
 
     # -----------------------------------------------------------------------
     # Event type registry
@@ -557,6 +575,8 @@ class PawsistantStore:
 
         year = self._year_of_timestamp(timestamp)
         await self._ensure_year_loaded(year)
+        # Read this before _record_year adds the year: after that, it is always known.
+        new_year = year not in (self._meta.get("known_years") or [])
         self._record_year(year)
 
         event: dict[str, Any] = {
@@ -579,7 +599,7 @@ class PawsistantStore:
         await self._save_year(year)
 
         # Persist updated known_years index if this year was new
-        if year not in (self._meta.get("known_years") or []):
+        if new_year:
             await self._save_meta()
 
         return event
@@ -590,10 +610,13 @@ class PawsistantStore:
         timestamp: str | None = None,
         note: str | None = None,
         value: float | None = None,
+        fields: Mapping[str, str | None] | None = None,
     ) -> dict[str, Any] | None:
         """Update an existing event's fields.
 
-        Only fields that are not None are patched.  If the timestamp changes
+        Only fields that are not None are patched. *fields* sets the optional fields
+        of :mod:`event_fields`: a key with ``None`` or ``""`` removes that field. The
+        quality and the value of a poop stay in step.  If the timestamp changes
         and crosses a year boundary the event is moved to the correct year
         file.  Returns the updated event dict, or None if the event_id is not
         found.
@@ -627,6 +650,15 @@ class PawsistantStore:
             pass
         if timestamp is not None:
             found_event["timestamp"] = timestamp
+        for key, field_value in (fields or {}).items():
+            if field_value in (None, ""):
+                found_event.pop(key, None)
+            else:
+                found_event[key] = field_value
+        keep_poop_in_step(
+            found_event,
+            value_changed=value is not None and "quality" not in (fields or {}),
+        )
 
         # Check if year changed
         new_year = self._year_of_timestamp(found_event.get("timestamp"))
@@ -656,6 +688,61 @@ class PawsistantStore:
 
         _LOGGER.debug("Updated event %s", event_id)
         return found_event
+
+    @property
+    def notes_read(self) -> bool:
+        """Return True once the fields of old notes are filled in."""
+        return bool(self._meta.get(NOTES_READ_KEY))
+
+    async def fill_fields_from_notes(self, people: Mapping[str, str]) -> int:
+        """Fill in the optional fields that the note of each event states. Run once.
+
+        Only a key that an event does not have yet is added. The note, the timestamp,
+        the id and the value do not change. Before the first write, the storage files
+        are copied to ``pawsistant_backups/`` in the configuration directory. Returns
+        the number of events that changed.
+        """
+        if self.notes_read:
+            return 0
+        for year in self._meta.get("known_years", []):
+            await self._ensure_year_loaded(year)
+        changed_years: set[int] = set()
+        changed = 0
+        for year in sorted(self._loaded_years):
+            for event in self._year_events.get(year, []):
+                fields, _ = fields_from_note(
+                    event.get("event_type", ""), event.get("note"), event.get("value"), people
+                )
+                new = {k: v for k, v in fields.items() if k in FIELD_KEYS and k not in event}
+                if not new:
+                    continue
+                if not changed:
+                    await self._backup_files()
+                event.update(new)
+                changed_years.add(year)
+                changed += 1
+        for year in sorted(changed_years):
+            await self._save_year(year)
+        self._meta[NOTES_READ_KEY] = 1
+        await self._save_meta()
+        _LOGGER.info("Pawsistant: filled in the fields of %d events from their notes", changed)
+        return changed
+
+    async def _backup_files(self) -> Path:
+        """Copy the Pawsistant storage files to a new backup directory, and return it."""
+        storage = Path(self._hass.config.path(".storage"))
+        stamp = dt_util.now().strftime("%Y%m%d-%H%M%S")
+        target = Path(self._hass.config.path("pawsistant_backups", f"before-fields-{stamp}"))
+
+        def _copy() -> None:
+            target.mkdir(parents=True, exist_ok=True)
+            for source in storage.glob(f"{STORAGE_KEY_META}*"):
+                if source.is_file():
+                    shutil.copy2(source, target / source.name)
+
+        await self._hass.async_add_executor_job(_copy)
+        _LOGGER.info("Pawsistant: copied the storage files to %s", target)
+        return target
 
     async def get_event(self, event_id: str) -> dict[str, Any] | None:
         """Return the event with *event_id*, or None if it does not exist.
