@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "밤잠 시간",
+        "description": "시작 시각부터 종료 시각 사이에 시작한 잠은 밤잠입니다. 그 밖의 잠은 낮잠입니다. 시각은 0~23.",
+        "data": {
+          "night_start": "밤 시작 (시)",
+          "night_end": "밤 종료 (시)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "반려동물 제거",
         "edit_event_types": "이벤트 유형 편집",
         "done": "완료",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "밤잠 시간 설정"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "팩 크기",
           "description": "구매 작업을 체크하면 더할 수량."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "잠 시작",
+      "description": "강아지를 자는 중으로 표시합니다. 이미 자는 중이면 시작 시각이 바뀝니다.",
+      "fields": {
+        "dog": {
+          "name": "강아지",
+          "description": "강아지 이름."
+        },
+        "timestamp": {
+          "name": "시각",
+          "description": "강아지가 잠든 시각 (ISO 8601). 기본값: 지금."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "잠 종료",
+      "description": "강아지를 깨웁니다. 시작 시각과 분 단위 길이로 수면 이벤트 1개를 기록합니다.",
+      "fields": {
+        "dog": {
+          "name": "강아지",
+          "description": "강아지 이름."
+        },
+        "timestamp": {
+          "name": "시각",
+          "description": "강아지가 깬 시각 (ISO 8601). 기본값: 지금."
+        },
+        "note": {
+          "name": "메모",
+          "description": "수면 이벤트의 선택 메모."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "잠 취소",
+      "description": "강아지의 진행 중인 잠을 지웁니다. 아무것도 기록하지 않습니다.",
+      "fields": {
+        "dog": {
+          "name": "강아지",
+          "description": "강아지 이름."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "수면 상태",
+        "state": {
+          "asleep": "자는 중",
+          "awake": "깨어 있음"
         }
       }
     }

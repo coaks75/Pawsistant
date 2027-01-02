@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "夜の睡眠時間",
+        "description": "開始時刻から終了時刻までに始まった睡眠は夜の睡眠です。それ以外は昼寝です。時刻は 0〜23。",
+        "data": {
+          "night_start": "夜の開始（時）",
+          "night_end": "夜の終了（時）"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "ペットを削除",
         "edit_event_types": "イベントタイプを編集",
         "done": "完了",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "夜の睡眠時間を設定"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "パックサイズ",
           "description": "購入タスクにチェックしたときに足す数。"
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "睡眠を開始",
+      "description": "犬を睡眠中にします。すでに睡眠中の場合は開始時刻が変わります。",
+      "fields": {
+        "dog": {
+          "name": "犬",
+          "description": "犬の名前。"
+        },
+        "timestamp": {
+          "name": "時刻",
+          "description": "犬が寝た時刻（ISO 8601）。既定値は現在。"
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "睡眠を終了",
+      "description": "犬を起こします。開始時刻と分単位の長さで睡眠イベントを 1 件記録します。",
+      "fields": {
+        "dog": {
+          "name": "犬",
+          "description": "犬の名前。"
+        },
+        "timestamp": {
+          "name": "時刻",
+          "description": "犬が起きた時刻（ISO 8601）。既定値は現在。"
+        },
+        "note": {
+          "name": "メモ",
+          "description": "睡眠イベントの任意のメモ。"
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "睡眠を取り消し",
+      "description": "犬の進行中の睡眠を消去します。何も記録されません。",
+      "fields": {
+        "dog": {
+          "name": "犬",
+          "description": "犬の名前。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "睡眠状態",
+        "state": {
+          "asleep": "睡眠中",
+          "awake": "起きている"
         }
       }
     }

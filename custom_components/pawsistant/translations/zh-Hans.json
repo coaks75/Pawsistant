@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "夜间睡眠时段",
+        "description": "在开始小时到结束小时之间开始的睡眠是夜间睡眠。其他睡眠都是小睡。小时为 0 到 23。",
+        "data": {
+          "night_start": "夜晚开始（小时）",
+          "night_end": "夜晚结束（小时）"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "移除宠物",
         "edit_event_types": "编辑事件类型",
         "done": "完成",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "设置夜间睡眠时段"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "包装数量",
           "description": "勾选购买任务时增加的数量。"
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "开始睡眠",
+      "description": "把狗标记为睡着。如果已经睡着，开始时间会改变。",
+      "fields": {
+        "dog": {
+          "name": "狗",
+          "description": "狗的名字。"
+        },
+        "timestamp": {
+          "name": "时间",
+          "description": "狗入睡的时间（ISO 8601）。默认：现在。"
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "结束睡眠",
+      "description": "把狗叫醒。记录 1 条睡眠事件，包含开始时间和以分钟计的时长。",
+      "fields": {
+        "dog": {
+          "name": "狗",
+          "description": "狗的名字。"
+        },
+        "timestamp": {
+          "name": "时间",
+          "description": "狗醒来的时间（ISO 8601）。默认：现在。"
+        },
+        "note": {
+          "name": "备注",
+          "description": "睡眠事件的可选备注。"
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "取消睡眠",
+      "description": "清除狗正在进行的睡眠。不记录任何内容。",
+      "fields": {
+        "dog": {
+          "name": "狗",
+          "description": "狗的名字。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "睡眠状态",
+        "state": {
+          "asleep": "睡着",
+          "awake": "醒着"
         }
       }
     }

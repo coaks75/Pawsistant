@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "ساعات النوم الليلي",
+        "description": "النوم الذي يبدأ بين ساعة البداية وساعة النهاية هو نوم ليلي. أي نوم آخر هو قيلولة. الساعات من 0 إلى 23.",
+        "data": {
+          "night_start": "يبدأ الليل (الساعة)",
+          "night_end": "ينتهي الليل (الساعة)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "إزالة حيوان أليف",
         "edit_event_types": "تعديل أنواع الأحداث",
         "done": "تم",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "تعيين ساعات النوم الليلي"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "حجم العبوة",
           "description": "كم يُضاف عند تحديد مهمة الشراء."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "بدء النوم",
+      "description": "يضع علامة أن الكلب نائم. إذا كان نائمًا بالفعل، يتغير وقت البداية.",
+      "fields": {
+        "dog": {
+          "name": "الكلب",
+          "description": "اسم الكلب."
+        },
+        "timestamp": {
+          "name": "الوقت",
+          "description": "متى نام الكلب (ISO 8601). الافتراضي: الآن."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "إنهاء النوم",
+      "description": "يوقظ الكلب. يسجل حدث نوم واحدًا بوقت البداية والمدة بالدقائق.",
+      "fields": {
+        "dog": {
+          "name": "الكلب",
+          "description": "اسم الكلب."
+        },
+        "timestamp": {
+          "name": "الوقت",
+          "description": "متى استيقظ الكلب (ISO 8601). الافتراضي: الآن."
+        },
+        "note": {
+          "name": "ملاحظة",
+          "description": "ملاحظة اختيارية لحدث النوم."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "إلغاء النوم",
+      "description": "يمسح النوم الجاري للكلب. لا يُسجَّل شيء.",
+      "fields": {
+        "dog": {
+          "name": "الكلب",
+          "description": "اسم الكلب."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "حالة النوم",
+        "state": {
+          "asleep": "نائم",
+          "awake": "مستيقظ"
         }
       }
     }

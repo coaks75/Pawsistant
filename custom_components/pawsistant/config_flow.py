@@ -57,6 +57,7 @@ ACTION_REMOVE_DOG = "remove_dog"
 ACTION_DONE = "done"
 ACTION_EDIT_EVENT_TYPES = "edit_event_types"
 ACTION_MANAGE_CARE = "manage_care_schedules"
+ACTION_SLEEP_HOURS = "sleep_hours"
 
 # Allowed button metric values
 VALID_BUTTON_METRICS = ["daily_count", "days_since", "last_value", "hours_since"]
@@ -189,6 +190,8 @@ class PawsistantOptionsFlow(OptionsFlow):
                 return await self.async_step_manage_event_types()
             if action == ACTION_MANAGE_CARE:
                 return await self.async_step_manage_care_schedules()
+            if action == ACTION_SLEEP_HOURS:
+                return await self.async_step_sleep_hours()
             # ACTION_DONE or anything else — close the dialog
             return self.async_create_entry(title="", data={})
 
@@ -222,6 +225,7 @@ class PawsistantOptionsFlow(OptionsFlow):
             options.append(
                 SelectOptionDict(value=ACTION_MANAGE_CARE, label=ACTION_MANAGE_CARE)
             )
+        options.append(SelectOptionDict(value=ACTION_SLEEP_HOURS, label=ACTION_SLEEP_HOURS))
         options.append(SelectOptionDict(value=ACTION_DONE, label=ACTION_DONE))
 
         action_selector = SelectSelector(
@@ -371,6 +375,37 @@ class PawsistantOptionsFlow(OptionsFlow):
                 }
             ),
             errors=errors,
+        )
+
+    # ------------------------------------------------------------------
+    # sleep_hours — the hours of the night sleep (a sleep that starts in them is
+    # "night", any other sleep is a "nap")
+    # ------------------------------------------------------------------
+
+    async def async_step_sleep_hours(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Set the start and end hours of the night sleep."""
+        store, coord = self._get_store_and_coord()
+        if store is None:
+            return self.async_create_entry(title="", data={})
+        if user_input is not None:
+            await store.set_night_hours(
+                int(user_input["night_start"]), int(user_input["night_end"])
+            )
+            if coord is not None:
+                await coord.async_refresh()
+            return self.async_create_entry(title="", data={})
+        start, end = store.get_night_hours()
+        hour = vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
+        return self.async_show_form(
+            step_id="sleep_hours",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("night_start", default=start): hour,
+                    vol.Required("night_end", default=end): hour,
+                }
+            ),
         )
 
     # ------------------------------------------------------------------

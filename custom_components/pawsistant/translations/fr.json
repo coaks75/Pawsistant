@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Heures de sommeil de nuit",
+        "description": "Un sommeil qui commence entre l'heure de début et l'heure de fin est un sommeil de nuit. Tout autre sommeil est une sieste. Heures de 0 à 23.",
+        "data": {
+          "night_start": "La nuit commence (heure)",
+          "night_end": "La nuit finit (heure)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Supprimer un animal",
         "edit_event_types": "Modifier les types d'événement",
         "done": "Terminé",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Définir les heures de sommeil de nuit"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Taille du paquet",
           "description": "Combien ajouter quand vous cochez la tâche d'achat."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Début du sommeil",
+      "description": "Marque un chien comme endormi. S'il dort déjà, l'heure de début change.",
+      "fields": {
+        "dog": {
+          "name": "Chien",
+          "description": "Le nom du chien."
+        },
+        "timestamp": {
+          "name": "Heure",
+          "description": "Quand le chien s'est endormi (ISO 8601). Par défaut : maintenant."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Fin du sommeil",
+      "description": "Réveille un chien. Enregistre 1 événement de sommeil avec l'heure de début et la durée en minutes.",
+      "fields": {
+        "dog": {
+          "name": "Chien",
+          "description": "Le nom du chien."
+        },
+        "timestamp": {
+          "name": "Heure",
+          "description": "Quand le chien s'est réveillé (ISO 8601). Par défaut : maintenant."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Une note facultative pour l'événement de sommeil."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Annuler le sommeil",
+      "description": "Efface le sommeil en cours d'un chien. Rien n'est enregistré.",
+      "fields": {
+        "dog": {
+          "name": "Chien",
+          "description": "Le nom du chien."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "État de sommeil",
+        "state": {
+          "asleep": "Endormi",
+          "awake": "Éveillé"
         }
       }
     }

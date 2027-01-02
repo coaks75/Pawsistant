@@ -22,6 +22,15 @@
                 { "event_type": "pee" },
                 { "event_type": "weight" }
               ]
+            },
+            {
+              "type": "custom:pawsistant-button-card",
+              "dog": "Testdog",
+              "buttons": [
+                { "event_type": "sleep" },
+                { "event_type": "food" },
+                { "event_type": "walk" }
+              ]
             }
           ]
         }

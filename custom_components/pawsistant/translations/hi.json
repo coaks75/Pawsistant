@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "रात की नींद के घंटे",
+        "description": "जो नींद शुरुआती घंटे और अंतिम घंटे के बीच शुरू होती है, वह रात की नींद है। बाकी हर नींद झपकी है। घंटे 0 से 23 तक।",
+        "data": {
+          "night_start": "रात शुरू (घंटा)",
+          "night_end": "रात खत्म (घंटा)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "पालतू जानवर हटाएं",
         "edit_event_types": "इवेंट प्रकार संपादित करें",
         "done": "हो गया",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "रात की नींद के घंटे सेट करें"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "पैक आकार",
           "description": "खरीद कार्य पर निशान लगाने पर कितने जुड़ते हैं।"
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "नींद शुरू करें",
+      "description": "कुत्ते को सोया हुआ चिह्नित करता है। अगर वह पहले से सो रहा है, तो शुरुआती समय बदल जाता है।",
+      "fields": {
+        "dog": {
+          "name": "कुत्ता",
+          "description": "कुत्ते का नाम।"
+        },
+        "timestamp": {
+          "name": "समय",
+          "description": "कुत्ता कब सोया (ISO 8601)। डिफ़ॉल्ट: अभी।"
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "नींद खत्म करें",
+      "description": "कुत्ते को जगाता है। शुरुआती समय और मिनटों में अवधि के साथ 1 नींद इवेंट दर्ज करता है।",
+      "fields": {
+        "dog": {
+          "name": "कुत्ता",
+          "description": "कुत्ते का नाम।"
+        },
+        "timestamp": {
+          "name": "समय",
+          "description": "कुत्ता कब जागा (ISO 8601)। डिफ़ॉल्ट: अभी।"
+        },
+        "note": {
+          "name": "नोट",
+          "description": "नींद इवेंट के लिए वैकल्पिक नोट।"
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "नींद रद्द करें",
+      "description": "कुत्ते की चल रही नींद हटाता है। कुछ भी दर्ज नहीं होता।",
+      "fields": {
+        "dog": {
+          "name": "कुत्ता",
+          "description": "कुत्ते का नाम।"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "नींद की स्थिति",
+        "state": {
+          "asleep": "सो रहा है",
+          "awake": "जागा हुआ"
         }
       }
     }

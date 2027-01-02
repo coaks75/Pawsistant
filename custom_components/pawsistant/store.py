@@ -64,6 +64,7 @@ from .const import (
     DEFAULT_EVENT_TYPES,
 )
 from .event_fields import FIELD_KEYS, fields_from_note, keep_poop_in_step
+from .sleep import ACTIVE_SLEEP_KEY, NIGHT_HOURS_KEY, night_hours
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -415,6 +416,7 @@ class PawsistantStore:
 
         name = self._meta["dogs"][dog_id].get("name", dog_id)
         del self._meta["dogs"][dog_id]
+        self._meta.get(ACTIVE_SLEEP_KEY, {}).pop(dog_id, None)
 
         # Ensure all known years are loaded so we can scrub events completely
         for year in self._meta.get("known_years", []):
@@ -1018,6 +1020,49 @@ class PawsistantStore:
         await self._save_meta()
 
     # -----------------------------------------------------------------------
+    # Sleep in progress and the night hours (the rules are in sleep.py)
+    # -----------------------------------------------------------------------
+
+    def get_active_sleep(self, dog_id: str) -> dict[str, Any] | None:
+        """Return the sleep in progress of a dog ``{since, started_by}``, or None."""
+        active = self._meta.get(ACTIVE_SLEEP_KEY, {}).get(dog_id)
+        return dict(active) if isinstance(active, dict) else None
+
+    def get_active_sleeps(self) -> dict[str, dict[str, Any]]:
+        """Return every sleep in progress, keyed by dog id."""
+        return {
+            dog_id: dict(active)
+            for dog_id, active in self._meta.get(ACTIVE_SLEEP_KEY, {}).items()
+            if isinstance(active, dict)
+        }
+
+    async def set_active_sleep(
+        self, dog_id: str, since: str, started_by: str | None
+    ) -> None:
+        """Mark a dog asleep since *since*. A sleep in progress gets the new start."""
+        self._meta.setdefault(ACTIVE_SLEEP_KEY, {})[dog_id] = {
+            "since": since,
+            "started_by": started_by,
+        }
+        await self._save_meta()
+
+    async def clear_active_sleep(self, dog_id: str) -> dict[str, Any] | None:
+        """Clear the sleep in progress of a dog. Return it, or None if there was none."""
+        active = self._meta.get(ACTIVE_SLEEP_KEY, {}).pop(dog_id, None)
+        if active is not None:
+            await self._save_meta()
+        return active
+
+    def get_night_hours(self) -> tuple[int, int]:
+        """Return the (start, end) hours of the night sleep."""
+        return night_hours(self._meta.get(NIGHT_HOURS_KEY))
+
+    async def set_night_hours(self, start: int, end: int) -> None:
+        """Store the hours of the night sleep (0 to 23)."""
+        self._meta[NIGHT_HOURS_KEY] = {"start": int(start), "end": int(end)}
+        await self._save_meta()
+
+    # -----------------------------------------------------------------------
     # Export and import (Home Keeper's combined export, see import_export.py)
     # -----------------------------------------------------------------------
 
@@ -1051,6 +1096,10 @@ class PawsistantStore:
                 sid: dict(schedule) for sid, schedule in self.get_care_schedules().items()
             },
             "shown_types": shown,
+            "active_sleep": self.get_active_sleeps(),
+            "night_hours": (
+                dict(self._meta[NIGHT_HOURS_KEY]) if NIGHT_HOURS_KEY in self._meta else None
+            ),
             "events": [dict(event) for event in await self._all_events()],
         }
 
@@ -1099,6 +1148,11 @@ class PawsistantStore:
 
         for dog_id, types in plan.shown_types.items():
             meta[self._shown_types_key(str(dogs[dog_id]["name"]))] = list(types)
+
+        for dog_id, active in plan.active_sleep.items():
+            meta.setdefault(ACTIVE_SLEEP_KEY, {})[dog_id] = dict(active)
+        if plan.night_hours is not None:
+            meta[NIGHT_HOURS_KEY] = dict(plan.night_hours)
 
         dropped_tasks: list[str] = []
         schedules: dict[str, dict[str, Any]] = meta.setdefault(CONF_CARE_SCHEDULES, {})

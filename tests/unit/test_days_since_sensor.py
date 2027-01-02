@@ -61,6 +61,7 @@ def _inject_stubs() -> None:
         "TIMESTAMP": "timestamp",
         "DURATION": "duration",
         "WEIGHT": "weight",
+        "ENUM": "enum",
     })
     sensor_mod.SensorEntity = _HAMeta("SensorEntity", (), {"__init__": lambda self: None})
     sensor_mod.SensorEntityDescription = type("SensorEntityDescription", (), {

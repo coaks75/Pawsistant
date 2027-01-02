@@ -6,8 +6,9 @@ implements:
   - custom_components/pawsistant/import_export.py
   - custom_components/pawsistant/event_fields.py
   - custom_components/pawsistant/event_rows.py
+  - custom_components/pawsistant/sleep.py
 related: [architecture, home-keeper-link]
-source_hash: 480b2ef5a12b
+source_hash: b418b3c08d8b
 ---
 
 # Data model
@@ -24,7 +25,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 - **G4.** Weight, medicine and vaccine events stay for good. Other events are pruned.
 - **G5.** An export and an import of the same file twice make no duplicate.
 - **G6.** The import and export code has no Home Assistant import, so a test runs it alone.
-  The note reader in `event_fields.py` has no Home Assistant import too.
+  The note reader in `event_fields.py` and the sleep rules in `sleep.py` have none too.
 - **G7.** Only the user changes the note, the timestamp, the id or the value of a stored event.
   Code that runs alone adds keys and never changes them.
 
@@ -39,7 +40,7 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 
 | File | Content |
 | --- | --- |
-| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types, the links from tasks to supplies and the `notes_read` marker |
+| `.storage/pawsistant` | Pets, the known years, the event type overrides, the button metrics, the care schedules, the shown types, the links from tasks to supplies, the `notes_read` marker, the sleeps in progress and the night hours |
 | `.storage/pawsistant_events_YYYY` | The events of 1 year, newest first |
 
 The store loads the current year and the year before at setup. It loads an older year
@@ -86,6 +87,18 @@ first load.
   It shows the name of the person, not the user id. `note_repeats` is true when the note
   states only the fields that the row has.
 
+### Sleep in progress
+
+A sleep in progress is not an event. The meta file keeps it per pet, in `active_sleep`, as
+`{since, started_by}`. A restart keeps it. The rules are in `sleep.py`.
+
+- `start_sleep` sets it. A pet that is asleep already gets the new start.
+- `end_sleep` writes 1 sleep event and clears it. The timestamp is the start, the value is
+  the length in minutes, and `created_by` is the person who started the sleep.
+- `cancel_sleep` clears it and writes nothing. A removed pet loses its sleep in progress.
+- `night_hours` is `{start, end}`, default 20 and 5. A sleep that starts in these hours is
+  `night`. Any other sleep is a `nap`. `log_event` sets the kind of a sleep that has none.
+
 ### Event type registry
 
 The 14 built-in types are in `const.py`. The store holds only the overrides. The
@@ -112,6 +125,8 @@ writes a plan only if it has no error.
 - The shown types are keyed by pet id in the document.
 - The optional fields are in the export. An import of a document that has none of them
   keeps the fields of the stored event.
+- The sleeps in progress and the night hours are in the export. An import adds a sleep in
+  progress only for a pet that has none. The sleep of this install stays.
 
 ## Trade-offs
 
@@ -124,5 +139,6 @@ writes a plan only if it has no error.
 
 - The storage keys `pawsistant` and `pawsistant_events_YYYY`, and the event keys.
 - The optional fields `quality`, `sleep_kind` and `created_by`, and their values.
+- The meta keys `active_sleep` and `night_hours`.
 - The export format number 1, and the keys of the document.
 - The metric names and the key rules of an event type.

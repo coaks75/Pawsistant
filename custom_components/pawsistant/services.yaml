@@ -504,3 +504,58 @@ update_supply:
           min: 0
           step: any
           mode: box
+
+start_sleep:
+  name: Start sleep
+  description: >
+    Mark a dog asleep. If the dog is asleep already, the start time changes.
+  fields:
+    dog:
+      name: Dog
+      description: The name of the dog.
+      required: true
+      selector:
+        text:
+    timestamp:
+      name: Time
+      description: When the dog fell asleep (ISO 8601). The default is now.
+      required: false
+      selector:
+        text:
+
+end_sleep:
+  name: End sleep
+  description: >
+    Wake a dog up. This logs 1 sleep event with the start time and the length in
+    minutes.
+  fields:
+    dog:
+      name: Dog
+      description: The name of the dog.
+      required: true
+      selector:
+        text:
+    timestamp:
+      name: Time
+      description: When the dog woke up (ISO 8601). The default is now.
+      required: false
+      selector:
+        text:
+    note:
+      name: Note
+      description: An optional note for the sleep event.
+      required: false
+      selector:
+        text:
+
+cancel_sleep:
+  name: Cancel sleep
+  description: >
+    Clear the sleep in progress of a dog. Nothing is logged.
+  fields:
+    dog:
+      name: Dog
+      description: The name of the dog.
+      required: true
+      selector:
+        text:

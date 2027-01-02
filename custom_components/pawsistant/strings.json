@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Night sleep hours",
+        "description": "A sleep that starts from the start hour up to the end hour is night sleep. Any other sleep is a nap. Use the hours 0 to 23.",
+        "data": {
+          "night_start": "Night starts (hour)",
+          "night_end": "Night ends (hour)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Remove a pet",
         "edit_event_types": "Edit event types",
         "done": "Done",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Set the night sleep hours"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Pack size",
           "description": "How many to add when you select the Buy task."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Start sleep",
+      "description": "Mark a dog asleep. If the dog is asleep already, the start time changes.",
+      "fields": {
+        "dog": {
+          "name": "Dog",
+          "description": "The name of the dog."
+        },
+        "timestamp": {
+          "name": "Time",
+          "description": "When the dog fell asleep (ISO 8601). The default is now."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "End sleep",
+      "description": "Wake a dog up. This logs 1 sleep event with the start time and the length in minutes.",
+      "fields": {
+        "dog": {
+          "name": "Dog",
+          "description": "The name of the dog."
+        },
+        "timestamp": {
+          "name": "Time",
+          "description": "When the dog woke up (ISO 8601). The default is now."
+        },
+        "note": {
+          "name": "Note",
+          "description": "An optional note for the sleep event."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Cancel sleep",
+      "description": "Clear the sleep in progress of a dog. Nothing is logged.",
+      "fields": {
+        "dog": {
+          "name": "Dog",
+          "description": "The name of the dog."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Sleep state",
+        "state": {
+          "asleep": "Asleep",
+          "awake": "Awake"
         }
       }
     }

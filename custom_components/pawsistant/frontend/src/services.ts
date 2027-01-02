@@ -47,14 +47,33 @@ export function deleteEvent(hass: HomeAssistant, eventId: string): Promise<unkno
 export function updateEvent(
   hass: HomeAssistant,
   eventId: string,
-  opts: { timestamp?: string; note?: string; value?: number | string | null; quality?: string } = {},
+  opts: {
+    timestamp?: string; note?: string; value?: number | string | null; quality?: string;
+    sleep_kind?: string;
+  } = {},
 ): Promise<unknown> {
   const data: Record<string, unknown> = { event_id: eventId };
   if (opts.timestamp !== undefined) data.timestamp = opts.timestamp;
   if (opts.note !== undefined) data.note = opts.note;
   if (opts.value !== undefined) data.value = opts.value;
   if (opts.quality !== undefined) data.quality = opts.quality;
+  if (opts.sleep_kind !== undefined) data.sleep_kind = opts.sleep_kind;
   return hass.callService('pawsistant', 'update_event', data);
+}
+
+/** Mark a pet asleep at *timestamp*. A sleep in progress gets the new start. */
+export function startSleep(hass: HomeAssistant, dog: string, timestamp: string): Promise<unknown> {
+  return hass.callService('pawsistant', 'start_sleep', { dog, timestamp });
+}
+
+/** Wake a pet up at *timestamp*: Home Assistant logs 1 sleep event. */
+export function endSleep(hass: HomeAssistant, dog: string, timestamp: string): Promise<unknown> {
+  return hass.callService('pawsistant', 'end_sleep', { dog, timestamp });
+}
+
+/** Clear a sleep in progress with no log. */
+export function cancelSleep(hass: HomeAssistant, dog: string): Promise<unknown> {
+  return hass.callService('pawsistant', 'cancel_sleep', { dog });
 }
 
 export function setShownTypes(hass: HomeAssistant, dog: string, shownTypes: string[]): Promise<unknown> {

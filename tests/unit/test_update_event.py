@@ -60,6 +60,15 @@ _fields_mod = importlib.util.module_from_spec(_spec_fields)
 _spec_fields.loader.exec_module(_fields_mod)
 sys.modules["custom_components.pawsistant.event_fields"] = _fields_mod
 
+# Load sleep.py from real source (store.py imports it; it has no HA import)
+_spec_sleep = importlib.util.spec_from_file_location(
+    "custom_components.pawsistant.sleep",
+    _repo_root / "custom_components" / "pawsistant" / "sleep.py"
+)
+_sleep_mod = importlib.util.module_from_spec(_spec_sleep)
+_spec_sleep.loader.exec_module(_sleep_mod)
+sys.modules["custom_components.pawsistant.sleep"] = _sleep_mod
+
 # Load store.py from real source
 _spec_store = importlib.util.spec_from_file_location(
     "custom_components.pawsistant.store",

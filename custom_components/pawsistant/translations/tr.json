@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Gece uykusu saatleri",
+        "description": "Başlangıç saati ile bitiş saati arasında başlayan uyku gece uykusudur. Diğer her uyku şekerlemedir. Saatler 0 ile 23 arası.",
+        "data": {
+          "night_start": "Gece başlar (saat)",
+          "night_end": "Gece biter (saat)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Evcil hayvanı kaldır",
         "edit_event_types": "Olay türlerini düzenle",
         "done": "Tamamlandı",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Gece uykusu saatlerini ayarla"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Paket boyutu",
           "description": "Satın alma görevini işaretleyince kaç tane eklenir."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Uykuyu başlat",
+      "description": "Bir köpeği uyuyor olarak işaretler. Zaten uyuyorsa başlangıç saati değişir.",
+      "fields": {
+        "dog": {
+          "name": "Köpek",
+          "description": "Köpeğin adı."
+        },
+        "timestamp": {
+          "name": "Zaman",
+          "description": "Köpeğin uyuduğu zaman (ISO 8601). Varsayılan: şimdi."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Uykuyu bitir",
+      "description": "Bir köpeği uyandırır. Başlangıç saati ve dakika cinsinden süreyle 1 uyku olayı kaydeder.",
+      "fields": {
+        "dog": {
+          "name": "Köpek",
+          "description": "Köpeğin adı."
+        },
+        "timestamp": {
+          "name": "Zaman",
+          "description": "Köpeğin uyandığı zaman (ISO 8601). Varsayılan: şimdi."
+        },
+        "note": {
+          "name": "Not",
+          "description": "Uyku olayı için isteğe bağlı bir not."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Uykuyu iptal et",
+      "description": "Bir köpeğin devam eden uykusunu temizler. Hiçbir şey kaydedilmez.",
+      "fields": {
+        "dog": {
+          "name": "Köpek",
+          "description": "Köpeğin adı."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Uyku durumu",
+        "state": {
+          "asleep": "Uyuyor",
+          "awake": "Uyanık"
         }
       }
     }

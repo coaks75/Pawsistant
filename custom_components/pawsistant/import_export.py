@@ -21,6 +21,8 @@ Rules of the import:
 * A document with a ``format`` higher than :data:`FORMAT` is refused.
 * A care schedule is exported without its Home Keeper ``task_id``, because that id is
   known only to 1 install. The reconcile in ``care_link`` makes the task again.
+* A sleep in progress is imported only for a dog that has no sleep in progress on this
+  install. The sleep in progress of this install is kept.
 """
 
 from __future__ import annotations
@@ -56,6 +58,8 @@ DOCUMENT_KEYS = (
     "button_metrics",
     "shown_types",
     "care_schedules",
+    "active_sleep",
+    "night_hours",
     "events",
 )
 
@@ -110,6 +114,8 @@ def build_export(snapshot: dict[str, Any]) -> dict[str, Any]:
     * ``button_metrics`` — the stored button metric overrides
     * ``care_schedules`` — ``{schedule_id: {...}}``
     * ``shown_types`` — ``{dog_id: [event_type, ...]}``
+    * ``active_sleep`` — ``{dog_id: {since, started_by}}``, the sleeps in progress
+    * ``night_hours`` — ``{start, end}``, or None when not set
     * ``events`` — every event of every year file
     """
     dogs = [
@@ -143,6 +149,13 @@ def build_export(snapshot: dict[str, Any]) -> dict[str, Any]:
             for dog_id, types in snapshot.get("shown_types", {}).items()
         },
         "care_schedules": schedules,
+        "active_sleep": {
+            dog_id: {"since": active.get("since"), "started_by": active.get("started_by")}
+            for dog_id, active in snapshot.get("active_sleep", {}).items()
+        },
+        "night_hours": (
+            dict(snapshot["night_hours"]) if snapshot.get("night_hours") else None
+        ),
         "events": events,
     }
 
@@ -194,6 +207,10 @@ class ImportPlan:
     # The full events to write: new events, and changed events that replace the
     # event with the same id.
     events: list[dict[str, Any]] = field(default_factory=list)
+    # dog_id -> the sleep in progress to write ``{since, started_by}``.
+    active_sleep: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # The night hours to write ``{start, end}``, or None.
+    night_hours: dict[str, int] | None = None
 
     @property
     def ok(self) -> bool:
@@ -211,6 +228,8 @@ class ImportPlan:
                 self.shown_types,
                 self.care_schedules,
                 self.events,
+                self.active_sleep,
+                self.night_hours,
             )
         )
 
@@ -526,6 +545,63 @@ class _Planner:
             if action != "unchanged":
                 self.plan.shown_types[target] = list(value)
             self.record("shown_types", None, target, target, action, None)
+
+    def plan_active_sleep(self) -> None:
+        stored: dict[str, dict[str, Any]] = self.cur.get("active_sleep", {})
+        for doc_dog_id, value in self.section_dict("active_sleep").items():
+            path = f"active_sleep.{doc_dog_id}"
+            target = self._resolve_dog(doc_dog_id, path)
+            if target is None:
+                continue
+            since = value.get("since") if isinstance(value, dict) else None
+            started_by = value.get("started_by") if isinstance(value, dict) else None
+            if parse_aware_timestamp(since) is None or not (
+                started_by is None or isinstance(started_by, str)
+            ):
+                self.problem(
+                    ERROR,
+                    path,
+                    "A sleep in progress needs 'since', an ISO time with a time zone.",
+                )
+                continue
+            current = stored.get(target)
+            if current is None:
+                self.plan.active_sleep[target] = {"since": since, "started_by": started_by}
+                self.record("active_sleep", None, target, target, "create", None)
+                continue
+            if current.get("since") != since:
+                self.problem(
+                    WARNING,
+                    path,
+                    "This install has a sleep in progress for this dog. It is kept.",
+                )
+            self.record("active_sleep", None, target, target, "unchanged", None)
+
+    def plan_night_hours(self) -> None:
+        value = self.doc.get("night_hours")
+        if value is None:
+            return
+        hours = (
+            [value.get("start"), value.get("end")] if isinstance(value, dict) else [None]
+        )
+        if not all(
+            isinstance(h, int) and not isinstance(h, bool) and 0 <= h <= 23 for h in hours
+        ):
+            self.problem(
+                ERROR, "night_hours", "The night hours need 'start' and 'end', from 0 to 23."
+            )
+            return
+        wanted = {"start": value["start"], "end": value["end"]}
+        current = self.cur.get("night_hours")
+        if current is None:
+            action = "create"
+        elif dict(current) != wanted:
+            action = "update"
+        else:
+            action = "unchanged"
+        if action != "unchanged":
+            self.plan.night_hours = wanted
+        self.record("night_hours", None, "night_hours", "night_hours", action, None)
 
     def plan_care_schedules(self) -> None:
         current: dict[str, dict[str, Any]] = self.cur.get("care_schedules", {})
@@ -844,5 +920,7 @@ def plan_import(
     planner.plan_button_metrics()
     planner.plan_shown_types()
     planner.plan_care_schedules()
+    planner.plan_active_sleep()
+    planner.plan_night_hours()
     planner.plan_events()
     return planner.plan

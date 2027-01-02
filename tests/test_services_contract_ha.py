@@ -8,6 +8,7 @@ They use real Home Assistant (the ``real_ha`` marker).
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Callable
 from unittest.mock import AsyncMock, patch
@@ -19,6 +20,7 @@ import yaml
 pytestmark = pytest.mark.real_ha
 
 from homeassistant.exceptions import ServiceValidationError  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 from custom_components.pawsistant import care_link  # noqa: E402
@@ -97,6 +99,14 @@ SAMPLES: dict[str, dict[str, Any]] = {
     },
     "delete_event_type": {"event_type": "brush", "delete_events": True},
     "set_shown_types": {"dog": "Buddy", "shown_types": ["walk", "pee"]},
+    "start_sleep": {"dog": "Buddy", "timestamp": lambda ctx: ctx["sleep_start"]},
+    # _setup starts a sleep, so a wake-up has a sleep to end.
+    "end_sleep": {
+        "dog": "Buddy",
+        "timestamp": lambda ctx: ctx["sleep_end"],
+        "note": "sample",
+    },
+    "cancel_sleep": {"dog": "Buddy"},
     "update_supply": {
         "event_type": "roll",
         "stock": 3,
@@ -166,6 +176,8 @@ async def _setup(hass, home_keeper: bool = False) -> dict[str, Any]:
     store = entry.runtime_data.store
     dog_id = store.get_dog_by_name("Buddy")[0]
     event = await store.add_event(dog_id=dog_id, event_type="walk")
+    now = dt_util.now()
+    await store.set_active_sleep(dog_id, (now - timedelta(hours=2)).isoformat(), None)
     await hass.services.async_call(
         DOMAIN,
         "add_event_type",
@@ -192,6 +204,8 @@ async def _setup(hass, home_keeper: bool = False) -> dict[str, Any]:
         "event_id": event["id"],
         "files_dir": hass.config.path(".storage", "home_keeper_import_export", "t"),
         "export": export,
+        "sleep_start": (now - timedelta(hours=3)).isoformat(),
+        "sleep_end": (now - timedelta(hours=1)).isoformat(),
     }
 
 

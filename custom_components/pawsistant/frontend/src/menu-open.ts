@@ -7,15 +7,18 @@
  *  - A new entry goes through the pending log of the card, so it shows in the log at
  *    once. The menu says "Saved" when Home Assistant has saved it.
  *  - An edit calls update_event.
+ *  - Sleep: Fell asleep, Woke up and Undo call start_sleep, end_sleep and cancel_sleep.
+ *    A past sleep goes through the pending log, as a new entry.
  */
 
 import type { HomeAssistant, TimelineEvent } from './types';
 import type { PendingHooks, PendingLog } from './pending';
-import { updateEvent } from './services';
+import { cancelSleep, endSleep, startSleep, updateEvent } from './services';
 import { openMenu } from './menu-sheet';
 import type { MenuSave } from './menu-sheet';
 import { knownTimes, lastEventOf } from './menu-logic';
 import type { MenuType } from './menu-logic';
+import { sleepInfoOf } from './sleep-logic';
 
 export interface MenuCard {
   hass: HomeAssistant;
@@ -54,21 +57,37 @@ export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hook
     last,
     others: knownTimes(type, knownRows(card), last),
     returnFocus: look.returnFocus,
-    save: (entry) => new Promise<void>((resolve, reject) => {
-      card.pending.add(
-        { dog: card.dog, type, iso: entry.iso, value: entry.value, quality: entry.quality },
-        {
-          onSaved: (eventId) => {
-            resolve();
-            hooks.onSaved?.(eventId);
-          },
-          onFailed: () => {
-            reject(new Error('not saved'));
-            hooks.onFailed?.();
-          },
+    sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
+    dogName: card.dog,
+    save: async (entry) => {
+      if (type === 'sleep' && entry.action !== 'past') {
+        if (entry.action === 'asleep') await startSleep(card.hass, card.dog, entry.iso);
+        else if (entry.action === 'woke') await endSleep(card.hass, card.dog, entry.iso);
+        else if (entry.action === 'undo') await cancelSleep(card.hass, card.dog);
+        hooks.onSaved?.(null);
+        return;
+      }
+      await addPending(card, type, entry, hooks);
+    },
+  });
+}
+
+/** Save a new entry through the pending log. Resolves when Home Assistant saved it. */
+function addPending(card: MenuCard, type: MenuType, entry: MenuSave, hooks: PendingHooks): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    card.pending.add(
+      { dog: card.dog, type, iso: entry.iso, value: entry.value, quality: entry.quality },
+      {
+        onSaved: (eventId) => {
+          resolve();
+          hooks.onSaved?.(eventId);
         },
-      );
-    }),
+        onFailed: () => {
+          reject(new Error('not saved'));
+          hooks.onFailed?.();
+        },
+      },
+    );
   });
 }
 
@@ -103,6 +122,8 @@ export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look:
     last,
     others: knownTimes(type, knownRows(card), last, row.eventId),
     returnFocus: look.returnFocus,
+    sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
+    dogName: card.dog,
     edit: {
       eventId: row.eventId,
       iso: row.iso,
@@ -115,6 +136,7 @@ export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look:
         timestamp: entry.iso,
         ...(entry.value !== undefined ? { value: entry.value } : {}),
         ...(entry.quality ? { quality: entry.quality } : {}),
+        ...(entry.sleepKind ? { sleep_kind: entry.sleepKind } : {}),
         ...(entry.note !== undefined ? { note: entry.note } : {}),
       });
     },

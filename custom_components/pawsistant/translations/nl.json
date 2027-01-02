@@ -115,6 +115,14 @@
         "data": {
           "when": "Date"
         }
+      },
+      "sleep_hours": {
+        "title": "Nachtslaapuren",
+        "description": "Een slaap die begint tussen het beginuur en het einduur is nachtslaap. Elke andere slaap is een dutje. Uren van 0 tot 23.",
+        "data": {
+          "night_start": "Nacht begint (uur)",
+          "night_end": "Nacht eindigt (uur)"
+        }
       }
     },
     "error": {
@@ -141,7 +149,8 @@
         "remove_dog": "Huisdier verwijderen",
         "edit_event_types": "Gebeurtenistypes bewerken",
         "done": "Klaar",
-        "manage_care_schedules": "Manage care schedules"
+        "manage_care_schedules": "Manage care schedules",
+        "sleep_hours": "Nachtslaapuren instellen"
       }
     }
   },
@@ -419,6 +428,59 @@
         "pack_size": {
           "name": "Verpakkingsgrootte",
           "description": "Hoeveel erbij komt als je de koop-taak afvinkt."
+        }
+      }
+    },
+    "start_sleep": {
+      "name": "Slaap starten",
+      "description": "Markeert een hond als slapend. Slaapt hij al, dan verandert de begintijd.",
+      "fields": {
+        "dog": {
+          "name": "Hond",
+          "description": "De naam van de hond."
+        },
+        "timestamp": {
+          "name": "Tijd",
+          "description": "Wanneer de hond in slaap viel (ISO 8601). Standaard: nu."
+        }
+      }
+    },
+    "end_sleep": {
+      "name": "Slaap beëindigen",
+      "description": "Maakt een hond wakker. Dit logt 1 slaapgebeurtenis met de begintijd en de duur in minuten.",
+      "fields": {
+        "dog": {
+          "name": "Hond",
+          "description": "De naam van de hond."
+        },
+        "timestamp": {
+          "name": "Tijd",
+          "description": "Wanneer de hond wakker werd (ISO 8601). Standaard: nu."
+        },
+        "note": {
+          "name": "Notitie",
+          "description": "Een optionele notitie voor de slaapgebeurtenis."
+        }
+      }
+    },
+    "cancel_sleep": {
+      "name": "Slaap annuleren",
+      "description": "Wist de lopende slaap van een hond. Er wordt niets gelogd.",
+      "fields": {
+        "dog": {
+          "name": "Hond",
+          "description": "De naam van de hond."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sleep_state": {
+        "name": "Slaapstatus",
+        "state": {
+          "asleep": "Slaapt",
+          "awake": "Wakker"
         }
       }
     }
