@@ -25,6 +25,8 @@ export interface TimeChooserOptions {
   idPrefix?: string;
   /** Existing event time (ISO) when editing; selects the starting mode/value. */
   initialTimestamp?: string;
+  /** Start with the date input, for an event that is often logged days later. */
+  startWithDate?: boolean;
 }
 
 /** Format a Date as a local `YYYY-MM-DDTHH:mm` value for datetime-local inputs. */
@@ -52,7 +54,7 @@ export function mountTimeChooser(container: HTMLElement, opts: TimeChooserOption
   }
   // Anything older than the slider can reach starts in date mode (also fixes
   // editing events >8h old, which previously clamped to the slider's max).
-  const startInDateMode = minutesAgo > SLIDER_MAX_MIN;
+  const startInDateMode = opts.startWithDate || minutesAgo > SLIDER_MAX_MIN;
   const sliderStart = Math.min(minutesAgo, SLIDER_MAX_MIN);
   const initialDate = opts.initialTimestamp ? new Date(opts.initialTimestamp) : new Date(now);
 
@@ -107,9 +109,16 @@ export function mountTimeChooser(container: HTMLElement, opts: TimeChooserOption
 
   dateMode = startInDateMode;
   applyMode();
+  const choice = (): string => (dateMode ? dateInput.value : slider.value);
+  const firstMode = dateMode;
+  const firstChoice = choice();
 
   return {
     getTimestamp(): string {
+      // With no change, keep the exact time: the inputs have no seconds.
+      if (dateMode === firstMode && choice() === firstChoice) {
+        return opts.initialTimestamp || new Date().toISOString();
+      }
       if (dateMode) {
         const picked = new Date(dateInput.value);
         const ms = Number.isNaN(picked.getTime())

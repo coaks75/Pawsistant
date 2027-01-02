@@ -234,7 +234,8 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
   formWrap.className = 'inline-form';
   formWrap.innerHTML = `
     <div class="form-title">\u2696\uFE0F ${T('form.log_weight_title')}</div>
-    ${weightFieldHTML('pbc-weight-input', displayUnit, currentWeight)}${noteFieldHTML('pbc-weight-note')}
+    ${weightFieldHTML('pbc-weight-input', displayUnit, currentWeight)}
+    <div id="pbc-time-chooser-slot"></div>${noteFieldHTML('pbc-weight-note')}
     <div class="form-error" id="pbc-form-error" role="alert"></div>
     <div class="form-actions">
       <button class="btn-cancel" id="pbc-form-cancel">${T('form.cancel')}</button>
@@ -242,6 +243,11 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
     </div>
   `;
   root.appendChild(formWrap);
+
+  const chooser = mountTimeChooser(formWrap.querySelector<HTMLElement>('#pbc-time-chooser-slot')!, {
+    idPrefix: 'pbc-wt',
+    startWithDate: true,
+  });
 
   const cleanup = (): void => {
     formWrap.remove();
@@ -258,7 +264,7 @@ export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResul
       const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-weight-input')!, displayUnit);
       if (valueLbs === null) return;
       const note = readTrimmed(formWrap, '#pbc-weight-note');
-      const extra: Record<string, unknown> = { value: valueLbs };
+      const extra: Record<string, unknown> = { value: valueLbs, timestamp: chooser.getTimestamp() };
       if (note) extra['note'] = note;
 
       logEvent(hass, dog, 'weight', extra)
@@ -310,7 +316,8 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
   if (isWeight) {
     formWrap.innerHTML = `
       <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-      ${weightFieldHTML('pbc-edit-weight-input', displayUnit, lbsToDisplay(opts.value, displayUnit))}${noteFieldHTML('pbc-edit-note', opts.note)}
+      ${weightFieldHTML('pbc-edit-weight-input', displayUnit, lbsToDisplay(opts.value, displayUnit))}
+      <div id="pbc-edit-time-chooser-slot"></div>${noteFieldHTML('pbc-edit-note', opts.note)}
       <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
@@ -343,12 +350,11 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
     }
   };
 
-  const chooser = isWeight
-    ? null
-    : mountTimeChooser(formWrap.querySelector<HTMLElement>('#pbc-edit-time-chooser-slot')!, {
-        idPrefix: 'pbc-ed',
-        initialTimestamp: opts.timestamp,
-      });
+  const chooser = mountTimeChooser(formWrap.querySelector<HTMLElement>('#pbc-edit-time-chooser-slot')!, {
+    idPrefix: 'pbc-ed',
+    initialTimestamp: opts.timestamp,
+    startWithDate: isWeight,
+  });
 
   return new Promise<EditFormResult | null>((resolve) => {
     formWrap.querySelector('#pbc-edit-form-cancel')!.addEventListener('click', () => {
@@ -361,7 +367,11 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
         const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-edit-weight-input')!, displayUnit);
         if (valueLbs === null) return;
         // note is always sent — empty string clears an existing note
-        updateEvent(hass, eventId, { value: valueLbs, note: readTrimmed(formWrap, '#pbc-edit-note') })
+        updateEvent(hass, eventId, {
+          value: valueLbs,
+          timestamp: chooser.getTimestamp(),
+          note: readTrimmed(formWrap, '#pbc-edit-note'),
+        })
           .then(() => resolve({ cleanup }))
           .catch((err) => {
             showError();
@@ -369,7 +379,7 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
           });
       } else {
         const note = readTrimmed(formWrap, '#pbc-edit-note');
-        const timestamp = chooser!.getTimestamp();
+        const timestamp = chooser.getTimestamp();
         // note is always sent — empty string clears an existing note
         updateEvent(hass, eventId, { timestamp, note })
           .then(() => resolve({ cleanup }))

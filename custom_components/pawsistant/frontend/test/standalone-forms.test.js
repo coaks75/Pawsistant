@@ -220,6 +220,53 @@ describe('weight form note', () => {
   });
 });
 
+describe('weight form date', () => {
+  const OLD = '2026-12-20T14:05:33.000Z';
+  const sent = (hass) => hass.callService.mock.calls[0][2];
+  const submit = (c, id) => c.querySelector(id).click();
+
+  it('starts with the date input and logs the selected date', () => {
+    const hass = mockHass();
+    const c = document.createElement('div');
+    openWeightForm({ container: c, meta: {}, hass, dog: 'Sharky', currentWeight: 80 });
+    const date = c.querySelector('#pbc-wt-datetime');
+    expect(date.hidden).toBe(false);
+    date.value = '2026-12-20T09:30';
+    date.dispatchEvent(new Event('input'));
+    submit(c, '#pbc-form-submit');
+    expect(sent(hass).timestamp).toBe(new Date('2026-12-20T09:30').toISOString());
+  });
+
+  it('logs the exact time of now when nobody changes the date', () => {
+    const hass = mockHass();
+    const c = document.createElement('div');
+    openWeightForm({ container: c, meta: {}, hass, dog: 'Sharky', currentWeight: 80 });
+    const before = Date.now();
+    submit(c, '#pbc-form-submit');
+    expect(new Date(sent(hass).timestamp).getTime()).toBeGreaterThanOrEqual(before);
+  });
+
+  it('never logs a date in the future', () => {
+    const hass = mockHass();
+    const c = document.createElement('div');
+    openWeightForm({ container: c, meta: {}, hass, dog: 'Sharky', currentWeight: 80 });
+    const date = c.querySelector('#pbc-wt-datetime');
+    date.value = '2999-01-01T09:30';
+    date.dispatchEvent(new Event('input'));
+    submit(c, '#pbc-form-submit');
+    expect(new Date(sent(hass).timestamp).getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('keeps the exact time, with its seconds, when an edit changes only the weight', () => {
+    const hass = mockHass();
+    const c = document.createElement('div');
+    openEditForm({ container: c, hass, meta: {}, eventType: 'weight', eventId: 'e1', timestamp: OLD, value: '80' });
+    c.querySelector('#pbc-edit-weight-input').value = '81';
+    submit(c, '#pbc-edit-form-submit');
+    expect(sent(hass)).toMatchObject({ value: 81, timestamp: OLD });
+  });
+});
+
 describe('openEditForm', () => {
   it('submits timestamp and prefilled note via update_event', async () => {
     const container = document.createElement('div');

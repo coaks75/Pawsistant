@@ -130,12 +130,16 @@ A time in the future is not allowed. The form can also take a note.
 
 ![The weight form with a note](../../images/weight-form.png)
 
-A tap on the weight button opens a form with a weight field and a note field. A hold
+A tap on the weight button opens a form with a weight, a date and a note. To log a weight from
+an earlier day, change the date. The date starts at the current time. A hold
 logs nothing, because a weight needs a number.
 
 - The unit is `lbs` or `kg`. Set it with `weight_unit` in the card.
 - Pawsistant stores the weight in pounds. The card converts the value for the display.
-- The weight sensor shows the last weight in pounds.
+- The weight sensor shows the weight with the newest date, in pounds, so a weight from an earlier
+  day does not change it.
+- A graph of the sensor shows the value that the sensor had each day, so an older weight is not
+  in the graph. The event log shows each weight.
 
 ## Details in the event log
 

@@ -68,7 +68,8 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
   /* U10 — <label for>, U21 — inputmode="decimal", U22 — configurable unit */
   formEl.innerHTML = `
       <div class="form-title">⚖️ ${T('form.log_weight_title')}</div>
-      ${weightFieldHTML('weight-input', unit, currentWeight)}${noteFieldHTML('backdate-note')}
+      ${weightFieldHTML('weight-input', unit, currentWeight)}
+      <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note')}
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="form-actions">
         <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
@@ -76,12 +77,17 @@ export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElemen
       </div>
     `;
 
+  const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
+    idPrefix: 'wt',
+    startWithDate: true,
+  });
+
   formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
   formEl.querySelector('#form-submit')!.addEventListener('click', () => {
     /* The store always keeps pounds, so the value comes back converted from kg. */
     const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
     if (valueLbs === null) return;
-    submitWeight(card, activeBtn, valueLbs, readTrimmed(formEl, '#backdate-note') || undefined);
+    submitWeight(card, activeBtn, valueLbs, chooser.getTimestamp(), readTrimmed(formEl, '#backdate-note') || undefined);
   });
 
   applyFormOpenState(card, activeBtn);
@@ -110,19 +116,29 @@ export function openEditForm(
   if (isWeight) {
     formEl.innerHTML = `
         <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-      ${weightFieldHTML('weight-input', unit, lbsToDisplay(value, unit))}${noteFieldHTML('backdate-note', note || '')}
+      ${weightFieldHTML('weight-input', unit, lbsToDisplay(value, unit))}
+      <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note', note || '')}
         <div class="form-error" id="form-error" role="alert"></div>
         <div class="form-actions">
           <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
           <button class="btn-submit" id="form-submit">${T('form.update_weight')}</button>
         </div>
       `;
+    const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
+      idPrefix: 'wt',
+      initialTimestamp: timestamp,
+      startWithDate: true,
+    });
     formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
     formEl.querySelector('#form-submit')!.addEventListener('click', () => {
       const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
       if (valueLbs === null) return;
       /* note is always sent: an empty string clears the note */
-      submitEdit(card, { value: valueLbs, note: readTrimmed(formEl, '#backdate-note') });
+      submitEdit(card, {
+        value: valueLbs,
+        timestamp: chooser.getTimestamp(),
+        note: readTrimmed(formEl, '#backdate-note'),
+      });
     });
   } else {
     formEl.innerHTML = `
@@ -181,9 +197,10 @@ export function submitWeight(
   card: PawsistantCard,
   btn: HTMLButtonElement,
   value: number,
+  timestamp: string,
   note?: string,
 ): void {
-  const extra: Record<string, unknown> = { value };
+  const extra: Record<string, unknown> = { value, timestamp };
   if (note) extra['note'] = note;
   logEvent(card._hass!, card._config.dog, 'weight', extra)
     .then(() => {

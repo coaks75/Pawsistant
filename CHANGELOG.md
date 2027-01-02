@@ -4,6 +4,15 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.108.0] - 2027-01-02
+
+### Added
+- The weight form has a date, so you can log a weight from an earlier day. The edit form can
+  change the date of a weight.
+
+### Fixed
+- An edit that does not change the time of an event keeps its exact time.
+
 ## [2.107.0] - 2027-01-02
 
 ### Added
