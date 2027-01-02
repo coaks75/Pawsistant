@@ -123,6 +123,22 @@
           "night_start": "La nuit commence (heure)",
           "night_end": "La nuit finit (heure)"
         }
+      },
+      "manage_medicines": {
+        "title": "Médicaments",
+        "description": "Choisissez un médicament à renommer, dont changer le rythme ou à retirer. Ajoutez un médicament depuis le menu Médicament d'une carte. Médicaments : {count}.",
+        "data": {
+          "medicine": "Médicament"
+        }
+      },
+      "edit_medicine": {
+        "title": "Modifier le médicament",
+        "description": "Les doses passées gardent le médicament. Un médicament retiré garde son nom sur les doses passées.",
+        "data": {
+          "name": "Nom",
+          "repeat": "Répéter",
+          "remove": "Retirer ce médicament"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "La couleur doit être un code hexadécimal valide (p. ex. #4CAF50).",
       "invalid_metric": "La métrique du bouton doit être l'une des suivantes : daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "Le nom est vide, trop long, ou un autre médicament de l'animal l'a déjà."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Modifier les types d'événement",
         "done": "Terminé",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Définir les heures de sommeil de nuit"
+        "sleep_hours": "Définir les heures de sommeil de nuit",
+        "manage_medicines": "Gérer les médicaments"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "Une fois",
+        "daily": "Chaque jour",
+        "weekly": "Chaque semaine",
+        "biweekly": "Toutes les 2 semaines",
+        "monthly": "Chaque mois (même jour)",
+        "quarterly": "Tous les 3 mois"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Type de sommeil",
           "description": "Type de sommeil facultatif, nap ou night."
+        },
+        "medicine": {
+          "name": "Médicament",
+          "description": "Médicament facultatif d'une dose : son nom ou son id. Ajoutez d'abord le médicament avec pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Type de sommeil",
           "description": "Nouveau type de sommeil, nap ou night. Un texte vide le supprime."
+        },
+        "medicine": {
+          "name": "Médicament",
+          "description": "Nouveau médicament d'une dose : son nom ou son id. Un texte vide le retire."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Chien",
           "description": "Le nom du chien."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Ajouter un médicament",
+      "description": "Ajoute un médicament à un animal, avec son rythme. Renvoie l'id du médicament.",
+      "fields": {
+        "dog": {
+          "name": "Chien",
+          "description": "Le nom du chien."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Le nom du médicament, par exemple 3-in-1."
+        },
+        "repeat": {
+          "name": "Répéter",
+          "description": "À quelle fréquence l'animal reçoit le médicament."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Modifier un médicament",
+      "description": "Renomme un médicament ou change son rythme.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID du médicament",
+          "description": "L'id du médicament."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Un nouveau nom."
+        },
+        "repeat": {
+          "name": "Répéter",
+          "description": "Un nouveau rythme."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Retirer un médicament",
+      "description": "Retire un médicament. Ses doses passées gardent le nom.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID du médicament",
+          "description": "L'id du médicament."
         }
       }
     }

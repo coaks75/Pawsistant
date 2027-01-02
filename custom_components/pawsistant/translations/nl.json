@@ -123,6 +123,22 @@
           "night_start": "Nacht begint (uur)",
           "night_end": "Nacht eindigt (uur)"
         }
+      },
+      "manage_medicines": {
+        "title": "Medicijnen",
+        "description": "Kies een medicijn om te hernoemen, het schema te wijzigen of te verwijderen. Voeg een medicijn toe via het Medicijn-menu van een kaart. Medicijnen: {count}.",
+        "data": {
+          "medicine": "Medicijn"
+        }
+      },
+      "edit_medicine": {
+        "title": "Medicijn bewerken",
+        "description": "Eerdere doses houden het medicijn. Een verwijderd medicijn houdt zijn naam bij eerdere doses.",
+        "data": {
+          "name": "Naam",
+          "repeat": "Herhalen",
+          "remove": "Dit medicijn verwijderen"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Kleur moet een geldige hexadecimale code zijn (bijv. #4CAF50).",
       "invalid_metric": "Knopmetriek moet een van de volgende zijn: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "De naam is leeg, te lang, of een ander medicijn van het huisdier heeft hem al."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Gebeurtenistypes bewerken",
         "done": "Klaar",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Nachtslaapuren instellen"
+        "sleep_hours": "Nachtslaapuren instellen",
+        "manage_medicines": "Medicijnen beheren"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "Eenmalig",
+        "daily": "Elke dag",
+        "weekly": "Elke week",
+        "biweekly": "Elke 2 weken",
+        "monthly": "Elke maand (zelfde dag)",
+        "quarterly": "Elke 3 maanden"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Soort slaap",
           "description": "Optionele soort slaap, nap of night."
+        },
+        "medicine": {
+          "name": "Medicijn",
+          "description": "Optioneel medicijn van een dosis: naam of id. Voeg het medicijn eerst toe met pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Soort slaap",
           "description": "Nieuwe soort slaap, nap of night. Een lege tekst verwijdert deze."
+        },
+        "medicine": {
+          "name": "Medicijn",
+          "description": "Nieuw medicijn van een dosis: naam of id. Een lege tekst verwijdert het."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Hond",
           "description": "De naam van de hond."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Medicijn toevoegen",
+      "description": "Voegt een medicijn met schema toe aan een huisdier. Geeft de id van het medicijn terug.",
+      "fields": {
+        "dog": {
+          "name": "Hond",
+          "description": "De naam van de hond."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De naam van het medicijn, zoals 3-in-1."
+        },
+        "repeat": {
+          "name": "Herhalen",
+          "description": "Hoe vaak het huisdier het medicijn krijgt."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Medicijn bijwerken",
+      "description": "Hernoemt een medicijn of wijzigt het schema.",
+      "fields": {
+        "medicine_id": {
+          "name": "Medicijn-ID",
+          "description": "De id van het medicijn."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Een nieuwe naam."
+        },
+        "repeat": {
+          "name": "Herhalen",
+          "description": "Een nieuw schema."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Medicijn verwijderen",
+      "description": "Verwijdert een medicijn. Eerdere doses houden de naam.",
+      "fields": {
+        "medicine_id": {
+          "name": "Medicijn-ID",
+          "description": "De id van het medicijn."
         }
       }
     }

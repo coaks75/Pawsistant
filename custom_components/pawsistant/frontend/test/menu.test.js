@@ -20,10 +20,10 @@ afterEach(() => {
 });
 
 describe('which types have a menu', () => {
-  it('Food, Pee, Poop, Walk and Sleep', () => {
-    expect(['food', 'pee', 'poop', 'walk', 'sleep'].every(hasMenu)).toBe(true);
+  it('Food, Pee, Poop, Walk, Sleep and Medicine', () => {
+    expect(['food', 'pee', 'poop', 'walk', 'sleep', 'medicine'].every(hasMenu)).toBe(true);
     expect(hasMenu('weight')).toBe(false);
-    expect(hasMenu('medicine')).toBe(false);
+    expect(hasMenu('sick')).toBe(false);
     expect(hasMenu(undefined)).toBe(false);
   });
 

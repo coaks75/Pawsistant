@@ -49,7 +49,7 @@ export function updateEvent(
   eventId: string,
   opts: {
     timestamp?: string; note?: string; value?: number | string | null; quality?: string;
-    sleep_kind?: string;
+    sleep_kind?: string; medicine?: string;
   } = {},
 ): Promise<unknown> {
   const data: Record<string, unknown> = { event_id: eventId };
@@ -58,6 +58,7 @@ export function updateEvent(
   if (opts.value !== undefined) data.value = opts.value;
   if (opts.quality !== undefined) data.quality = opts.quality;
   if (opts.sleep_kind !== undefined) data.sleep_kind = opts.sleep_kind;
+  if (opts.medicine !== undefined) data.medicine = opts.medicine;
   return hass.callService('pawsistant', 'update_event', data);
 }
 
@@ -69,6 +70,16 @@ export function startSleep(hass: HomeAssistant, dog: string, timestamp: string):
 /** Wake a pet up at *timestamp*: Home Assistant logs 1 sleep event. */
 export function endSleep(hass: HomeAssistant, dog: string, timestamp: string): Promise<unknown> {
   return hass.callService('pawsistant', 'end_sleep', { dog, timestamp });
+}
+
+/** Add a medicine to a pet and return its id. */
+export async function addMedicine(hass: HomeAssistant, dog: string, name: string, repeat: string): Promise<string> {
+  const result = (await hass.callService(
+    'pawsistant', 'add_medicine', { dog, name, repeat }, undefined, true, true,
+  )) as { response?: { medicine_id?: string } } | undefined;
+  const id = result?.response?.medicine_id;
+  if (!id) throw new Error('no medicine id');
+  return id;
 }
 
 /** Clear a sleep in progress with no log. */

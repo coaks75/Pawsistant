@@ -123,6 +123,22 @@
           "night_start": "夜晚开始（小时）",
           "night_end": "夜晚结束（小时）"
         }
+      },
+      "manage_medicines": {
+        "title": "药物",
+        "description": "选择一种药物来重命名、更改计划或移除。在卡片的药物菜单中添加药物。药物：{count}。",
+        "data": {
+          "medicine": "药物"
+        }
+      },
+      "edit_medicine": {
+        "title": "编辑药物",
+        "description": "过去的用药保留该药物。移除的药物在过去的用药中保留名称。",
+        "data": {
+          "name": "名称",
+          "repeat": "重复",
+          "remove": "移除此药物"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "颜色必须是有效的十六进制代码（例如 #4CAF50）。",
       "invalid_metric": "按钮指标必须是以下之一：daily_count、days_since、last_value、hours_since。",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "名称为空、太长，或宠物的其他药物已使用该名称。"
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "编辑事件类型",
         "done": "完成",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "设置夜间睡眠时段"
+        "sleep_hours": "设置夜间睡眠时段",
+        "manage_medicines": "管理药物"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "一次",
+        "daily": "每天",
+        "weekly": "每周",
+        "biweekly": "每 2 周",
+        "monthly": "每月（同一天）",
+        "quarterly": "每 3 个月"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "睡眠类型",
           "description": "可选的睡眠类型，nap 或 night。"
+        },
+        "medicine": {
+          "name": "药物",
+          "description": "用药的可选药物：名称或 id。请先用 pawsistant.add_medicine 添加药物。"
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "睡眠类型",
           "description": "新的睡眠类型，nap 或 night。空文本会将其删除。"
+        },
+        "medicine": {
+          "name": "药物",
+          "description": "用药的新药物：名称或 id。空文本会移除它。"
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "狗",
           "description": "狗的名字。"
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "添加药物",
+      "description": "为宠物添加带计划的药物。返回药物的 id。",
+      "fields": {
+        "dog": {
+          "name": "狗",
+          "description": "狗的名字。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "药物名称，例如 3-in-1。"
+        },
+        "repeat": {
+          "name": "重复",
+          "description": "宠物服用该药物的频率。"
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "更新药物",
+      "description": "重命名药物或更改其计划。",
+      "fields": {
+        "medicine_id": {
+          "name": "药物 ID",
+          "description": "药物的 id。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "新名称。"
+        },
+        "repeat": {
+          "name": "重复",
+          "description": "新计划。"
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "移除药物",
+      "description": "移除药物。过去的用药保留名称。",
+      "fields": {
+        "medicine_id": {
+          "name": "药物 ID",
+          "description": "药物的 id。"
         }
       }
     }

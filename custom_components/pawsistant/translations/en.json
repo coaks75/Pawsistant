@@ -123,6 +123,22 @@
           "night_start": "Night starts (hour)",
           "night_end": "Night ends (hour)"
         }
+      },
+      "manage_medicines": {
+        "title": "Medicines",
+        "description": "Pick a medicine to rename, to change its schedule or to remove. Add a medicine from the Medicine menu of a card. Medicines: {count}.",
+        "data": {
+          "medicine": "Medicine"
+        }
+      },
+      "edit_medicine": {
+        "title": "Edit medicine",
+        "description": "Past doses keep the medicine. A removed medicine keeps its name on past doses.",
+        "data": {
+          "name": "Name",
+          "repeat": "Repeat",
+          "remove": "Remove this medicine"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Color must be a valid hex code (e.g. #4CAF50).",
       "invalid_metric": "Button metric must be one of: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "The name is empty, too long, or another medicine of the pet has it."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Edit event types",
         "done": "Done",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Set the night sleep hours"
+        "sleep_hours": "Set the night sleep hours",
+        "manage_medicines": "Manage medicines"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "One time",
+        "daily": "Every day",
+        "weekly": "Every week",
+        "biweekly": "Every 2 weeks",
+        "monthly": "Every month (same day)",
+        "quarterly": "Every 3 months"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Sleep kind",
           "description": "Optional kind of a sleep, nap or night."
+        },
+        "medicine": {
+          "name": "Medicine",
+          "description": "Optional medicine of a medicine dose: its name or its id. Add the medicine with pawsistant.add_medicine first."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Sleep kind",
           "description": "New kind of a sleep, nap or night. An empty text removes it."
+        },
+        "medicine": {
+          "name": "Medicine",
+          "description": "New medicine of a medicine dose: its name or its id. An empty text removes it."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Dog",
           "description": "The name of the dog."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Add medicine",
+      "description": "Add a medicine to a pet, with its schedule. Returns the id of the medicine.",
+      "fields": {
+        "dog": {
+          "name": "Dog",
+          "description": "The name of the dog."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The name of the medicine, such as 3-in-1."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "How often the pet gets the medicine."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Update medicine",
+      "description": "Rename a medicine or change its schedule.",
+      "fields": {
+        "medicine_id": {
+          "name": "Medicine ID",
+          "description": "The id of the medicine."
+        },
+        "name": {
+          "name": "Name",
+          "description": "A new name."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "A new schedule."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Remove medicine",
+      "description": "Remove a medicine. Its past doses keep the name.",
+      "fields": {
+        "medicine_id": {
+          "name": "Medicine ID",
+          "description": "The id of the medicine."
         }
       }
     }

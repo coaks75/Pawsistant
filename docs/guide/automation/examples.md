@@ -1,6 +1,6 @@
 ---
 title: Automation examples
-summary: Automations for a medicine reminder, a walk alert and a log from a button.
+summary: Automations for medicine reminders, a walk alert and a log from a button.
 ---
 
 # Automation examples
@@ -26,6 +26,34 @@ actions:
     data:
       title: Pawsistant
       message: "Sharky had no medicine for more than 30 days."
+```
+
+## Reminder for a medicine that is due
+
+This automation sends a message at 9:00 on each day that a medicine is due or overdue. It
+uses the [schedule of each medicine](../logs/logging.md#medicine), so it stops when you log
+the dose.
+
+```yaml
+alias: Pawsistant medicine due
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ state_attr('sensor.sharky_medicine_next_due', 'medicines')
+         | selectattr('days_left', 'ne', none) | selectattr('days_left', 'le', 0)
+         | list | count > 0 }}
+actions:
+  - action: notify.notify
+    data:
+      title: Pawsistant
+      message: >-
+        Sharky is due for
+        {{ state_attr('sensor.sharky_medicine_next_due', 'medicines')
+           | selectattr('days_left', 'ne', none) | selectattr('days_left', 'le', 0)
+           | map(attribute='name') | join(', ') }}.
 ```
 
 ## Alert for a walk

@@ -123,6 +123,22 @@
           "night_start": "夜の開始（時）",
           "night_end": "夜の終了（時）"
         }
+      },
+      "manage_medicines": {
+        "title": "薬",
+        "description": "名前の変更、スケジュールの変更、削除をする薬を選びます。薬はカードの薬メニューから追加します。薬: {count}。",
+        "data": {
+          "medicine": "薬"
+        }
+      },
+      "edit_medicine": {
+        "title": "薬を編集",
+        "description": "過去の投与は薬を保持します。削除した薬も過去の投与では名前を保持します。",
+        "data": {
+          "name": "名前",
+          "repeat": "繰り返し",
+          "remove": "この薬を削除"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "色は有効な16進数コードである必要があります（例：#4CAF50）。",
       "invalid_metric": "ボタンメトリクスは次のいずれかである必要があります：daily_count、days_since、last_value、hours_since。",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "名前が空、長すぎる、またはペットの別の薬と同じです。"
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "イベントタイプを編集",
         "done": "完了",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "夜の睡眠時間を設定"
+        "sleep_hours": "夜の睡眠時間を設定",
+        "manage_medicines": "薬を管理"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "1 回のみ",
+        "daily": "毎日",
+        "weekly": "毎週",
+        "biweekly": "2 週間ごと",
+        "monthly": "毎月（同じ日）",
+        "quarterly": "3 か月ごと"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "睡眠の種類",
           "description": "睡眠の種類（任意）。nap または night。"
+        },
+        "medicine": {
+          "name": "薬",
+          "description": "投与の任意の薬: 名前または id。先に pawsistant.add_medicine で薬を追加してください。"
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "睡眠の種類",
           "description": "睡眠の新しい種類。nap または night。空のテキストで削除します。"
+        },
+        "medicine": {
+          "name": "薬",
+          "description": "投与の新しい薬: 名前または id。空のテキストで削除します。"
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "犬",
           "description": "犬の名前。"
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "薬を追加",
+      "description": "ペットにスケジュール付きの薬を追加します。薬の id を返します。",
+      "fields": {
+        "dog": {
+          "name": "犬",
+          "description": "犬の名前。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "薬の名前（例: 3-in-1）。"
+        },
+        "repeat": {
+          "name": "繰り返し",
+          "description": "ペットが薬を受ける頻度。"
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "薬を更新",
+      "description": "薬の名前またはスケジュールを変更します。",
+      "fields": {
+        "medicine_id": {
+          "name": "薬 ID",
+          "description": "薬の id。"
+        },
+        "name": {
+          "name": "名前",
+          "description": "新しい名前。"
+        },
+        "repeat": {
+          "name": "繰り返し",
+          "description": "新しいスケジュール。"
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "薬を削除",
+      "description": "薬を削除します。過去の投与は名前を保持します。",
+      "fields": {
+        "medicine_id": {
+          "name": "薬 ID",
+          "description": "薬の id。"
         }
       }
     }

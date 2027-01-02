@@ -559,3 +559,73 @@ class TestSleep:
         plan = ie.plan_import(doc, _as_current(self._with_sleep()))
         assert _errors(plan) == []
         assert (plan.active_sleep, plan.night_hours) == ({}, None)
+
+
+class TestMedicines:
+    """The medicines of each pet and the medicine_id of a dose."""
+
+    def _with_medicines(self) -> dict:
+        snapshot = _sample_store()
+        snapshot["medicines"] = {
+            "m1": {"dog_id": "dog-a", "name": "Heartworm", "repeat": "monthly"},
+            "m2": {"dog_id": "dog-a", "name": "Old pill", "repeat": "once", "archived": True},
+        }
+        snapshot["events"].append(
+            {"id": "e4", "dog_id": "dog-a", "event_type": "medicine",
+             "timestamp": "2026-12-11T23:00:00+00:00", "note": "", "medicine_id": "m1"}
+        )
+        return snapshot
+
+    def test_export(self):
+        data = ie.build_export(self._with_medicines())
+        assert data["medicines"] == [
+            {"id": "m1", "dog_id": "dog-a", "name": "Heartworm", "repeat": "monthly"},
+            {"id": "m2", "dog_id": "dog-a", "name": "Old pill", "repeat": "once", "archived": True},
+        ]
+        dose = next(e for e in data["events"] if e["id"] == "e4")
+        assert dose["medicine_id"] == "m1"
+
+    def test_import_to_an_install_without_medicines(self):
+        doc = ie.build_export(self._with_medicines())
+        plan = ie.plan_import(doc, _as_current(_sample_store()))
+        assert _errors(plan) == []
+        assert set(plan.medicines) == {"m1", "m2"}
+        assert next(e for e in plan.events if e["id"] == "e4")["medicine_id"] == "m1"
+
+    def test_a_second_import_changes_nothing(self):
+        snapshot = self._with_medicines()
+        plan = ie.plan_import(ie.build_export(snapshot), _as_current(snapshot))
+        assert plan.medicines == {}
+        assert plan.events == []
+
+    def test_match_by_name_moves_the_doses(self):
+        doc = ie.build_export(self._with_medicines())
+        current = _as_current(_sample_store())
+        current["medicines"] = {"local": {"dog_id": "dog-a", "name": "HEARTWORM", "repeat": "monthly"}}
+        plan = ie.plan_import(doc, current)
+        assert "m1" not in plan.medicines
+        assert plan.medicines["local"]["name"] == "Heartworm"
+        assert next(e for e in plan.events if e["id"] == "e4")["medicine_id"] == "local"
+
+    def test_an_unknown_medicine_id_is_a_warning(self):
+        doc = ie.build_export(self._with_medicines())
+        doc["medicines"] = []
+        index = next(i for i, e in enumerate(doc["events"]) if e["id"] == "e4")
+        plan = ie.plan_import(doc, _as_current(_sample_store()))
+        assert _errors(plan) == []
+        assert [p["path"] for p in plan.problems if p["level"] == "warning"] == [
+            f"events[{index}].medicine_id"
+        ]
+
+    @pytest.mark.parametrize(
+        ("medicine", "path"),
+        [
+            ({"id": "m9", "dog_id": "dog-a", "name": "", "repeat": "monthly"}, "medicines[0].name"),
+            ({"id": "m9", "dog_id": "dog-a", "name": "X", "repeat": "yearly"}, "medicines[0].repeat"),
+            ({"id": "", "dog_id": "dog-a", "name": "X", "repeat": "once"}, "medicines[0].id"),
+            ({"id": "m9", "dog_id": "nobody", "name": "X", "repeat": "once"}, "medicines[0].dog_id"),
+        ],
+    )
+    def test_bad_values(self, medicine, path):
+        plan = ie.plan_import({"medicines": [medicine]}, _as_current(_sample_store()))
+        assert [p["path"] for p in _errors(plan)] == [path]

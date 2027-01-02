@@ -27,11 +27,14 @@ Logs an event. It returns `{event_id}` if you ask for a response.
 | `timestamp` | no | An ISO 8601 time, for a backdated event. The default is now |
 | `quality` | no | Of a poop: `firm`, `normal`, `soft` or `diarrhea`. It sets the value to 1 to 4 |
 | `sleep_kind` | no | Of a sleep: `nap` or `night` |
+| `medicine` | no | Of a medicine dose: the name or the id of a medicine of the pet |
 
 If the pet is not found, the service writes an error to the log and returns nothing.
 
 - A `quality` on an event that is not a poop is ignored. The same applies to a
-  `sleep_kind` on an event that is not a sleep.
+  `sleep_kind` on an event that is not a sleep, and to a `medicine` on an event that is not
+  a medicine dose.
+- A `medicine` that the pet does not have is refused. Add it with `add_medicine` first.
 - The event keeps the Home Assistant user who called the service. An automation has no
   user, so its event has no user. You cannot set the user in the call.
 
@@ -48,6 +51,7 @@ event type.
 | `value` | no | A new number |
 | `quality` | no | A new poop quality. An empty text removes it |
 | `sleep_kind` | no | A new sleep kind. An empty text removes it |
+| `medicine` | no | A new medicine of a dose, by name or id. An empty text removes it |
 
 A new poop quality also sets the value. A new value of a poop also sets the quality.
 
@@ -67,7 +71,7 @@ Returns the events of a pet as a response. You must use `response_variable`.
 | `days` | no | How many days back. The default is 7. The maximum is 3650 |
 
 The response has `dog`, `event_type`, `days` and `events`. An event can have `quality`,
-`sleep_kind` and `created_by`, the user id of the person who logged it.
+`sleep_kind`, `medicine_id` and `created_by`, the user id of the person who logged it.
 
 ### `pawsistant.import_events`
 
@@ -96,6 +100,24 @@ started the sleep.
 To log a sleep that is over, use `log_event` with the type `sleep`, the start as the
 `timestamp` and the minutes as the `value`. If you give no `sleep_kind`, Pawsistant sets
 it from the start.
+
+## Medicines
+
+Each pet has its own medicines. A medicine has a name and a `repeat`: `once`, `daily`,
+`weekly`, `biweekly`, `monthly` or `quarterly`. The Medicine Next Due sensor shows the day
+of the next dose.
+
+| Service | Fields | Result |
+| --- | --- | --- |
+| `pawsistant.add_medicine` | `dog`, `name`, `repeat` | Adds a medicine. Returns `{medicine_id}` |
+| `pawsistant.update_medicine` | `medicine_id`, optional `name` and `repeat` | Renames a medicine or changes its schedule |
+| `pawsistant.remove_medicine` | `medicine_id` | Removes a medicine. Its past doses keep the name |
+
+A name can have 40 characters at most. A pet cannot have 2 medicines with the same name,
+even in different upper and lower case. The id of a medicine is in the `medicines`
+attribute of the Medicine Next Due sensor.
+
+To log a dose, use `log_event` with the type `medicine` and the field `medicine`.
 
 ## Pets
 

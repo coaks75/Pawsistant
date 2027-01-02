@@ -123,6 +123,22 @@
           "night_start": "रात शुरू (घंटा)",
           "night_end": "रात खत्म (घंटा)"
         }
+      },
+      "manage_medicines": {
+        "title": "दवाइयाँ",
+        "description": "नाम बदलने, शेड्यूल बदलने या हटाने के लिए दवा चुनें। दवा कार्ड के दवा मेन्यू से जोड़ें। दवाइयाँ: {count}।",
+        "data": {
+          "medicine": "दवा"
+        }
+      },
+      "edit_medicine": {
+        "title": "दवा संपादित करें",
+        "description": "पिछली खुराकें दवा रखती हैं। हटाई गई दवा पिछली खुराकों पर अपना नाम रखती है।",
+        "data": {
+          "name": "नाम",
+          "repeat": "दोहराएँ",
+          "remove": "यह दवा हटाएँ"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "रंग एक मान्य hex कोड होना चाहिए (जैसे #4CAF50)।",
       "invalid_metric": "बटन मेट्रिक इनमें से एक होनी चाहिए: daily_count, days_since, last_value, hours_since।",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "नाम खाली है, बहुत लंबा है, या पालतू की किसी दूसरी दवा का है।"
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "इवेंट प्रकार संपादित करें",
         "done": "हो गया",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "रात की नींद के घंटे सेट करें"
+        "sleep_hours": "रात की नींद के घंटे सेट करें",
+        "manage_medicines": "दवाइयाँ प्रबंधित करें"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "एक बार",
+        "daily": "हर दिन",
+        "weekly": "हर हफ़्ते",
+        "biweekly": "हर 2 हफ़्ते",
+        "monthly": "हर महीने (उसी दिन)",
+        "quarterly": "हर 3 महीने"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "नींद का प्रकार",
           "description": "नींद का वैकल्पिक प्रकार, nap या night."
+        },
+        "medicine": {
+          "name": "दवा",
+          "description": "खुराक की वैकल्पिक दवा: उसका नाम या id। पहले pawsistant.add_medicine से दवा जोड़ें।"
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "नींद का प्रकार",
           "description": "नींद का नया प्रकार, nap या night. खाली टेक्स्ट इसे हटा देता है।"
+        },
+        "medicine": {
+          "name": "दवा",
+          "description": "खुराक की नई दवा: उसका नाम या id। खाली टेक्स्ट उसे हटाता है।"
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "कुत्ता",
           "description": "कुत्ते का नाम।"
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "दवा जोड़ें",
+      "description": "पालतू के लिए शेड्यूल के साथ दवा जोड़ता है। दवा का id लौटाता है।",
+      "fields": {
+        "dog": {
+          "name": "कुत्ता",
+          "description": "कुत्ते का नाम।"
+        },
+        "name": {
+          "name": "नाम",
+          "description": "दवा का नाम, जैसे 3-in-1।"
+        },
+        "repeat": {
+          "name": "दोहराएँ",
+          "description": "पालतू को दवा कितनी बार मिलती है।"
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "दवा अपडेट करें",
+      "description": "दवा का नाम या शेड्यूल बदलता है।",
+      "fields": {
+        "medicine_id": {
+          "name": "दवा ID",
+          "description": "दवा का id।"
+        },
+        "name": {
+          "name": "नाम",
+          "description": "नया नाम।"
+        },
+        "repeat": {
+          "name": "दोहराएँ",
+          "description": "नया शेड्यूल।"
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "दवा हटाएँ",
+      "description": "दवा हटाता है। पिछली खुराकें नाम रखती हैं।",
+      "fields": {
+        "medicine_id": {
+          "name": "दवा ID",
+          "description": "दवा का id।"
         }
       }
     }

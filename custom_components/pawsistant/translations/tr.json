@@ -123,6 +123,22 @@
           "night_start": "Gece başlar (saat)",
           "night_end": "Gece biter (saat)"
         }
+      },
+      "manage_medicines": {
+        "title": "İlaçlar",
+        "description": "Adını değiştirmek, planını değiştirmek veya kaldırmak için bir ilaç seçin. İlaç, bir kartın İlaç menüsünden eklenir. İlaçlar: {count}.",
+        "data": {
+          "medicine": "İlaç"
+        }
+      },
+      "edit_medicine": {
+        "title": "İlacı düzenle",
+        "description": "Geçmiş dozlar ilacı korur. Kaldırılan bir ilaç geçmiş dozlarda adını korur.",
+        "data": {
+          "name": "Ad",
+          "repeat": "Tekrar",
+          "remove": "Bu ilacı kaldır"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Renk geçerli bir hex kodu olmalıdır (örn. #4CAF50).",
       "invalid_metric": "Düğme metriği şunlardan biri olmalıdır: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "Ad boş, çok uzun veya evcil hayvanın başka bir ilacında var."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Olay türlerini düzenle",
         "done": "Tamamlandı",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Gece uykusu saatlerini ayarla"
+        "sleep_hours": "Gece uykusu saatlerini ayarla",
+        "manage_medicines": "İlaçları yönet"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "Bir kez",
+        "daily": "Her gün",
+        "weekly": "Her hafta",
+        "biweekly": "2 haftada bir",
+        "monthly": "Her ay (aynı gün)",
+        "quarterly": "3 ayda bir"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Uyku türü",
           "description": "İsteğe bağlı uyku türü, nap veya night."
+        },
+        "medicine": {
+          "name": "İlaç",
+          "description": "Bir dozun isteğe bağlı ilacı: adı veya id'si. Önce ilacı pawsistant.add_medicine ile ekleyin."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Uyku türü",
           "description": "Yeni uyku türü, nap veya night. Boş metin onu kaldırır."
+        },
+        "medicine": {
+          "name": "İlaç",
+          "description": "Bir dozun yeni ilacı: adı veya id'si. Boş metin onu kaldırır."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Köpek",
           "description": "Köpeğin adı."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "İlaç ekle",
+      "description": "Bir evcil hayvana planıyla birlikte ilaç ekler. İlacın id'sini döndürür.",
+      "fields": {
+        "dog": {
+          "name": "Köpek",
+          "description": "Köpeğin adı."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "İlacın adı, örneğin 3-in-1."
+        },
+        "repeat": {
+          "name": "Tekrar",
+          "description": "Evcil hayvanın ilacı ne sıklıkla aldığı."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "İlacı güncelle",
+      "description": "Bir ilacın adını veya planını değiştirir.",
+      "fields": {
+        "medicine_id": {
+          "name": "İlaç ID",
+          "description": "İlacın id'si."
+        },
+        "name": {
+          "name": "Ad",
+          "description": "Yeni bir ad."
+        },
+        "repeat": {
+          "name": "Tekrar",
+          "description": "Yeni bir plan."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "İlacı kaldır",
+      "description": "Bir ilacı kaldırır. Geçmiş dozlar adı korur.",
+      "fields": {
+        "medicine_id": {
+          "name": "İlaç ID",
+          "description": "İlacın id'si."
         }
       }
     }

@@ -69,6 +69,15 @@ _sleep_mod = importlib.util.module_from_spec(_spec_sleep)
 _spec_sleep.loader.exec_module(_sleep_mod)
 sys.modules["custom_components.pawsistant.sleep"] = _sleep_mod
 
+# Load medicines.py from real source (store.py imports it; it has no HA import)
+_spec_meds = importlib.util.spec_from_file_location(
+    "custom_components.pawsistant.medicines",
+    _repo_root / "custom_components" / "pawsistant" / "medicines.py"
+)
+_meds_mod = importlib.util.module_from_spec(_spec_meds)
+_spec_meds.loader.exec_module(_meds_mod)
+sys.modules["custom_components.pawsistant.medicines"] = _meds_mod
+
 # Load store.py from real source
 _spec_store = importlib.util.spec_from_file_location(
     "custom_components.pawsistant.store",

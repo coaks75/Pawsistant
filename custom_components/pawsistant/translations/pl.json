@@ -123,6 +123,22 @@
           "night_start": "Noc zaczyna się (godzina)",
           "night_end": "Noc kończy się (godzina)"
         }
+      },
+      "manage_medicines": {
+        "title": "Leki",
+        "description": "Wybierz lek, aby zmienić nazwę, harmonogram lub go usunąć. Lek dodasz w menu Lek na karcie. Leki: {count}.",
+        "data": {
+          "medicine": "Lek"
+        }
+      },
+      "edit_medicine": {
+        "title": "Edytuj lek",
+        "description": "Wcześniejsze dawki zachowują lek. Usunięty lek zachowuje nazwę przy wcześniejszych dawkach.",
+        "data": {
+          "name": "Nazwa",
+          "repeat": "Powtarzaj",
+          "remove": "Usuń ten lek"
+        }
       }
     },
     "error": {
@@ -139,7 +155,8 @@
       "invalid_color_format": "Kolor musi być prawidłowym kodem hex (np. #4CAF50).",
       "invalid_metric": "Metryka przycisku musi być jedną z: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
-      "anchor_required": "A first-occurrence datetime is required for a fixed schedule."
+      "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
+      "medicine_name": "Nazwa jest pusta, za długa albo ma ją inny lek zwierzęcia."
     }
   },
   "selector": {
@@ -150,7 +167,18 @@
         "edit_event_types": "Edytuj typy zdarzeń",
         "done": "Gotowe",
         "manage_care_schedules": "Manage care schedules",
-        "sleep_hours": "Ustaw godziny snu nocnego"
+        "sleep_hours": "Ustaw godziny snu nocnego",
+        "manage_medicines": "Zarządzaj lekami"
+      }
+    },
+    "medicine_repeat": {
+      "options": {
+        "once": "Jednorazowo",
+        "daily": "Codziennie",
+        "weekly": "Co tydzień",
+        "biweekly": "Co 2 tygodnie",
+        "monthly": "Co miesiąc (ten sam dzień)",
+        "quarterly": "Co 3 miesiące"
       }
     }
   },
@@ -186,6 +214,10 @@
         "sleep_kind": {
           "name": "Rodzaj snu",
           "description": "Opcjonalny rodzaj snu, nap lub night."
+        },
+        "medicine": {
+          "name": "Lek",
+          "description": "Opcjonalny lek dawki: nazwa lub id. Najpierw dodaj lek przez pawsistant.add_medicine."
         }
       }
     },
@@ -226,6 +258,10 @@
         "sleep_kind": {
           "name": "Rodzaj snu",
           "description": "Nowy rodzaj snu, nap lub night. Pusty tekst go usuwa."
+        },
+        "medicine": {
+          "name": "Lek",
+          "description": "Nowy lek dawki: nazwa lub id. Pusty tekst go usuwa."
         }
       }
     },
@@ -470,6 +506,52 @@
         "dog": {
           "name": "Pies",
           "description": "Imię psa."
+        }
+      }
+    },
+    "add_medicine": {
+      "name": "Dodaj lek",
+      "description": "Dodaje lek z harmonogramem do zwierzęcia. Zwraca id leku.",
+      "fields": {
+        "dog": {
+          "name": "Pies",
+          "description": "Imię psa."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa leku, na przykład 3-in-1."
+        },
+        "repeat": {
+          "name": "Powtarzaj",
+          "description": "Jak często zwierzę dostaje lek."
+        }
+      }
+    },
+    "update_medicine": {
+      "name": "Zmień lek",
+      "description": "Zmienia nazwę leku lub jego harmonogram.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID leku",
+          "description": "Id leku."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "repeat": {
+          "name": "Powtarzaj",
+          "description": "Nowy harmonogram."
+        }
+      }
+    },
+    "remove_medicine": {
+      "name": "Usuń lek",
+      "description": "Usuwa lek. Wcześniejsze dawki zachowują nazwę.",
+      "fields": {
+        "medicine_id": {
+          "name": "ID leku",
+          "description": "Id leku."
         }
       }
     }

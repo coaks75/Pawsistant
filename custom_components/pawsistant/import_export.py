@@ -23,6 +23,8 @@ Rules of the import:
   known only to 1 install. The reconcile in ``care_link`` makes the task again.
 * A sleep in progress is imported only for a dog that has no sleep in progress on this
   install. The sleep in progress of this install is kept.
+* A medicine matches by id, then by its pair of dog and name (case-insensitive). The
+  ``medicine_id`` of an imported event goes to the medicine that it matched.
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .event_fields import FIELD_KEYS, POOP_QUALITIES, SLEEP_KINDS
+from .medicines import REPEATS, MedicineError, clean_name
 
 from .const import (
     CARE_FREQS,
@@ -60,6 +63,7 @@ DOCUMENT_KEYS = (
     "care_schedules",
     "active_sleep",
     "night_hours",
+    "medicines",
     "events",
 )
 
@@ -67,6 +71,8 @@ DOCUMENT_KEYS = (
 DOG_FIELDS = ("name", "breed", "birth_date", "species")
 # The event fields that are compared to decide if an existing event changed.
 EVENT_FIELDS = ("dog_id", "event_type", "timestamp", "note", "value", *FIELD_KEYS)
+# The fields of a medicine.
+MEDICINE_FIELDS = ("dog_id", "name", "repeat", "archived")
 # The schedule fields that set the cadence of the Home Keeper task.
 CADENCE_FIELDS = ("recurrence_type", "interval", "unit", "freq", "anchor")
 
@@ -116,6 +122,7 @@ def build_export(snapshot: dict[str, Any]) -> dict[str, Any]:
     * ``shown_types`` — ``{dog_id: [event_type, ...]}``
     * ``active_sleep`` — ``{dog_id: {since, started_by}}``, the sleeps in progress
     * ``night_hours`` — ``{start, end}``, or None when not set
+    * ``medicines`` — a list of ``{id, dog_id, name, repeat, archived?}``
     * ``events`` — every event of every year file
     """
     dogs = [
@@ -155,6 +162,13 @@ def build_export(snapshot: dict[str, Any]) -> dict[str, Any]:
         },
         "night_hours": (
             dict(snapshot["night_hours"]) if snapshot.get("night_hours") else None
+        ),
+        "medicines": sorted(
+            (
+                {"id": med_id, **{k: med[k] for k in MEDICINE_FIELDS if k in med}}
+                for med_id, med in snapshot.get("medicines", {}).items()
+            ),
+            key=lambda m: m["id"],
         ),
         "events": events,
     }
@@ -211,6 +225,8 @@ class ImportPlan:
     active_sleep: dict[str, dict[str, Any]] = field(default_factory=dict)
     # The night hours to write ``{start, end}``, or None.
     night_hours: dict[str, int] | None = None
+    # medicine_id -> the medicine to write ``{dog_id, name, repeat, archived?}``.
+    medicines: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
@@ -230,6 +246,7 @@ class ImportPlan:
                 self.events,
                 self.active_sleep,
                 self.night_hours,
+                self.medicines,
             )
         )
 
@@ -265,6 +282,8 @@ class _Planner:
         # store or the document knows (a tombstoned key too).
         self.active_types: set[str] = set()
         self.known_types: set[str] = set()
+        # Document medicine id -> target medicine id.
+        self.med_map: dict[str, str] = {}
 
     # -- helpers ----------------------------------------------------------------
 
@@ -603,6 +622,55 @@ class _Planner:
             self.plan.night_hours = wanted
         self.record("night_hours", None, "night_hours", "night_hours", action, None)
 
+    def plan_medicines(self) -> None:
+        current: dict[str, dict[str, Any]] = self.cur.get("medicines", {})
+        by_name = {
+            (med.get("dog_id"), str(med.get("name", "")).casefold()): med_id
+            for med_id, med in current.items()
+            if not med.get("archived")
+        }
+        for i, raw in enumerate(self.section_list("medicines")):
+            path = f"medicines[{i}]"
+            if not isinstance(raw, dict):
+                self.problem(ERROR, path, "A medicine must be an object.")
+                continue
+            doc_id = raw.get("id")
+            if not isinstance(doc_id, str) or not doc_id:
+                self.problem(ERROR, f"{path}.id", "The id must be a text value.")
+                continue
+            dog = self._resolve_dog(raw.get("dog_id"), f"{path}.dog_id")
+            try:
+                name = clean_name(raw.get("name"))
+            except MedicineError as err:
+                self.problem(ERROR, f"{path}.name", str(err))
+                continue
+            repeat = raw.get("repeat")
+            if repeat not in REPEATS:
+                self.problem(ERROR, f"{path}.repeat", f"The repeat must be 1 of: {', '.join(REPEATS)}.")
+                continue
+            if dog is None:
+                continue
+            med = {"dog_id": dog, "name": name, "repeat": repeat}
+            if raw.get("archived") is True:
+                med["archived"] = True
+            if doc_id in current:
+                target, matched_by = doc_id, "id"
+            elif not med.get("archived") and (dog, name.casefold()) in by_name:
+                target, matched_by = by_name[(dog, name.casefold())], "name"
+            else:
+                target, matched_by = doc_id, None
+            self.med_map[doc_id] = target
+            existing = current.get(target)
+            if existing is None:
+                action = "create"
+            elif any(existing.get(k) != med.get(k) for k in MEDICINE_FIELDS):
+                action = "update"
+            else:
+                action = "unchanged"
+            if action != "unchanged":
+                self.plan.medicines[target] = med
+            self.record("medicines", i, target, name, action, matched_by)
+
     def plan_care_schedules(self) -> None:
         current: dict[str, dict[str, Any]] = self.cur.get("care_schedules", {})
         by_pair = {
@@ -839,6 +907,20 @@ class _Planner:
                 ok = False
             else:
                 fields[key] = field_value
+        medicine_id = raw.get("medicine_id")
+        if medicine_id is not None:
+            if not isinstance(medicine_id, str) or not medicine_id:
+                self.problem(ERROR, f"{path}.medicine_id", "medicine_id must be a text value.")
+                ok = False
+            else:
+                target = self.med_map.get(medicine_id, medicine_id)
+                if target not in self.med_map.values() and target not in self.cur.get("medicines", {}):
+                    self.problem(
+                        WARNING,
+                        f"{path}.medicine_id",
+                        f"The medicine '{medicine_id}' is not known. The event keeps the id.",
+                    )
+                fields["medicine_id"] = target
         created_by = raw.get("created_by")
         if created_by is not None:
             if not isinstance(created_by, str) or not created_by:
@@ -922,5 +1004,6 @@ def plan_import(
     planner.plan_care_schedules()
     planner.plan_active_sleep()
     planner.plan_night_hours()
+    planner.plan_medicines()
     planner.plan_events()
     return planner.plan

@@ -4,6 +4,28 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.104.0] - 2027-01-02
+
+### Added
+- **Medicines.** Each pet has its own medicines, with a name and a schedule for each one:
+  from daily up to every 3 months, or one time only. Monthly keeps the same day of the month.
+- **A menu for Medicine.** A tap on Medicine opens a menu with the medicines of the pet. Each
+  medicine shows the day of its next dose, or since when it is overdue. **New medicine** adds a
+  medicine with a name and a schedule when you save the dose.
+- The edit button of a medicine dose opens the same menu. Use it to set the medicine of a dose
+  that you logged before this version.
+- The Medicine Next Due sensor of each pet: the day of the next dose. Its `medicines`
+  attribute lists each medicine with its schedule, its last dose and its next dose.
+- The services `add_medicine`, `update_medicine` and `remove_medicine`.
+- **Manage medicines** in the options: rename a medicine, change its schedule or remove it.
+  A removed medicine keeps its name on its past doses.
+
+### Changed
+- `log_event` and `update_event` have the field `medicine`: the name or the id of a medicine.
+- The most recent sensor of Medicine has the attributes `medicine` and `medicine_id`.
+- A hold on Medicine opens the menu.
+- The export has the medicines.
+
 ## [2.103.0] - 2027-01-02
 
 ### Added

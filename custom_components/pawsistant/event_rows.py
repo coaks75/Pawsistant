@@ -45,13 +45,14 @@ def event_row(
     local_ts: datetime,
     names: dict[str, str],
     user_ids: dict[str, str],
+    medicine_names: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Return the row of *event* for the event log.
 
     *names* maps a user id to a name, and *user_ids* maps a name to a user id. The row
     has the name of the person who logged the event, not the user id. ``note_repeats``
     is True when the note only states fields that the row has, so the card can show the
-    fields in place of the note.
+    fields in place of the note. *medicine_names* maps a medicine id to its name.
     """
     local_ts = local_ts.astimezone(dt_util.DEFAULT_TIME_ZONE)
     row: dict[str, Any] = {
@@ -71,6 +72,9 @@ def event_row(
     name = names.get(event.get("created_by") or "")
     if name:
         row["created_by_name"] = name
+    medicine = (medicine_names or {}).get(event.get("medicine_id") or "")
+    if medicine:
+        row["medicine"] = medicine
     fields, whole = fields_from_note(
         row["type"], event.get("note"), event.get("value"), user_ids
     )

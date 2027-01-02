@@ -9,16 +9,20 @@
  *  - An edit calls update_event.
  *  - Sleep: Fell asleep, Woke up and Undo call start_sleep, end_sleep and cancel_sleep.
  *    A past sleep goes through the pending log, as a new entry.
+ *  - Medicine: a new medicine is added (add_medicine) when Save is pressed, then the
+ *    dose is saved with it.
  */
 
 import type { HomeAssistant, TimelineEvent } from './types';
 import type { PendingHooks, PendingLog } from './pending';
-import { cancelSleep, endSleep, startSleep, updateEvent } from './services';
+import { addMedicine, cancelSleep, endSleep, startSleep, updateEvent } from './services';
 import { openMenu } from './menu-sheet';
 import type { MenuSave } from './menu-sheet';
 import { knownTimes, lastEventOf } from './menu-logic';
 import type { MenuType } from './menu-logic';
 import { sleepInfoOf } from './sleep-logic';
+import { medicinesOf } from './medicine-logic';
+import type { MedicineItem } from './medicine-logic';
 
 export interface MenuCard {
   hass: HomeAssistant;
@@ -36,6 +40,22 @@ export interface MenuLook {
   returnFocus?: HTMLElement | null;
 }
 
+/**
+ * A new medicine of the Save: add it, and put its id on the entry. An entry that still
+ * has newMedicine after a failure tells the menu that nothing was saved.
+ */
+async function addNewMedicine(card: MenuCard, entry: MenuSave): Promise<string | undefined> {
+  if (!entry.newMedicine) return entry.medicineId;
+  const { name, repeat } = entry.newMedicine;
+  entry.medicineId = await addMedicine(card.hass, card.dog, name, repeat);
+  delete entry.newMedicine;
+  return entry.medicineId;
+}
+
+function medicineNameOf(items: MedicineItem[], entry: MenuSave, added?: string): string | undefined {
+  return items.find((m) => m.id === entry.medicineId)?.name || added;
+}
+
 function knownRows(card: MenuCard): TimelineEvent[] {
   const attr = card.timelineEntity ? card.hass.states[card.timelineEntity]?.attributes?.events : null;
   const rows: TimelineEvent[] = Array.isArray(attr) ? [...(attr as TimelineEvent[])] : [];
@@ -49,6 +69,7 @@ function knownRows(card: MenuCard): TimelineEvent[] {
 /** Open the menu for a new entry. Resolves with the saved entry, or null. */
 export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hooks: PendingHooks = {}): Promise<MenuSave | null> {
   const last = lastEventOf(card.hass, card.dog, type);
+  const medicines = type === 'medicine' ? medicinesOf(card.hass, card.dog) ?? [] : [];
   return openMenu({
     type,
     label: look.label,
@@ -59,7 +80,14 @@ export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hook
     returnFocus: look.returnFocus,
     sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
     dogName: card.dog,
+    medicines,
     save: async (entry) => {
+      if (type === 'medicine') {
+        const added = entry.newMedicine?.name;
+        await addNewMedicine(card, entry);
+        await addPending(card, type, entry, hooks, medicineNameOf(medicines, entry, added));
+        return;
+      }
       if (type === 'sleep' && entry.action !== 'past') {
         if (entry.action === 'asleep') await startSleep(card.hass, card.dog, entry.iso);
         else if (entry.action === 'woke') await endSleep(card.hass, card.dog, entry.iso);
@@ -73,10 +101,13 @@ export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hook
 }
 
 /** Save a new entry through the pending log. Resolves when Home Assistant saved it. */
-function addPending(card: MenuCard, type: MenuType, entry: MenuSave, hooks: PendingHooks): Promise<void> {
+function addPending(card: MenuCard, type: MenuType, entry: MenuSave, hooks: PendingHooks, medicineName?: string): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     card.pending.add(
-      { dog: card.dog, type, iso: entry.iso, value: entry.value, quality: entry.quality },
+      {
+        dog: card.dog, type, iso: entry.iso, value: entry.value, quality: entry.quality,
+        medicineId: entry.medicineId, medicineName,
+      },
       {
         onSaved: (eventId) => {
           resolve();
@@ -98,6 +129,8 @@ export interface RowData {
   value?: string;
   quality?: string;
   noteRepeats?: boolean;
+  medicineId?: string;
+  medicine?: string;
 }
 
 export function rowDataOf(row: HTMLElement): RowData {
@@ -107,6 +140,8 @@ export function rowDataOf(row: HTMLElement): RowData {
     value: row.dataset.value,
     quality: row.dataset.quality,
     noteRepeats: row.dataset.noteRepeats === 'true',
+    medicineId: row.dataset.medicineId || undefined,
+    medicine: row.dataset.medicine || undefined,
   };
 }
 
@@ -114,6 +149,13 @@ export function rowDataOf(row: HTMLElement): RowData {
 export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look: MenuLook): Promise<MenuSave | null> {
   const value = row.value !== undefined && row.value !== '' ? Number(row.value) : null;
   const last = lastEventOf(card.hass, card.dog, type);
+  const medicines = type === 'medicine' ? [...(medicinesOf(card.hass, card.dog) ?? [])] : [];
+  // A removed medicine is not in the list: show it, so the dose keeps it.
+  if (row.medicineId && type === 'medicine' && !medicines.some((m) => m.id === row.medicineId)) {
+    medicines.push({
+      id: row.medicineId, name: row.medicine || '?', repeat: 'once', nextDue: null, daysLeft: null, lastDose: null,
+    });
+  }
   return openMenu({
     type,
     label: look.label,
@@ -124,19 +166,23 @@ export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look:
     returnFocus: look.returnFocus,
     sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
     dogName: card.dog,
+    medicines,
     edit: {
       eventId: row.eventId,
       iso: row.iso,
       value: Number.isFinite(value) ? value : null,
       quality: row.quality || undefined,
       noteRepeats: row.noteRepeats,
+      medicineId: row.medicineId,
     },
     save: async (entry) => {
+      if (type === 'medicine') await addNewMedicine(card, entry);
       await updateEvent(card.hass, row.eventId, {
         timestamp: entry.iso,
         ...(entry.value !== undefined ? { value: entry.value } : {}),
         ...(entry.quality ? { quality: entry.quality } : {}),
         ...(entry.sleepKind ? { sleep_kind: entry.sleepKind } : {}),
+        ...(entry.medicineId && entry.medicineId !== row.medicineId ? { medicine: entry.medicineId } : {}),
         ...(entry.note !== undefined ? { note: entry.note } : {}),
       });
     },

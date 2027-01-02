@@ -19,6 +19,9 @@ Services:
   pawsistant.start_sleep    — Mark a dog asleep (a sleep in progress is not an event)
   pawsistant.end_sleep      — Wake a dog up: log 1 sleep event with the length
   pawsistant.cancel_sleep   — Clear a sleep in progress without a log
+  pawsistant.add_medicine   — Add a medicine with its schedule to a dog
+  pawsistant.update_medicine — Rename a medicine or change its schedule
+  pawsistant.remove_medicine — Remove a medicine (its past doses keep the name)
 """
 
 from __future__ import annotations
@@ -71,6 +74,7 @@ from .event_fields import (
 )
 from .event_rows import event_row, people_by_id, people_by_name
 from . import sleep as sleep_rules
+from . import medicines as med_rules
 from .coordinator import PawsistantCoordinator
 from .store import PawsistantStore, _parse_timestamp
 
@@ -92,6 +96,7 @@ LOG_EVENT_SCHEMA = vol.Schema(
         vol.Optional("timestamp"): cv.string,
         vol.Optional("quality"): vol.In(POOP_QUALITIES),
         vol.Optional("sleep_kind"): vol.In(SLEEP_KINDS),
+        vol.Optional("medicine"): cv.string,
     }
 )
 
@@ -110,6 +115,8 @@ UPDATE_EVENT_SCHEMA = vol.Schema(
         # An empty text removes the field.
         vol.Optional("quality"): vol.In([*POOP_QUALITIES, ""]),
         vol.Optional("sleep_kind"): vol.In([*SLEEP_KINDS, ""]),
+        # A medicine name or id. An empty text removes it.
+        vol.Optional("medicine"): cv.string,
     }
 )
 
@@ -291,6 +298,24 @@ END_SLEEP_SCHEMA = vol.Schema(
 )
 
 CANCEL_SLEEP_SCHEMA = vol.Schema({vol.Required("dog"): cv.string})
+
+ADD_MEDICINE_SCHEMA = vol.Schema(
+    {
+        vol.Required("dog"): cv.string,
+        vol.Required("name"): cv.string,
+        vol.Required("repeat"): vol.In(med_rules.REPEATS),
+    }
+)
+
+UPDATE_MEDICINE_SCHEMA = vol.Schema(
+    {
+        vol.Required("medicine_id"): cv.string,
+        vol.Optional("name"): cv.string,
+        vol.Optional("repeat"): vol.In(med_rules.REPEATS),
+    }
+)
+
+REMOVE_MEDICINE_SCHEMA = vol.Schema({vol.Required("medicine_id"): cv.string})
 
 
 SET_SHOWN_TYPES_SCHEMA = vol.Schema(
@@ -520,8 +545,9 @@ async def _ws_handle_get_events(
     page = all_events[offset : offset + limit]
 
     names, user_ids = people_by_id(hass), people_by_name(hass)
+    medicine_names = store.medicine_names()
     result_events = [
-        event_row(e, _parse_timestamp(e.get("timestamp", "")), names, user_ids)
+        event_row(e, _parse_timestamp(e.get("timestamp", "")), names, user_ids, medicine_names)
         for e in page
     ]
 
@@ -682,19 +708,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if dog_id is None:
             _LOGGER.error("pawsistant.log_event: dog '%s' not found", dog_name)
             return None
+        given = _fields_for_type(call.data["event_type"], call.data)
+        if call.data["event_type"] == "medicine" and call.data.get("medicine"):
+            given["medicine_id"] = _medicine_id(store, dog_id, call.data["medicine"])
         event = await _log(
             dog_id,
             call.data["event_type"],
             note=call.data.get("note", ""),
             value=call.data.get("value"),
             timestamp=call.data.get("timestamp"),
-            given=_fields_for_type(call.data["event_type"], call.data),
+            given=given,
             user_id=call.context.user_id,
         )
         _LOGGER.debug(
             "Logged %s event for '%s' (id=%s)", event["event_type"], dog_name, event["id"]
         )
         return {"event_id": event["id"]}
+
+    def _medicine_id(store: PawsistantStore, dog_id: str, ref: str) -> str:
+        """Return the id of the medicine that *ref* names for the dog, or raise."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        med_id = med_rules.find_medicine(store.get_medicines(), dog_id, ref)
+        if med_id is None:
+            raise ServiceValidationError(
+                f"The medicine '{ref}' is not known for this pet. Add it with "
+                "pawsistant.add_medicine first."
+            )
+        return med_id
 
     async def _log(
         dog_id: str,
@@ -720,6 +761,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             field_value = given.get(key) or note_fields.get(key)
             if field_value:
                 extra[key] = field_value
+        if given.get("medicine_id"):
+            extra["medicine_id"] = given["medicine_id"]
         if extra.get("quality"):
             value = float(value_for_quality(extra["quality"]))
         if event_type == "sleep" and not extra.get("sleep_kind"):
@@ -800,10 +843,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         new_timestamp: str | None = call.data.get("timestamp")
         # The old timestamp identifies the Home Keeper completion this event stands
         # for, and update_event returns the already-patched record — so read it first.
-        wants_fields = "quality" in call.data or "sleep_kind" in call.data
+        wants_fields = any(k in call.data for k in ("quality", "sleep_kind", "medicine"))
         before = await store.get_event(event_id) if (new_timestamp or wants_fields) else None
         old_timestamp = (before or {}).get("timestamp")
         fields = _fields_for_type((before or {}).get("event_type", ""), call.data)
+        if (before or {}).get("event_type") == "medicine" and "medicine" in call.data:
+            ref = call.data["medicine"]
+            fields["medicine_id"] = (
+                _medicine_id(store, before.get("dog_id", ""), ref) if ref else ""
+            )
         updated = await store.update_event(
             event_id=event_id,
             timestamp=new_timestamp,
@@ -1460,6 +1508,77 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # ------------------------------------------------------------------
+    # Medicines: each pet has its own medicines, each with 1 schedule. The rules
+    # are in medicines.py.
+    # ------------------------------------------------------------------
+
+    def _medicine_or_raise(store: PawsistantStore, med_id: str) -> dict[str, Any]:
+        from homeassistant.exceptions import ServiceValidationError
+
+        med = store.get_medicines().get(med_id)
+        if med is None:
+            raise ServiceValidationError(f"The medicine id '{med_id}' is not known.")
+        return med
+
+    async def handle_add_medicine(call: ServiceCall) -> dict[str, Any]:
+        """Handle pawsistant.add_medicine. Returns the id of the new medicine."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        store, coord = _get_store_and_coord()
+        dog_id = _find_dog_id(store, call.data["dog"])
+        if dog_id is None:
+            raise ServiceValidationError(f"The dog '{call.data['dog']}' is not known.")
+        try:
+            name = med_rules.clean_name(call.data["name"])
+            med_rules.check_unique_name(store.get_medicines(), dog_id, name)
+        except med_rules.MedicineError as err:
+            raise ServiceValidationError(str(err)) from err
+        med_id = await store.add_medicine(dog_id, name, call.data["repeat"])
+        await coord.async_refresh()
+        return {"medicine_id": med_id}
+
+    async def handle_update_medicine(call: ServiceCall) -> None:
+        """Handle pawsistant.update_medicine."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        store, coord = _get_store_and_coord()
+        med_id = call.data["medicine_id"]
+        med = _medicine_or_raise(store, med_id)
+        name = None
+        if "name" in call.data:
+            try:
+                name = med_rules.clean_name(call.data["name"])
+                med_rules.check_unique_name(
+                    store.get_medicines(), med.get("dog_id", ""), name, skip_id=med_id
+                )
+            except med_rules.MedicineError as err:
+                raise ServiceValidationError(str(err)) from err
+        await store.update_medicine(med_id, name=name, repeat=call.data.get("repeat"))
+        await coord.async_refresh()
+
+    async def handle_remove_medicine(call: ServiceCall) -> None:
+        """Handle pawsistant.remove_medicine. Past doses keep the name."""
+        store, coord = _get_store_and_coord()
+        med_id = call.data["medicine_id"]
+        _medicine_or_raise(store, med_id)
+        await store.update_medicine(med_id, archived=True)
+        await coord.async_refresh()
+
+    hass.services.async_register(
+        DOMAIN,
+        "add_medicine",
+        handle_add_medicine,
+        schema=ADD_MEDICINE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN, "update_medicine", handle_update_medicine, schema=UPDATE_MEDICINE_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "remove_medicine", handle_remove_medicine, schema=REMOVE_MEDICINE_SCHEMA
+    )
+
+    # ------------------------------------------------------------------
     # Cross-integration: mirror Home Keeper task completions back into events
     # (Direction B). The opposite direction lives in handle_log_event.
     # ------------------------------------------------------------------
@@ -1625,6 +1744,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "start_sleep",
             "end_sleep",
             "cancel_sleep",
+            "add_medicine",
+            "update_medicine",
+            "remove_medicine",
         ):
             hass.services.async_remove(DOMAIN, service)
 
