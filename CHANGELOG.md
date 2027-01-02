@@ -4,6 +4,12 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.106.1] - 2027-01-02
+
+### Fixed
+- You can change the order of the buttons on a phone. The handle in the editor of the card works
+  with a finger, a mouse and the arrow keys. Only a type with a button has a handle.
+
 ## [2.106.0] - 2027-01-02
 
 ### Added

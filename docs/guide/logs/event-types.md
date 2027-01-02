@@ -56,8 +56,9 @@ Pawsistant creates this sensor when the integration loads.
 You have 3 places to manage event types.
 
 - **The editor of the card.** Edit the dashboard and select **Edit** on the card. The panel
-  lists the types. Drag the handle to change the order. The eye button shows or hides the button of a type. You can
-  add, edit and delete a type here.
+  lists the types. The eye button shows or hides the button of a type. A type with a button has
+  a handle to change the order, by a drag or with the arrow keys. You can also add, edit and delete a
+  type here.
 - **The options of the integration.** Select **Edit event types**.
 - **Services.** Use `pawsistant.add_event_type`, `pawsistant.update_event_type`,
   `pawsistant.delete_event_type` and `pawsistant.set_shown_types`.
