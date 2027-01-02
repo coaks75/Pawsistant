@@ -45,6 +45,32 @@ content: |
   {% endfor %}
 ```
 
+## Graphs
+
+The **Statistics graph** card of Home Assistant can show the weight and the totals of each day.
+This example shows the cups of each day:
+
+```yaml
+type: statistics-graph
+entities:
+  - sensor.biscuit_daily_food_amount
+stat_types:
+  - change
+period: day
+days_to_show: 30
+chart_type: bar
+```
+
+For the weight, use `mean` and a line chart.
+
+The graph follows the event log. If you log, edit or delete an event of an earlier day,
+Pawsistant corrects that day in the graph. Load the page again to see it. After you install this
+version, it also fills the days that have events from before the sensor existed.
+
+- This works for weight, food, walks and sleep. It does not work for the count sensors.
+- The **History** panel does not change. It shows what the sensor was at each moment.
+- A correction of today comes on the next day.
+
 ## Types that have sensors
 
 - **Most Recent**: food, treat, walk, pee, poop, water, sleep, teeth, grooming, training,

@@ -10,7 +10,7 @@ implements:
   - custom_components/pawsistant/medicines.py
   - custom_components/pawsistant/totals.py
 related: [architecture, home-keeper-link]
-source_hash: e0178d9e2e91
+source_hash: 8687c384c12a
 ---
 
 # Data model
@@ -145,6 +145,6 @@ writes a plan only if it has no error.
 
 - The storage keys `pawsistant` and `pawsistant_events_YYYY`, and the event keys.
 - The optional fields `quality`, `sleep_kind`, `created_by` and `medicine_id`, and their values.
-- The meta keys `active_sleep`, `night_hours`, `medicines`, and the `repeat` values.
+- The meta keys `active_sleep`, `night_hours`, `medicines`, `chart_start`, and the `repeat` values.
 - The export format number 1, and the keys of the document.
 - The metric names and the key rules of an event type.

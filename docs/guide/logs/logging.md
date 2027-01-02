@@ -138,8 +138,8 @@ logs nothing, because a weight needs a number.
 - Pawsistant stores the weight in pounds. The card converts the value for the display.
 - The weight sensor shows the weight with the newest date, in pounds, so a weight from an earlier
   day does not change it.
-- A graph of the sensor shows the value that the sensor had each day, so an older weight is not
-  in the graph. The event log shows each weight.
+- A graph of the sensor shows an older weight on its own day. See
+  [Graphs](../views/sensors.md#graphs).
 
 ## Details in the event log
 

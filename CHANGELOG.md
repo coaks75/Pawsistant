@@ -4,6 +4,13 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.109.0] - 2027-01-02
+
+### Added
+- A graph of the weight, food, walk or sleep sensor follows the event log. If you log, edit or
+  delete an event of an earlier day, Pawsistant corrects that day in the long-term statistics of
+  Home Assistant. It also fills the days before the sensor existed.
+
 ## [2.108.0] - 2027-01-02
 
 ### Added
