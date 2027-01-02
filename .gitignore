@@ -19,3 +19,6 @@ htmlcov/
 styles/*
 # The house style is source, not a synced package.
 !styles/STE/
+
+# Pictures that a local test run uploads
+tests/integration/ha_config/pawsistant_pictures/

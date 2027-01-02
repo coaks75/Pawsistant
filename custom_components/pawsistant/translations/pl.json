@@ -139,6 +139,21 @@
           "repeat": "Powtarzaj",
           "remove": "Usuń ten lek"
         }
+      },
+      "medicine_reminders": {
+        "title": "Przypomnienia o lekach",
+        "description": "Codziennie o tej porze każdy wybrany telefon dostaje powiadomienie o każdym leku, który trzeba podać lub który jest spóźniony, aż zapiszesz dawkę. Przycisk Podano zapisuje dawkę.",
+        "data": {
+          "phones": "Telefony",
+          "time": "Godzina",
+          "path": "Pulpit do otwarcia",
+          "send_test": "Wyślij teraz powiadomienie testowe"
+        },
+        "data_description": {
+          "phones": "Brak telefonów: brak przypomnień. Lista pokazuje telefony z aplikacją Home Assistant, które zezwalają na powiadomienia.",
+          "path": "Ścieżka otwierana po dotknięciu powiadomienia, na przykład /my-dog/home. Puste: otwiera się tylko aplikacja.",
+          "send_test": "Test trafia do telefonów wybranych powyżej."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Metryka przycisku musi być jedną z: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Nazwa jest pusta, za długa albo ma ją inny lek zwierzęcia."
+      "medicine_name": "Nazwa jest pusta, za długa albo ma ją inny lek zwierzęcia.",
+      "invalid_path": "Ścieżka musi zaczynać się od / i nie może mieć spacji.",
+      "phone_required": "Wybierz telefon do testu."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Gotowe",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Ustaw godziny snu nocnego",
-        "manage_medicines": "Zarządzaj lekami"
+        "manage_medicines": "Zarządzaj lekami",
+        "medicine_reminders": "Przypomnienia o lekach"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Do podania dzisiaj. Ostatnia dawka: {last}.",
+    "reminder_overdue": "Termin minął {due}. Ostatnia dawka: {last}.",
+    "reminder_given": "Podano",
+    "reminder_test": "To jest test. Przypomnienia o lekach docierają na ten telefon."
   }
 }

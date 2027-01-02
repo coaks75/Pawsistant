@@ -139,6 +139,21 @@
           "repeat": "重复",
           "remove": "移除此药物"
         }
+      },
+      "medicine_reminders": {
+        "title": "用药提醒",
+        "description": "每天的这个时间，所选的每部手机会收到每种到期或逾期药物的通知，直到您记录用药。“已给药”按钮会记录用药。",
+        "data": {
+          "phones": "手机",
+          "time": "时间",
+          "path": "要打开的仪表板",
+          "send_test": "立即发送测试通知"
+        },
+        "data_description": {
+          "phones": "不选手机就没有提醒。列表显示装有 Home Assistant 应用并允许通知的手机。",
+          "path": "点按通知时打开的路径，例如 /my-dog/home。留空则只打开应用。",
+          "send_test": "测试会发送到上面所选的手机。"
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "按钮指标必须是以下之一：daily_count、days_since、last_value、hours_since。",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "名称为空、太长，或宠物的其他药物已使用该名称。"
+      "medicine_name": "名称为空、太长，或宠物的其他药物已使用该名称。",
+      "invalid_path": "路径必须以 / 开头，且不能有空格。",
+      "phone_required": "请为测试选择一部手机。"
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "完成",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "设置夜间睡眠时段",
-        "manage_medicines": "管理药物"
+        "manage_medicines": "管理药物",
+        "medicine_reminders": "用药提醒"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "今天到期。上次用药：{last}。",
+    "reminder_overdue": "应于 {due} 用药。上次用药：{last}。",
+    "reminder_given": "已给药",
+    "reminder_test": "这是一条测试。用药提醒可以送达这部手机。"
   }
 }

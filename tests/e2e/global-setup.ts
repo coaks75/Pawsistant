@@ -54,8 +54,8 @@ async function ensureOnboarded(): Promise<string> {
     body: JSON.stringify({ client_id: CLIENT_ID, name: 'Test', username: USERNAME, password: PASSWORD, language: 'en' }),
   });
 
-  if (r.status === 403) {
-    // Already onboarded — log in via the API just to obtain a token for the states poll.
+  if (r.status === 403 || r.status === 404) {
+    // Already onboarded (404 after a restart of Home Assistant) — log in via the API just to obtain a token for the states poll.
     let lf = await fetch(`${HA_URL}/auth/login_flow`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

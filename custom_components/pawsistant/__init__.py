@@ -580,6 +580,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """
     # Register frontend resources (safe to call multiple times due to guard)
     await _ensure_frontend_registered(hass)
+    # The manifest depends on http, so only a test can have no server here.
+    if getattr(hass, "http", None) is not None:
+        from . import pictures_api
+
+        pictures_api.async_register(hass)
 
     store = PawsistantStore(hass)
     await store.load()
@@ -1692,6 +1697,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(
         async_track_time_change(hass, _new_day, hour=0, minute=0, second=0)
     )
+
+    async def _log_dose(dog_id: str, med_id: str, user_id: str | None) -> None:
+        await _log(
+            dog_id,
+            "medicine",
+            note="",
+            value=None,
+            timestamp=None,
+            given={"medicine_id": med_id},
+            user_id=user_id,
+        )
+
+    from .reminders import MedicineReminders
+
+    coordinator.reminders = MedicineReminders(hass, coordinator, _log_dose)
+    coordinator.reminders.start()
+    entry.async_on_unload(coordinator.reminders.stop)
 
     # Register WebSocket command for paginated timeline (safe to re-register on reload)
     websocket_api.async_register_command(hass, _ws_handle_get_events)

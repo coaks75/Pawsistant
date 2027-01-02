@@ -170,6 +170,7 @@ export function submitBackdate(
   card._pending.add({ dog: card._config.dog, type, iso: timestamp, note }, {
     onSaved: (eventId) => {
       if (btn) card._showSuccessFlash(btn);
+      card._playAction(type);
       card._supplyToast(meta, type, before, eventId);
     },
   });
@@ -187,6 +188,7 @@ export function submitWeight(
   logEvent(card._hass!, card._config.dog, 'weight', extra)
     .then(() => {
       card._showSuccessFlash(btn);
+      card._playAction('weight');
       card._setTimeout(() => {
         closeForm(card);
         card._fetchTimeline();

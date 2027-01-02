@@ -29,6 +29,7 @@ import { badgeHTML, stockOf, supplyRows, openSuppliesDialog, showToast, toastTex
 import type { Stock } from './supply';
 import { shownTypesOf } from './shown-types';
 import { SUMMARY_CSS, SUMMARY_TICK_MS, summaryHTML, summaryRows } from './summary';
+import { DogPicture, PICTURE_CSS } from './pictures';
 import { FILTER_CSS, bindFilter, filterHTML, filterTypes, markFilter } from './timeline-filter';
 import type { EventMeta, SupplyFormState } from './types';
 import { setLang, T, TP } from './i18n';
@@ -71,6 +72,8 @@ export class PawsistantCard extends HTMLElement {
   /** The rows that are known for the same-minute check of a menu, whatever the filter. */
   _knownRows: TimelineEvent[] = [];
   _summaryTimer: ReturnType<typeof setInterval> | null = null;
+  /** The picture of the pet. It stays the same element through the redraws. */
+  _picture: DogPicture = new DogPicture();
   /** Entries that wait for Home Assistant. They show in the log as faded rows. */
   _pending: PendingLog = new PendingLog({
     getHass: () => this._hass ?? undefined,
@@ -141,6 +144,7 @@ export class PawsistantCard extends HTMLElement {
       }
     }
     this._drawSummary();
+    this._picture.update(hass, this._config.dog);
     // Trigger initial timeline fetch once dog_id is available from sensor attributes
     if (!this._timelineFetched && !this._timelineLoading) {
       const dogId = this._getDogId();
@@ -165,6 +169,7 @@ export class PawsistantCard extends HTMLElement {
       clearTimeout(id);
     }
     this._timers = [];
+    this._picture.stop();
     closeConfirm();
   }
 
@@ -521,6 +526,7 @@ export class PawsistantCard extends HTMLElement {
         }
         ${SUPPLY_CSS}
         ${SUMMARY_CSS}
+        ${PICTURE_CSS}
         ${FILTER_CSS}
         .supplies-btn {
           background: none; border: none; cursor: pointer; font-size: 16px;
@@ -888,6 +894,7 @@ export class PawsistantCard extends HTMLElement {
     if (filterBar) filterBar.scrollLeft = filterScroll;
     bindFilter(filterBar, (type) => { void this._setFilter(type); });
     this._drawSummary();
+    root.getElementById('picture-slot')?.replaceWith(this._picture.el);
     root.querySelector('#supplies-btn')?.addEventListener('click', () => this._openSupplies());
     this._drawToast();
   }
@@ -905,6 +912,7 @@ export class PawsistantCard extends HTMLElement {
           <span class="card-title">🐾 ${_escapeHTML(dogName)}</span>
           ${this._supplyRows().length ? `<button class="supplies-btn" id="supplies-btn" title="${_escapeHTML(T('supply.open'))}" aria-label="${_escapeHTML(T('supply.open'))}" aria-haspopup="dialog">📦</button>` : ''}
         </div>
+        <div id="picture-slot"></div>
         ${this._config.show_summary === false ? '' : `<dl class="summary" id="summary" aria-label="${_escapeHTML(T('summary.title'))}"></dl>`}
 
         <div class="quick-log-section">
@@ -937,6 +945,7 @@ export class PawsistantCard extends HTMLElement {
     // The row shows in the log at once. The tap sends the phone time, so a retry keeps it.
     this._pending.add({ dog: this._config.dog, type, iso: new Date().toISOString() }, {
       onSaved: (eventId) => {
+        this._playAction(type);
         this._supplyToast(meta, type, before, eventId);
         if (btn) {
           delete btn.dataset.pending;
@@ -1023,6 +1032,11 @@ export class PawsistantCard extends HTMLElement {
     });
   }
 
+  /** Play the animation of a type, if the pet has one. */
+  _playAction(type: string) {
+    void this._picture.play(type, this._displayLabel(type, getMeta(type, this._registry().registry)));
+  }
+
   /* ── Success flash ─────────────────────────────────────────────────── */
   _showSuccessFlash(btn: HTMLButtonElement) {
     const originalHTML = btn.innerHTML;
@@ -1051,17 +1065,27 @@ export class PawsistantCard extends HTMLElement {
     this._dismissForm();
     const meta = getMeta(type, this._registry().registry);
     const before = stockOf(this._hass, meta.supply);
+    // The menu covers the picture: play the animation when it is saved and the menu is gone.
+    let saved = false;
+    let closed = false;
+    const play = () => { if (saved && closed) this._playAction(type); };
     void openLogMenu(
       this._menuCard(),
       type,
       { label: this._displayLabel(type, meta), emoji: meta.emoji, returnFocus: btn },
       {
-        onSaved: (eventId) => {
+        onSaved: (eventId, entry) => {
           this._showSuccessFlash(btn);
           this._supplyToast(meta, type, before, eventId);
+          // The animation of Sleep shows a pet that falls asleep: not for Woke up or Undo.
+          saved = entry?.action !== 'woke' && entry?.action !== 'undo';
+          play();
         },
       },
-    );
+    ).then(() => {
+      closed = true;
+      play();
+    });
   }
 
   /** Open the menu to change a saved entry of a log row. */

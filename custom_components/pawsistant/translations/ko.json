@@ -139,6 +139,21 @@
           "repeat": "반복",
           "remove": "이 약 삭제"
         }
+      },
+      "medicine_reminders": {
+        "title": "약 알림",
+        "description": "매일 이 시간에 선택한 각 휴대전화로 오늘 투약하거나 기한이 지난 약마다 알림을 보냅니다. 투약을 기록할 때까지 매일 보냅니다. 투약함 버튼을 누르면 기록됩니다.",
+        "data": {
+          "phones": "휴대전화",
+          "time": "시간",
+          "path": "열 대시보드",
+          "send_test": "지금 테스트 알림 보내기"
+        },
+        "data_description": {
+          "phones": "휴대전화가 없으면 알림도 없습니다. Home Assistant 앱이 있고 알림을 허용한 휴대전화가 목록에 나옵니다.",
+          "path": "알림을 탭하면 열리는 경로입니다. 예: /my-dog/home. 비워 두면 앱만 열립니다.",
+          "send_test": "테스트는 위에서 선택한 휴대전화로 갑니다."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "버튼 메트릭은 daily_count, days_since, last_value, hours_since 중 하나여야 합니다.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "이름이 비어 있거나 너무 길거나 반려동물의 다른 약과 같습니다."
+      "medicine_name": "이름이 비어 있거나 너무 길거나 반려동물의 다른 약과 같습니다.",
+      "invalid_path": "경로는 /로 시작하고 공백이 없어야 합니다.",
+      "phone_required": "테스트할 휴대전화를 선택하세요."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "완료",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "밤잠 시간 설정",
-        "manage_medicines": "약 관리"
+        "manage_medicines": "약 관리",
+        "medicine_reminders": "약 알림"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "오늘 투약일입니다. 마지막 투약: {last}.",
+    "reminder_overdue": "투약일은 {due}이었습니다. 마지막 투약: {last}.",
+    "reminder_given": "투약함",
+    "reminder_test": "테스트입니다. 약 알림이 이 휴대전화에 도착합니다."
   }
 }

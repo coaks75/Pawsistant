@@ -139,6 +139,21 @@
           "repeat": "Tekrar",
           "remove": "Bu ilacı kaldır"
         }
+      },
+      "medicine_reminders": {
+        "title": "İlaç hatırlatıcıları",
+        "description": "Her gün bu saatte, seçilen her telefon, günü gelen veya geciken her ilaç için siz bir doz kaydedene kadar bildirim alır. Verildi düğmesi dozu kaydeder.",
+        "data": {
+          "phones": "Telefonlar",
+          "time": "Saat",
+          "path": "Açılacak pano",
+          "send_test": "Şimdi bir deneme bildirimi gönder"
+        },
+        "data_description": {
+          "phones": "Telefon yoksa hatırlatıcı yok. Liste, Home Assistant uygulaması olan ve bildirimlere izin veren telefonları gösterir.",
+          "path": "Bildirime dokununca açılan yol, örneğin /my-dog/home. Boşsa yalnızca uygulama açılır.",
+          "send_test": "Deneme, yukarıda seçtiğiniz telefonlara gider."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Düğme metriği şunlardan biri olmalıdır: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Ad boş, çok uzun veya evcil hayvanın başka bir ilacında var."
+      "medicine_name": "Ad boş, çok uzun veya evcil hayvanın başka bir ilacında var.",
+      "invalid_path": "Yol / ile başlamalı ve boşluk içermemeli.",
+      "phone_required": "Deneme için bir telefon seçin."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Tamamlandı",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Gece uykusu saatlerini ayarla",
-        "manage_medicines": "İlaçları yönet"
+        "manage_medicines": "İlaçları yönet",
+        "medicine_reminders": "İlaç hatırlatıcıları"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Bugün verilecek. Son doz: {last}.",
+    "reminder_overdue": "{due} tarihinde verilecekti. Son doz: {last}.",
+    "reminder_given": "Verildi",
+    "reminder_test": "Bu bir denemedir. İlaç hatırlatıcıları bu telefona ulaşıyor."
   }
 }

@@ -67,6 +67,8 @@ class PawsistantCoordinator(DataUpdateCoordinator[dict[str, list[dict[str, Any]]
         )
         self.store = store
         self._entry = entry
+        # Set by async_setup_entry, for the options flow (reminders.py).
+        self.reminders: Any = None
         # Track last prune time so pruning only happens once per day
         self._last_prune: datetime | None = None
 

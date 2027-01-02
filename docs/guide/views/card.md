@@ -18,6 +18,7 @@ dog: Sharky
 ## What the card shows
 
 - The name of the pet.
+- The [picture](#the-pictures) of the pet, if you added one.
 - The [summary](#the-summary) of the day.
 - A button for each shown event type, with its metric badge.
 - The package button, if an event type uses a supply. See [Supplies](../logs/supplies.md).
@@ -42,6 +43,31 @@ The summary is at the top of the card. A row shows only if the pet has data for 
 
 The totals come from the [sensors](sensors.md#totals-of-the-day). To hide the summary, clear
 **Show the summary** in the visual editor.
+
+## The pictures
+
+The card can show your own pictures of the pet. Every picture is optional.
+
+| Picture | When the card shows it |
+| --- | --- |
+| Awake | The pet is awake |
+| Asleep | A sleep is in progress. See [Sleep](../logs/logging.md#sleep) |
+| An event type, such as Food | For 3 to 8 seconds after you log that event on this card |
+
+To add a picture:
+
+1. Edit the dashboard and select **Edit** on the card.
+2. Go to **Pictures** and select **Choose** next to a picture.
+3. Select a file. The row shows the picture, and says if it is animated.
+4. Select **Save**.
+
+A file can be a WebP, GIF, PNG or JPEG image of 5 MB or less. On an iPhone, pick an animation
+from Files. Photos can turn it into a still image. Only an administrator can change the
+pictures.
+
+Home Assistant keeps the files in the `pawsistant_pictures` folder of your configuration
+folder, so a full backup has them. The address of a picture is random and has no login. A
+person who has the address can see the picture.
 
 ## Options
 
@@ -70,7 +96,7 @@ type a name.
 
 Below them is the panel of the event types. There you set which buttons the card shows. See
 [Event types](../logs/event-types.md). A change in this panel saves at once, and **Cancel**
-does not undo it.
+does not undo it. The [pictures](#the-pictures) are below the event types.
 
 ![The visual editor of the card](../../images/card-editor.png)
 

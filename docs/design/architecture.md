@@ -8,15 +8,15 @@ implements:
   - custom_components/pawsistant/sensor.py
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
-related: [data-model, frontend, home-keeper-link]
-source_hash: e23114617c64
+related: [data-model, frontend, home-keeper-link, pictures-reminders]
+source_hash: 1e0a0ab5f72e
 ---
 
 # Architecture
 
 Pawsistant is a Home Assistant integration with domain `pawsistant`. It records the
 events of a pet, such as a walk or a meal. It stores them on the Home Assistant instance.
-It adds sensors, 20 services, 1 websocket command and 2 dashboard cards.
+It adds sensors, 20 services, 1 websocket command, 2 HTTP views and 2 dashboard cards.
 
 ## Goals
 
@@ -45,11 +45,12 @@ It adds sensors, 20 services, 1 websocket command and 2 dashboard cards.
 | `__init__.py` | Setup, the 20 services, the websocket command, the card registration |
 | `coordinator.py` | 1 `PawsistantCoordinator` for each config entry. It reads the store |
 | `sensor.py` | The sensor entities of each pet |
-| `config_flow.py` | The first-pet flow and the options flow, with the night hours and the medicines |
+| `config_flow.py` | The first-pet flow and the options flow, with the night hours, medicines and reminders |
 | `diagnostics.py` | The diagnostics download, with the card registration state. No user id |
 | `const.py` | The domain, the 14 built-in event types and the validation rules |
 | `store.py` | The storage layer. See [data-model.md](data-model.md) |
 | `event_fields.py`, `event_rows.py`, `sleep.py`, `medicines.py`, `totals.py` | The optional event fields, the log rows, the sleep and medicine rules, and the day totals. See [data-model.md](data-model.md) |
+| `pictures.py`, `pictures_api.py`, `reminders.py` | See [pictures-reminders.md](pictures-reminders.md) |
 | `care_link.py`, `supply_link.py` | The Home Keeper link. See [home-keeper-link.md](home-keeper-link.md) |
 
 ### Write path
@@ -59,10 +60,9 @@ It adds sensors, 20 services, 1 websocket command and 2 dashboard cards.
 3. The handler asks the coordinator to refresh. Each sensor reads the new data.
 4. If the event has a care schedule or a supply, the handler calls Home Keeper.
 
-The coordinator also refreshes every 5 minutes. Time-based sensors, such as the days
-since a medicine, then stay current with no service call. At midnight, all sensors update
-at once, so the totals of the day start again. Once a day the refresh prunes
-old events (see [data-model.md](data-model.md)).
+The coordinator also refreshes every 5 minutes, so time-based sensors stay current. At
+midnight, all sensors update at once, so the totals of the day start again. Once a day the
+refresh prunes old events (see [data-model.md](data-model.md)).
 
 ### Config entry and pets
 
@@ -105,7 +105,7 @@ reads its badges from them, so it works for a custom type. The rows of `events` 
 
 The sleep state sensor has `pawsistant_sensor: sleep_state`, so the card finds it. Its
 attributes give the start of the sleep in progress, the end of the last sleep, the name of
-the person who started the sleep, and the night hours. The medicine next due sensor has
+the person who started the sleep, the night hours and the pictures. The medicine next due sensor has
 `pawsistant_sensor: medicines` and a `medicines` list with the due state of each medicine.
 The 3 total sensors have `state_class: total` and a `last_reset` at local midnight, so the
 statistics stay right after a delete. The card shows their states and adds nothing up itself.
@@ -139,4 +139,4 @@ diagnostics download shows the registration state.
 - The domain `pawsistant`, the service names and their fields.
 - The entity ids and `unique_id` values of the sensors.
 - The event `pawsistant_data_imported` and the websocket command `pawsistant/get_events`.
-- The URL `/pawsistant/pawsistant-card.js` of the card resource.
+- The URL `/pawsistant/pawsistant-card.js` of the card resource, and the URLs of the 2 views.

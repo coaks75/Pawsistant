@@ -84,6 +84,7 @@ def test_options_flow_done(ha):
         ("add_dog", "add_dog"),
         ("remove_dog", "remove_dog"),
         ("edit_event_types", "manage_event_types"),
+        ("medicine_reminders", "medicine_reminders"),
     ],
 )
 def test_options_flow_each_menu_entry_opens(ha, action, step):

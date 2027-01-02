@@ -139,6 +139,21 @@
           "repeat": "Upprepa",
           "remove": "Ta bort det här läkemedlet"
         }
+      },
+      "medicine_reminders": {
+        "title": "Läkemedelspåminnelser",
+        "description": "Varje dag vid den här tiden får varje vald telefon en avisering för varje läkemedel som ska ges eller är försenat, tills du loggar en dos. Knappen Given loggar dosen.",
+        "data": {
+          "phones": "Telefoner",
+          "time": "Tid",
+          "path": "Panel att öppna",
+          "send_test": "Skicka en testavisering nu"
+        },
+        "data_description": {
+          "phones": "Inga telefoner: inga påminnelser. Listan visar telefoner med Home Assistant-appen som tillåter aviseringar.",
+          "path": "Sökvägen som öppnas när du trycker på aviseringen, till exempel /my-dog/home. Tomt: bara appen öppnas.",
+          "send_test": "Testet går till telefonerna du valde ovan."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "Knappmetriken måste vara en av: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "Namnet är tomt, för långt eller används av ett annat läkemedel för djuret."
+      "medicine_name": "Namnet är tomt, för långt eller används av ett annat läkemedel för djuret.",
+      "invalid_path": "Sökvägen måste börja med / och får inte ha mellanslag.",
+      "phone_required": "Välj en telefon för testet."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Klar",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Ställ in nattsömnens timmar",
-        "manage_medicines": "Hantera läkemedel"
+        "manage_medicines": "Hantera läkemedel",
+        "medicine_reminders": "Läkemedelspåminnelser"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Ska ges i dag. Senaste dos: {last}.",
+    "reminder_overdue": "Skulle ges {due}. Senaste dos: {last}.",
+    "reminder_given": "Given",
+    "reminder_test": "Det här är ett test. Läkemedelspåminnelser når den här telefonen."
   }
 }

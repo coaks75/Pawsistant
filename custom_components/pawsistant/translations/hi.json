@@ -139,6 +139,21 @@
           "repeat": "दोहराएँ",
           "remove": "यह दवा हटाएँ"
         }
+      },
+      "medicine_reminders": {
+        "title": "दवा के रिमाइंडर",
+        "description": "हर दिन इस समय, चुने हुए हर फ़ोन को हर देय या बाकी दवा की सूचना मिलती है, जब तक आप खुराक दर्ज नहीं करते। \"दे दी\" बटन खुराक दर्ज करता है।",
+        "data": {
+          "phones": "फ़ोन",
+          "time": "समय",
+          "path": "खोलने वाला डैशबोर्ड",
+          "send_test": "अभी एक परीक्षण सूचना भेजें"
+        },
+        "data_description": {
+          "phones": "फ़ोन नहीं तो रिमाइंडर नहीं। सूची में वे फ़ोन हैं जिनमें Home Assistant ऐप है और सूचनाओं की अनुमति है।",
+          "path": "सूचना पर टैप करने से खुलने वाला पथ, जैसे /my-dog/home। खाली: केवल ऐप खुलता है।",
+          "send_test": "परीक्षण ऊपर चुने हुए फ़ोन पर जाता है।"
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "बटन मेट्रिक इनमें से एक होनी चाहिए: daily_count, days_since, last_value, hours_since।",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "नाम खाली है, बहुत लंबा है, या पालतू की किसी दूसरी दवा का है।"
+      "medicine_name": "नाम खाली है, बहुत लंबा है, या पालतू की किसी दूसरी दवा का है।",
+      "invalid_path": "पथ / से शुरू होना चाहिए और उसमें खाली जगह नहीं होनी चाहिए।",
+      "phone_required": "परीक्षण के लिए एक फ़ोन चुनें।"
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "हो गया",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "रात की नींद के घंटे सेट करें",
-        "manage_medicines": "दवाइयाँ प्रबंधित करें"
+        "manage_medicines": "दवाइयाँ प्रबंधित करें",
+        "medicine_reminders": "दवा के रिमाइंडर"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "आज देनी है। पिछली खुराक: {last}।",
+    "reminder_overdue": "{due} को देनी थी। पिछली खुराक: {last}।",
+    "reminder_given": "दे दी",
+    "reminder_test": "यह एक परीक्षण है। दवा के रिमाइंडर इस फ़ोन तक पहुँचते हैं।"
   }
 }

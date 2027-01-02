@@ -139,6 +139,21 @@
           "repeat": "Repetir",
           "remove": "Quitar este medicamento"
         }
+      },
+      "medicine_reminders": {
+        "title": "Recordatorios de medicamentos",
+        "description": "Cada día a esta hora, cada teléfono elegido recibe una notificación por cada medicamento pendiente o atrasado, hasta que registres una dosis. El botón Dado registra la dosis.",
+        "data": {
+          "phones": "Teléfonos",
+          "time": "Hora",
+          "path": "Panel que se abre",
+          "send_test": "Enviar ahora una notificación de prueba"
+        },
+        "data_description": {
+          "phones": "Sin teléfonos no hay recordatorios. La lista muestra los teléfonos con la app de Home Assistant que permiten notificaciones.",
+          "path": "La ruta que se abre al tocar la notificación, por ejemplo /my-dog/home. Vacío: solo se abre la app.",
+          "send_test": "La prueba va a los teléfonos elegidos arriba."
+        }
       }
     },
     "error": {
@@ -156,7 +171,9 @@
       "invalid_metric": "La métrica del botón debe ser una de: daily_count, days_since, last_value, hours_since.",
       "schedule_already_exists": "This pet already has a schedule for that activity.",
       "anchor_required": "A first-occurrence datetime is required for a fixed schedule.",
-      "medicine_name": "El nombre está vacío, es demasiado largo u otro medicamento de la mascota lo tiene."
+      "medicine_name": "El nombre está vacío, es demasiado largo u otro medicamento de la mascota lo tiene.",
+      "invalid_path": "La ruta debe empezar por / y no tener espacios.",
+      "phone_required": "Elige un teléfono para la prueba."
     }
   },
   "selector": {
@@ -168,7 +185,8 @@
         "done": "Hecho",
         "manage_care_schedules": "Manage care schedules",
         "sleep_hours": "Definir las horas de sueño nocturno",
-        "manage_medicines": "Gestionar medicamentos"
+        "manage_medicines": "Gestionar medicamentos",
+        "medicine_reminders": "Recordatorios de medicamentos"
       }
     },
     "medicine_repeat": {
@@ -566,5 +584,11 @@
         }
       }
     }
+  },
+  "common": {
+    "reminder_today": "Toca hoy. Última dosis: {last}.",
+    "reminder_overdue": "Tocaba el {due}. Última dosis: {last}.",
+    "reminder_given": "Dado",
+    "reminder_test": "Esto es una prueba. Los recordatorios de medicamentos llegan a este teléfono."
   }
 }

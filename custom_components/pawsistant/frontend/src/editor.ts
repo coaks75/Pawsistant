@@ -6,6 +6,8 @@ import type { HomeAssistant, PawsistantCardConfig } from './types';
 import { _escapeHTML, dogNamesFromHass } from './utils';
 import { T } from './i18n';
 import type { PawsistantEventTypes } from './event-types-panel';
+import './pictures-panel';
+import type { PawsistantPictures } from './pictures-panel';
 
 export class PawsistantCardEditor extends HTMLElement {
   _config: PawsistantCardConfig = { type: 'custom:pawsistant-card', dog: '' };
@@ -13,6 +15,8 @@ export class PawsistantCardEditor extends HTMLElement {
   _lastDogNamesKey: string = '';
   /** The event types panel. It stays the same element, so a redraw keeps an open form. */
   _panel: PawsistantEventTypes | null = null;
+  /** The Pictures panel, the same element too, so a redraw keeps a chosen file. */
+  _pictures: PawsistantPictures | null = null;
 
   setConfig(config: PawsistantCardConfig) {
     this._config = { ...config };
@@ -30,6 +34,7 @@ export class PawsistantCardEditor extends HTMLElement {
       this._render();
     } else if (this._panel) {
       this._panel.hass = h;
+      if (this._pictures) this._pictures.hass = h;
     }
   }
 
@@ -67,6 +72,7 @@ export class PawsistantCardEditor extends HTMLElement {
         .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--primary-text-color); cursor: pointer; }
         .check input { width: 20px; height: 20px; accent-color: var(--primary-color); }
         .types { border-top: 1px solid var(--divider-color); padding-top: 12px; }
+        .panels { display: flex; flex-direction: column; gap: 20px; }
         .hint { font-size: 11px; color: var(--secondary-text-color); margin-top: 3px; }
 
       </style>
@@ -95,6 +101,7 @@ export class PawsistantCardEditor extends HTMLElement {
         </label>
         <section class="types" id="ed-types">
           <div class="hint">${T('editor.event_types_hint')}</div>
+          <div class="panels"></div>
         </section>
       </div>
     `;
@@ -108,16 +115,19 @@ export class PawsistantCardEditor extends HTMLElement {
 
   }
 
-  /** Put the event types panel in the editor, if the pet exists. */
+  /** Put the event types panel and the Pictures panel in the editor, if the pet exists. */
   _mountPanel(dogNames: string[]) {
     const slot = this.shadowRoot!.querySelector<HTMLElement>('#ed-types')!;
     const known = dogNames.some((n) => n.toLowerCase() === (this._config.dog || '').toLowerCase());
     slot.hidden = !known;
     if (!known) return;
     this._panel ??= document.createElement('pawsistant-event-types') as PawsistantEventTypes;
-    slot.appendChild(this._panel);
-    this._panel.setConfig(this._config);
-    this._panel.hass = this.__hass;
+    this._pictures ??= document.createElement('pawsistant-pictures') as PawsistantPictures;
+    slot.querySelector('.panels')!.append(this._panel, this._pictures);
+    for (const panel of [this._panel, this._pictures]) {
+      panel.setConfig(this._config);
+      panel.hass = this.__hass;
+    }
   }
 
   _valueChanged() {
