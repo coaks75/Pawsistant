@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const ko: Dict = {
   'form.log_title': '{label} 기록',
   'form.edit_title': '{label} 편집',
-  'form.log_weight_title': '체중 기록',
-  'form.edit_weight_title': '체중 편집',
   'form.minutes_ago': '몇 분 전',
   'form.date_time': '날짜 및 시간',
   'form.pick_date': '이전 날짜…',
@@ -15,10 +13,8 @@ export const ko: Dict = {
   'form.cancel': '취소',
   'form.log_event': '이벤트 기록',
   'form.update_event': '이벤트 업데이트',
-  'form.update_weight': '체중 업데이트',
 
   'form.error.log_event': '이벤트 기록에 실패했습니다. 다시 시도해 주세요.',
-  'form.error.log_weight': '체중 기록에 실패했습니다. 다시 시도해 주세요.',
   'form.error.update_event': '이벤트 업데이트에 실패했습니다. 다시 시도해 주세요.',
 
   'timeline.title': '타임라인',
@@ -170,6 +166,7 @@ export const ko: Dict = {
   'detail.walk_minutes.one': '{n}분',
   'detail.walk_minutes.other': '{n}분',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': '1에서 999 사이의 체중을 입력하세요',
   'menu.close': '닫기',
   'menu.last': '최근:',
   'menu.none_yet': '아직 {label} 기록 없음',

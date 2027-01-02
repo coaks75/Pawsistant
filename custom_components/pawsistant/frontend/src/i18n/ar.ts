@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const ar: Dict = {
   'form.log_title': 'تسجيل {label}',
   'form.edit_title': 'تعديل {label}',
-  'form.log_weight_title': 'تسجيل الوزن',
-  'form.edit_weight_title': 'تعديل الوزن',
   'form.minutes_ago': 'دقائق مضت',
   'form.date_time': 'التاريخ والوقت',
   'form.pick_date': 'تاريخ أبكر…',
@@ -15,10 +13,8 @@ export const ar: Dict = {
   'form.cancel': 'إلغاء',
   'form.log_event': 'تسجيل الحدث',
   'form.update_event': 'تحديث الحدث',
-  'form.update_weight': 'تحديث الوزن',
 
   'form.error.log_event': 'تعذّر تسجيل الحدث. يُرجى المحاولة مرة أخرى.',
-  'form.error.log_weight': 'تعذّر تسجيل الوزن. يُرجى المحاولة مرة أخرى.',
   'form.error.update_event': 'تعذّر تحديث الحدث. يُرجى المحاولة مرة أخرى.',
 
   'timeline.title': 'الجدول الزمني',
@@ -170,6 +166,7 @@ export const ar: Dict = {
   'detail.walk_minutes.one': '{n} دقيقة',
   'detail.walk_minutes.other': '{n} دقيقة',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': 'أدخل وزنًا من 1 إلى 999',
   'menu.close': 'إغلاق',
   'menu.last': 'الأخير:',
   'menu.none_yet': 'لم يُسجَّل {label} بعد',

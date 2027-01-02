@@ -9,6 +9,7 @@
  *  - An edit calls update_event.
  *  - Sleep: Fell asleep, Woke up and Undo call start_sleep, end_sleep and cancel_sleep.
  *    A past sleep goes through the pending log, as a new entry.
+ *  - Weight: the value is in pounds. The menu shows it in the unit of the card.
  *  - Medicine: a new medicine is added (add_medicine) when Save is pressed, then the
  *    dose is saved with it.
  */
@@ -19,10 +20,12 @@ import { addMedicine, cancelSleep, endSleep, startSleep, updateEvent } from './s
 import { openMenu } from './menu-sheet';
 import type { MenuSave } from './menu-sheet';
 import { knownTimes, lastEventOf } from './menu-logic';
-import type { MenuType } from './menu-logic';
+import type { LastEvent, MenuType } from './menu-logic';
 import { sleepInfoOf } from './sleep-logic';
 import { medicinesOf } from './medicine-logic';
 import type { MedicineItem } from './medicine-logic';
+import type { WeightUnit } from './weight-logic';
+import { stateNum } from './utils';
 
 export interface MenuCard {
   hass: HomeAssistant;
@@ -32,6 +35,9 @@ export interface MenuCard {
   timelineEntity?: string;
   /** More rows that the card has loaded, such as the open log. */
   rows?: TimelineEvent[];
+  /** The unit of the card, and the weight sensor of the pet. */
+  weightUnit?: WeightUnit;
+  weightEntity?: string;
 }
 
 export interface MenuLook {
@@ -66,6 +72,14 @@ function knownRows(card: MenuCard): TimelineEvent[] {
   return rows;
 }
 
+/** The last entry of a type. For a weight with no recent sensor, the value of the weight sensor. */
+function lastOf(card: MenuCard, type: MenuType): LastEvent | null {
+  const last = lastEventOf(card.hass, card.dog, type);
+  if (last || type !== 'weight' || !card.weightEntity) return last;
+  const value = stateNum(card.hass, card.weightEntity);
+  return value === null ? null : { iso: '', value };
+}
+
 /** The hooks of a menu. onSaved also gets the choice, for the action of the Sleep menu. */
 export interface MenuHooks {
   onSaved?: (eventId: string | null, entry?: MenuSave) => void;
@@ -74,7 +88,7 @@ export interface MenuHooks {
 
 /** Open the menu for a new entry. Resolves with the saved entry, or null. */
 export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hooks: MenuHooks = {}): Promise<MenuSave | null> {
-  const last = lastEventOf(card.hass, card.dog, type);
+  const last = lastOf(card, type);
   const medicines = type === 'medicine' ? medicinesOf(card.hass, card.dog) ?? [] : [];
   return openMenu({
     type,
@@ -87,6 +101,7 @@ export function openLogMenu(card: MenuCard, type: MenuType, look: MenuLook, hook
     sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
     dogName: card.dog,
     medicines,
+    unit: card.weightUnit,
     save: async (entry) => {
       if (type === 'medicine') {
         const added = entry.newMedicine?.name;
@@ -111,7 +126,7 @@ function addPending(card: MenuCard, type: MenuType, entry: MenuSave, hooks: Pend
   return new Promise<void>((resolve, reject) => {
     card.pending.add(
       {
-        dog: card.dog, type, iso: entry.iso, value: entry.value, quality: entry.quality,
+        dog: card.dog, type, iso: entry.iso, note: entry.note || undefined, value: entry.value, quality: entry.quality,
         medicineId: entry.medicineId, medicineName,
       },
       {
@@ -137,6 +152,7 @@ export interface RowData {
   noteRepeats?: boolean;
   medicineId?: string;
   medicine?: string;
+  note?: string;
 }
 
 export function rowDataOf(row: HTMLElement): RowData {
@@ -148,13 +164,14 @@ export function rowDataOf(row: HTMLElement): RowData {
     noteRepeats: row.dataset.noteRepeats === 'true',
     medicineId: row.dataset.medicineId || undefined,
     medicine: row.dataset.medicine || undefined,
+    note: row.dataset.note || undefined,
   };
 }
 
 /** Open the menu to change a saved entry. Resolves with the change, or null. */
 export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look: MenuLook): Promise<MenuSave | null> {
   const value = row.value !== undefined && row.value !== '' ? Number(row.value) : null;
-  const last = lastEventOf(card.hass, card.dog, type);
+  const last = lastOf(card, type);
   const medicines = type === 'medicine' ? [...(medicinesOf(card.hass, card.dog) ?? [])] : [];
   // A removed medicine is not in the list: show it, so the dose keeps it.
   if (row.medicineId && type === 'medicine' && !medicines.some((m) => m.id === row.medicineId)) {
@@ -173,6 +190,7 @@ export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look:
     sleep: type === 'sleep' ? sleepInfoOf(card.hass, card.dog) : undefined,
     dogName: card.dog,
     medicines,
+    unit: card.weightUnit,
     edit: {
       eventId: row.eventId,
       iso: row.iso,
@@ -180,6 +198,7 @@ export function openEditMenu(card: MenuCard, type: MenuType, row: RowData, look:
       quality: row.quality || undefined,
       noteRepeats: row.noteRepeats,
       medicineId: row.medicineId,
+      note: row.note,
     },
     save: async (entry) => {
       if (type === 'medicine') await addNewMedicine(card, entry);

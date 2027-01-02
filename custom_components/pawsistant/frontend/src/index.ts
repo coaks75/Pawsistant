@@ -23,7 +23,7 @@ import './event-types-panel';
 import { openLogMenu, openEditMenu, rowDataOf } from './menu-open';
 import type { MenuCard } from './menu-open';
 import type { MenuType } from './menu-logic';
-import { openBackdateForm, openWeightForm, openEditForm, closeForm, showFormError } from './forms';
+import { openBackdateForm, openEditForm, closeForm, showFormError } from './forms';
 import { bindEvents, bindTimelineButtons } from './bindings';
 import { badgeHTML, stockOf, supplyRows, openSuppliesDialog, showToast, toastText, SUPPLY_CSS } from './supply';
 import type { Stock } from './supply';
@@ -34,6 +34,7 @@ import { PressGuard } from './press-guard';
 import { FILTER_CSS, bindFilter, filterHTML, filterTypes, markFilter } from './timeline-filter';
 import type { EventMeta, SupplyFormState } from './types';
 import { setLang, T, TP } from './i18n';
+import { DATE_INPUT_CSS } from './time-chooser';
 import { closeConfirm, confirmDestructive } from './confirm-dialog';
 import { eventDeleteText, eventTypeDeleteText, supplyUnlinkText } from './confirm-texts';
 
@@ -54,7 +55,7 @@ export class PawsistantCard extends HTMLElement {
   _config: PawsistantCardConfig = { type: 'custom:pawsistant-card', dog: '' };
   _hass: HomeAssistant | null = null;
   _lastHash: string | null = null;
-  _activeForm: string | null = null;          // null | 'backdate' | 'weight'
+  _activeForm: string | null = null;          // null | 'backdate' | 'edit' | 'supplies'
   _activeType: string | null = null;         // event type for backdate form
   _activeTriggerBtn: HTMLButtonElement | null = null;
   _timers: (ReturnType<typeof setTimeout> | number)[] = [];
@@ -486,7 +487,6 @@ export class PawsistantCard extends HTMLElement {
     let buttonsHTML = '';
     for (const type of shownTypes) {
       const meta = getMeta(type, registry);
-      const isWeight = type === 'weight';
 
       /* Inline count/stat for supported types. Per-type value resolution is
        * shared with the button card (see metrics.ts); this card formats the
@@ -501,12 +501,10 @@ export class PawsistantCard extends HTMLElement {
         else if (metric === 'hours_since') countSuffix = ` (${metricVal}h)`;
       }
 
-      const ariaLabel = isWeight
+      const ariaLabel = type === 'weight'
         ? T('button.aria.log_weight')
         : T('button.aria.log_event', { label: this._displayLabel(type, meta) });
-      const dataAttrs = isWeight
-        ? `data-type="weight" data-weight="true"`
-        : `data-type="${_escapeHTML(type)}" data-longpress="true"`;
+      const dataAttrs = `data-type="${_escapeHTML(type)}" data-longpress="true"`;
 
       buttonsHTML += `
         <button class="log-btn" ${dataAttrs} aria-label="${_escapeHTML(ariaLabel)}">
@@ -711,6 +709,7 @@ export class PawsistantCard extends HTMLElement {
           outline: 2px solid var(--primary-color, #2196f3);
           border-color: transparent;
         }
+        ${DATE_INPUT_CSS}
         .time-mode-toggle {
           align-self: flex-start;
           margin-top: 6px;
@@ -754,21 +753,6 @@ export class PawsistantCard extends HTMLElement {
           transition: background 0.15s;
         }
         .btn-cancel:active { background: var(--divider-color, #e0e0e0); }
-        .weight-unit {
-          font-size: 13px;
-          color: var(--secondary-text-color);
-          align-self: center;
-          margin-left: 6px;
-          flex-shrink: 0;
-        }
-        .weight-input-row {
-          display: flex;
-          align-items: center;
-          gap: 0;
-        }
-        .weight-input-row input {
-          flex: 1;
-        }
         /* U11 — error feedback */
         .form-error {
           color: var(--error-color, #EF5350);
@@ -935,7 +919,7 @@ export class PawsistantCard extends HTMLElement {
           <!-- Inline form panel (hidden by default) -->
           <div class="inline-form-wrap" id="inline-form-wrap">
             <div class="inline-form" id="inline-form">
-              <!-- content injected by openBackdateForm / openWeightForm -->
+              <!-- content injected by openBackdateForm / openEditForm -->
             </div>
           </div>
         </div>
@@ -971,7 +955,7 @@ export class PawsistantCard extends HTMLElement {
     });
   }, 500);
 
-  /** Close an open care item form (backdate, weight or edit) so that another view can open.
+  /** Close an open care item form (backdate or edit) so that another view can open.
    *  It does not move focus back to the care item button, because the next view takes focus. */
   _dismissForm() {
     if (!this._activeForm || this._activeForm === 'supplies') return;
@@ -1059,7 +1043,7 @@ export class PawsistantCard extends HTMLElement {
     }, 600);
   }
 
-  /* ── Menus (Food, Pee, Poop, Walk) ─────────────────────────────────── */
+  /* ── Menus ─────────────────────────────────────────────────────────── */
   _menuCard(): MenuCard {
     return {
       hass: this._hass!,
@@ -1067,6 +1051,8 @@ export class PawsistantCard extends HTMLElement {
       pending: this._pending,
       timelineEntity: this._entities().timeline,
       rows: this._knownRows,
+      weightUnit: this._weightUnit(),
+      weightEntity: this._entities().weight,
     };
   }
 

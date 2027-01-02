@@ -195,11 +195,6 @@ export interface BackdateFormResult {
   note?: string;
 }
 
-export interface WeightFormResult {
-  value: number;
-  cleanup: () => void;
-}
-
 export interface EditFormResult {
   cleanup: () => void;
 }

@@ -1,5 +1,5 @@
 /**
- * Pawsistant Card — the menu sheet for Food, Pee, Poop, Walk, Sleep and Medicine.
+ * Pawsistant Card — the menu sheet for Food, Pee, Poop, Walk, Sleep, Medicine and Weight.
  *
  * Both cards open it from their buttons, and from the edit button of a row. It is a
  * bottom sheet on a phone and a dialog on a wide screen: a header pill with a round
@@ -10,15 +10,15 @@
  * card (overflow, transforms) cannot clip it. The theme variables of Home Assistant
  * still reach it, because they are set on the page.
  *
- * The rules are in menu-logic.ts, for Sleep in sleep-logic.ts and for Medicine in
- * medicine-logic.ts. The Sleep menu checks its choice at once and shows the reason,
+ * The rules are in menu-logic.ts, for Sleep in sleep-logic.ts, for Medicine in
+ * medicine-logic.ts and for Weight in weight-logic.ts. The Sleep menu checks its choice at once and shows the reason,
  * because a wrong sleep is hard to see later (for example, Woke up when the pet is not
  * marked asleep). The Medicine menu checks a new name at once in the same way.
  */
 
 import { T } from './i18n';
 import { _escapeHTML } from './utils';
-import { toLocalInputValue } from './time-chooser';
+import { DATE_INPUT_CSS, toLocalInputValue } from './time-chooser';
 import { fireHaptic } from './interactions';
 import {
   POOP_QUALITIES, WALK_PICKS, WHOLE_CUPS, QUARTERS,
@@ -36,6 +36,8 @@ import {
   pickMedicine, repeatText,
 } from './medicine-logic';
 import type { MedicineItem } from './medicine-logic';
+import { WEIGHT_MAX, WEIGHT_MIN, WEIGHT_STEP, stepWeight, weightChoice } from './weight-logic';
+import type { WeightUnit } from './weight-logic';
 
 /** How long "Saved ✓" shows before the sheet closes. */
 export const SAVED_MS = 1500;
@@ -51,6 +53,8 @@ export interface MenuEdit {
   noteRepeats?: boolean;
   /** Medicine: the medicine of the dose. */
   medicineId?: string;
+  /** Weight: the note of the entry. */
+  note?: string;
 }
 
 /** What Save sends. `note: ''` clears a note that no longer matches the details. */
@@ -75,6 +79,8 @@ export interface MenuOptions {
   dogName?: string;
   /** Medicine: the medicines of the pet. */
   medicines?: MedicineItem[];
+  /** Weight: the unit of the card. */
+  unit?: WeightUnit;
   /** The clock, for tests. */
   now?: () => Date;
 }
@@ -100,13 +106,16 @@ export function isMenuOpen(): boolean {
 export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   closeMenu();
   const now = opts.now || (() => new Date());
-  const text: TextOpts = { lang: opts.lang };
+  const unit = opts.unit || 'lbs';
+  const text: TextOpts = { lang: opts.lang, unit };
   const { type, edit } = opts;
   const medicines = opts.medicines || [];
   const choice: MenuChoice = type === 'sleep'
     ? (edit ? editSleepChoice(edit) : initialSleepChoice(now()))
     : type === 'medicine'
       ? (edit ? editMedicineChoice(edit) : initialMedicineChoice(medicines, now()))
+      : type === 'weight'
+        ? (edit ? weightChoice(new Date(edit.iso), edit.value, unit, edit.note) : weightChoice(now(), opts.last?.value, unit))
       : (edit ? editChoice(type, edit) : initialChoice(type, opts.last, now()));
   const startChoice: MenuChoice = { ...choice };
   let state: SaveState = 'idle';
@@ -131,6 +140,9 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
   // Medicine only: the form of a new medicine.
   const newMed = root.querySelector<HTMLElement>('.new-med');
   const nameInput = root.querySelector<HTMLInputElement>('.med-name-input');
+  // Weight only: the number and the note.
+  const weightInput = root.querySelector<HTMLInputElement>('.weight-input');
+  const noteInput = root.querySelector<HTMLInputElement>('.note-input');
 
   let resolveFn: (v: MenuSave | null) => void = () => {};
   const done = new Promise<MenuSave | null>((r) => { resolveFn = r; });
@@ -197,9 +209,11 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     const minutes = root.querySelector('.minutes-value');
     if (minutes) minutes.textContent = choice.minutes ? String(choice.minutes) : '–';
     timeBtn.querySelector('.time-text')!.textContent = T('menu.time_change', { time: longTime(choice.time, text) });
+    // As wide as its number, so the number and the unit stay in the middle.
+    if (weightInput) weightInput.style.width = `calc(${Math.max(3, (choice.weight || '').length)}ch + 10px)`;
     const ready = isReady(type, choice);
     const hint = $('.hint');
-    hint.hidden = ready || state !== 'idle';
+    hint.hidden = ready || type === 'weight' || state !== 'idle';
     const shown = problem || liveProblem();
     const err = $('.error');
     err.textContent = shown;
@@ -214,7 +228,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
         : whatText(type, choice, type === 'medicine' ? medicineName(choice, medicines, opts.label) : opts.label, text);
     if (state === 'saving') label.textContent = T('menu.saving');
     else if (state === 'saved') label.textContent = T('menu.saved', { what });
-    else if (!ready) label.textContent = T('menu.save_disabled');
+    else if (!ready) label.textContent = T(type === 'weight' ? 'weight.enter' : 'menu.save_disabled');
     else label.textContent = T(edit ? 'menu.save_changes' : 'menu.save', { what });
   };
 
@@ -230,6 +244,7 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     b.addEventListener('click', () => {
       if (state !== 'idle') return;
       pick(b.dataset.pick!, b.dataset.val!, choice);
+      if (weightInput) weightInput.value = choice.weight || '';
       fireHaptic(host, 'selection');
       changed();
     });
@@ -239,6 +254,15 @@ export function openMenu(opts: MenuOptions): Promise<MenuSave | null> {
     if (state !== 'idle') return;
     choice.newName = nameInput.value;
     changed();
+  });
+
+  weightInput?.addEventListener('input', () => {
+    if (state !== 'idle') return;
+    choice.weight = weightInput.value;
+    changed();
+  });
+  noteInput?.addEventListener('input', () => {
+    if (state === 'idle') choice.note = noteInput.value;
   });
 
   timeBtn.addEventListener('click', () => {
@@ -417,6 +441,9 @@ function pick(kind: string, val: string, c: MenuChoice): void {
     case 'step':
       c.minutes = stepMinutes(c.minutes, Number(val));
       break;
+    case 'weight':
+      stepWeight(c, Number(val));
+      break;
     case 'sleep':
       pickSleepAction(c, val as SleepAction);
       break;
@@ -488,6 +515,26 @@ function medicineChoicesHTML(items: MedicineItem[], text: TextOpts): string {
     </div>`;
 }
 
+/** The number with its unit between a minus and a plus button, and the note. */
+function weightChoicesHTML(c: MenuChoice): string {
+  const unit = _escapeHTML(c.unit || 'lbs');
+  const step = (val: number, sign: string) =>
+    `<button type="button" class="round" data-pick="weight" data-val="${val}" aria-label="${sign}${WEIGHT_STEP} ${unit}">${sign}</button>`;
+  return `
+    <label class="label" for="pm-weight">${T('form.weight_label', { unit })}</label>
+    <div class="pill weight-row">
+      ${step(-1, '−')}
+      <span class="weight-box">
+        <input type="number" id="pm-weight" class="weight-input" min="${WEIGHT_MIN}" max="${WEIGHT_MAX}" step="${WEIGHT_STEP}"
+          inputmode="decimal" autocomplete="off" placeholder="0.0" value="${_escapeHTML(c.weight || '')}">
+        <span class="weight-unit">${unit}</span>
+      </span>
+      ${step(1, '+')}
+    </div>
+    <label class="label" for="pm-note">${T('form.note_optional')}</label>
+    <input type="text" id="pm-note" class="note-input" autocomplete="off" placeholder="${_escapeHTML(T('form.note_placeholder'))}" value="${_escapeHTML(c.note || '')}">`;
+}
+
 function choicesHTML(type: MenuType): string {
   if (type === 'food') {
     return `
@@ -541,7 +588,8 @@ function sheetHTML(opts: MenuOptions, c: MenuChoice, text: TextOpts, medicines: 
         <span class="round" aria-hidden="true">🕒</span><span class="time-text">${_escapeHTML(longTime(c.time, text))}</span>
       </button>
       <input type="datetime-local" class="time-input" hidden aria-label="${T('menu.time_label')}">
-      ${opts.type === 'medicine' ? medicineChoicesHTML(medicines, text) : choicesHTML(opts.type)}
+      ${opts.type === 'medicine' ? medicineChoicesHTML(medicines, text)
+    : opts.type === 'weight' ? weightChoicesHTML(c) : choicesHTML(opts.type)}
       <div class="hint">${T('menu.pick_hint')}</div>
       <div class="error" role="alert" hidden></div>
       <button type="button" class="pill save" disabled>
@@ -603,12 +651,23 @@ const MENU_STYLES = `
   .last { font-size: 15px; }
   .label { font-weight: 600; font-size: 15px; }
   .time { width: 100%; }
-  .time-input, .med-name-input {
+  .time-input, .med-name-input, .note-input {
     box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 14px;
     border-radius: 16px; border: 1px solid var(--divider-color, #ccc);
     background: var(--ha-card-background, var(--card-background-color, #fff));
     color: var(--primary-text-color, #212121); font: inherit;
   }
+  ${DATE_INPUT_CSS}
+  .weight-row { gap: 10px; padding: 6px; }
+  .weight-box { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+  .weight-input {
+    box-sizing: border-box; min-width: 0; padding: 4px; border: 0; border-radius: 12px;
+    background: transparent; color: inherit; font: inherit; font-size: 28px; font-weight: 700; text-align: right;
+    appearance: none; -moz-appearance: textfield;
+  }
+  .weight-input::-webkit-inner-spin-button, .weight-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .weight-unit { font-size: 17px; }
+  .weight-row button.round { font-size: 26px; }
   .row { display: grid; gap: 10px; }
   .row.four { grid-template-columns: repeat(4, 1fr); }
   .row.two { grid-template-columns: repeat(2, 1fr); }

@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const sv: Dict = {
   'form.log_title': 'Logga {label}',
   'form.edit_title': 'Redigera {label}',
-  'form.log_weight_title': 'Logga vikt',
-  'form.edit_weight_title': 'Redigera vikt',
   'form.minutes_ago': 'Minuter sedan',
   'form.date_time': 'Datum och tid',
   'form.pick_date': 'Tidigare datum…',
@@ -15,10 +13,8 @@ export const sv: Dict = {
   'form.cancel': 'Avbryt',
   'form.log_event': 'Logga händelse',
   'form.update_event': 'Uppdatera händelse',
-  'form.update_weight': 'Uppdatera vikt',
 
   'form.error.log_event': 'Det gick inte att logga händelsen. Försök igen.',
-  'form.error.log_weight': 'Det gick inte att logga vikten. Försök igen.',
   'form.error.update_event': 'Det gick inte att uppdatera händelsen. Försök igen.',
 
   'timeline.title': 'Tidslinje',
@@ -170,6 +166,7 @@ export const sv: Dict = {
   'detail.walk_minutes.one': '{n} min',
   'detail.walk_minutes.other': '{n} min',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': 'Ange en vikt från 1 till 999',
   'menu.close': 'Stäng',
   'menu.last': 'Senast:',
   'menu.none_yet': 'Ingen {label} loggad än',

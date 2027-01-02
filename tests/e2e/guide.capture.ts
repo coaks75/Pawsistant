@@ -91,15 +91,15 @@ test.describe('guide images', () => {
     await card.locator('#form-cancel').click();
     await expect(wrap).not.toHaveClass(/open/);
 
-    // The weight form with a note.
-    await card.locator('.log-btn[data-weight="true"]').click();
-    await card.locator('#weight-input').fill('31.5');
-    await card.locator('#backdate-note').fill('After dinner');
-    await expect(wrap).toHaveClass(/open/);
+    // The Weight menu with a note.
+    await card.locator('.log-btn[data-type="weight"]').click();
+    const menu = page.locator('.pawsistant-menu-host .sheet');
+    await menu.locator('.weight-input').fill('31.5');
+    await menu.locator('.note-input').fill('After dinner');
     await page.waitForTimeout(500);
-    await docShot(page, 'weight-form', { element: wrap });
-    await card.locator('#form-cancel').click();
-    await expect(wrap).not.toHaveClass(/open/);
+    await docShot(page, 'menu-weight', { element: menu });
+    await menu.locator('.close').click();
+    await expect(menu).toHaveCount(0);
 
     // The edit form of an event.
     const row = card.locator('.event-row', { hasText: 'Ate grass' }).first();

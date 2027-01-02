@@ -8,11 +8,11 @@
 import type { PawsistantCard } from './index';
 import { T } from './i18n';
 import { getMeta } from './registry';
-import { logEvent, updateEvent } from './services';
+import { updateEvent } from './services';
 import { addStockLine, stockOf } from './supply';
 import { mountTimeChooser } from './time-chooser';
-import { noteFieldHTML, weightFieldHTML, lbsToDisplay, readWeightLbs, readTrimmed } from './form-fields';
-import { stateNum, _escapeHTML, toDisplayWeight } from './utils';
+import { noteFieldHTML, readTrimmed } from './form-fields';
+import { _escapeHTML } from './utils';
 
 /* ── Backdate form ─────────────────────────────────────────────────── */
 export function openBackdateForm(
@@ -54,52 +54,12 @@ export function openBackdateForm(
   applyFormOpenState(card, activeBtn || null);
 }
 
-/* ── Weight form ───────────────────────────────────────────────────── */
-export function openWeightForm(card: PawsistantCard, activeBtn: HTMLButtonElement): void {
-  card._activeForm = 'weight';
-  card._activeType = 'weight';
-  card._activeTriggerBtn = activeBtn;
-
-  const ent = card._entities();
-  const unit = card._weightUnit();
-  const currentWeight = toDisplayWeight(stateNum(card._hass!, ent.weight), unit);
-
-  const formEl = card.shadowRoot!.getElementById('inline-form')!;
-  /* U10 — <label for>, U21 — inputmode="decimal", U22 — configurable unit */
-  formEl.innerHTML = `
-      <div class="form-title">⚖️ ${T('form.log_weight_title')}</div>
-      ${weightFieldHTML('weight-input', unit, currentWeight)}
-      <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note')}
-      <div class="form-error" id="form-error" role="alert"></div>
-      <div class="form-actions">
-        <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
-        <button class="btn-submit" id="form-submit">${T('form.log_weight_title')}</button>
-      </div>
-    `;
-
-  const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
-    idPrefix: 'wt',
-    startWithDate: true,
-  });
-
-  formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
-  formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-    /* The store always keeps pounds, so the value comes back converted from kg. */
-    const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
-    if (valueLbs === null) return;
-    submitWeight(card, activeBtn, valueLbs, chooser.getTimestamp(), readTrimmed(formEl, '#backdate-note') || undefined);
-  });
-
-  applyFormOpenState(card, activeBtn);
-}
-
 /* ── Edit form for existing event ───────────────────────────────────── */
 export function openEditForm(
   card: PawsistantCard,
   eventType: string | undefined,
   timestamp: string | undefined,
   note: string | undefined,
-  value: string | undefined,
   eventId: string | undefined,
 ): void {
   card._activeForm = 'edit';
@@ -108,64 +68,31 @@ export function openEditForm(
 
   const { registry } = card._registry();
   const meta = getMeta(eventType || '', registry);
-  const isWeight = eventType === 'weight';
-  const unit = card._weightUnit();
-
   const formEl = card.shadowRoot!.getElementById('inline-form')!;
-
-  if (isWeight) {
-    formEl.innerHTML = `
-        <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-      ${weightFieldHTML('weight-input', unit, lbsToDisplay(value, unit))}
+  formEl.innerHTML = `
+      <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
       <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note', note || '')}
-        <div class="form-error" id="form-error" role="alert"></div>
-        <div class="form-actions">
-          <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
-          <button class="btn-submit" id="form-submit">${T('form.update_weight')}</button>
-        </div>
-      `;
-    const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
-      idPrefix: 'wt',
-      initialTimestamp: timestamp,
-      startWithDate: true,
-    });
-    formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
-    formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-      const valueLbs = readWeightLbs(formEl.querySelector<HTMLInputElement>('#weight-input')!, unit);
-      if (valueLbs === null) return;
-      /* note is always sent: an empty string clears the note */
-      submitEdit(card, {
-        value: valueLbs,
-        timestamp: chooser.getTimestamp(),
-        note: readTrimmed(formEl, '#backdate-note'),
-      });
-    });
-  } else {
-    formEl.innerHTML = `
-        <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
-        <div id="time-chooser-slot"></div>${noteFieldHTML('backdate-note', note || '')}
-        <div class="form-error" id="form-error" role="alert"></div>
-        <div class="form-actions">
-          <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
-          <button class="btn-submit" id="form-submit">${T('form.update_event')}</button>
-        </div>
-      `;
+      <div class="form-error" id="form-error" role="alert"></div>
+      <div class="form-actions">
+        <button class="btn-cancel" id="form-cancel">${T('form.cancel')}</button>
+        <button class="btn-submit" id="form-submit">${T('form.update_event')}</button>
+      </div>
+    `;
 
-    const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
-      idPrefix: 'ed',
-      initialTimestamp: timestamp,
-    });
+  const chooser = mountTimeChooser(formEl.querySelector<HTMLElement>('#time-chooser-slot')!, {
+    idPrefix: 'ed',
+    initialTimestamp: timestamp,
+  });
 
-    formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
-    formEl.querySelector('#form-submit')!.addEventListener('click', () => {
-      const noteVal = readTrimmed(formEl, '#backdate-note');
-      const ts = chooser.getTimestamp();
-      const updates: Record<string, unknown> = { timestamp: ts };
-      if (noteVal) updates['note'] = noteVal;
-      else updates['note'] = '';  // clear note if empty
-      submitEdit(card, updates);
-    });
-  }
+  formEl.querySelector('#form-cancel')!.addEventListener('click', () => closeForm(card));
+  formEl.querySelector('#form-submit')!.addEventListener('click', () => {
+    const noteVal = readTrimmed(formEl, '#backdate-note');
+    const ts = chooser.getTimestamp();
+    const updates: Record<string, unknown> = { timestamp: ts };
+    if (noteVal) updates['note'] = noteVal;
+    else updates['note'] = '';  // clear note if empty
+    submitEdit(card, updates);
+  });
 
   applyFormOpenState(card, null);
 }
@@ -190,32 +117,6 @@ export function submitBackdate(
       card._supplyToast(meta, type, before, eventId);
     },
   });
-}
-
-/* ── Submit weight ─────────────────────────────────────────────────── */
-export function submitWeight(
-  card: PawsistantCard,
-  btn: HTMLButtonElement,
-  value: number,
-  timestamp: string,
-  note?: string,
-): void {
-  const extra: Record<string, unknown> = { value, timestamp };
-  if (note) extra['note'] = note;
-  logEvent(card._hass!, card._config.dog, 'weight', extra)
-    .then(() => {
-      card._showSuccessFlash(btn);
-      card._playAction('weight');
-      card._setTimeout(() => {
-        closeForm(card);
-        card._fetchTimeline();
-      }, 600);
-    })
-    .catch(err => {
-      /* U11 — show error in form */
-      console.error('[pawsistant-card] log_event (weight) failed:', err);
-      showFormError(card, T('form.error.log_weight'));
-    });
 }
 
 /* ── Submit edit ───────────────────────────────────────────────────── */

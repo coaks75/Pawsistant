@@ -27,24 +27,25 @@ for (const v of VIEWS) {
     await page.setViewportSize(v.size);
     await openDashboard(page);
     const card = page.locator('pawsistant-card').first();
+    const sheet = page.locator('.pawsistant-menu-host .sheet');
 
-    await card.locator('.log-btn[data-weight="true"]').click();
-    await card.locator('#weight-input').fill('31.5');
-    await card.locator('#backdate-note').fill(note);
-    await expect(card.locator('#inline-form-wrap')).toHaveClass(/open/);
+    await card.locator('.log-btn[data-type="weight"]').click();
+    await sheet.locator('.weight-input').fill('31.5');
+    await sheet.locator('.note-input').fill(note);
+    await expect(sheet).toBeVisible();
     await page.waitForTimeout(500);
     const desktop = v.name === 'desktop';
-    await docShot(page, desktop ? 'weight-note-add-desktop' : 'weight-note-add-phone', await formFrame(page, card.locator('#inline-form-wrap')));
-    await card.locator('#form-submit').click();
+    await docShot(page, desktop ? 'weight-note-add-desktop' : 'weight-note-add-phone', await formFrame(page, sheet));
+    await sheet.locator('.save').click();
     // The form closes after the save; wait for that so it cannot close on the edit form.
-    await expect(card.locator('#inline-form-wrap')).not.toHaveClass(/open/, { timeout: 20_000 });
+    await expect(sheet).toHaveCount(0, { timeout: 20_000 });
 
     const row = card.locator(`.event-row[data-type="weight"][data-note="${note}"]`).first();
     await expect(row).toBeVisible({ timeout: 20_000 });
     await row.hover();
     await row.locator('.edit-btn').click();
-    await expect(card.locator('#backdate-note')).toHaveValue(note);
+    await expect(sheet.locator('.note-input')).toHaveValue(note);
     await page.waitForTimeout(500);
-    await docShot(page, desktop ? 'weight-note-edit-desktop' : 'weight-note-edit-phone', await formFrame(page, card.locator('#inline-form-wrap')));
+    await docShot(page, desktop ? 'weight-note-edit-desktop' : 'weight-note-edit-phone', await formFrame(page, sheet));
   });
 }
