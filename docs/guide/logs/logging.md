@@ -137,6 +137,8 @@ A row of the event log can show details after the event type:
 
 | Detail | Example |
 | --- | --- |
+| The cups of food | `¾ cup` |
+| The minutes of a walk | `21 min` |
 | The quality of a poop | `Soft` |
 | The kind and the length of a sleep | `Nap, 2h 30m` |
 | The person who logged the event | `Alex` |
@@ -156,6 +158,14 @@ files to the `pawsistant_backups` folder in your configuration folder.
 - A name gives a person only when 1 person with a user has exactly that name.
 - If a note states only the details, the row shows the details, such as `¾ cup · Alex`,
   and not the note. The edit form still shows the note.
+
+## Filter the event log
+
+The chips above the event log show 1 type of event, such as Medicine. Select **All** to show
+each type again. A filter covers the whole history, and not only the rows on the screen.
+
+The chips are the buttons of the pet and each other type that has an event. The filter is not
+stored. The next time you open the dashboard, the log shows all types.
 
 ## Pending entries
 

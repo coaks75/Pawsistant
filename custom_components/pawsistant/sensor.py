@@ -34,6 +34,7 @@ from homeassistant.util import dt as dt_util
 from .event_rows import event_row, people_by_id, people_by_name
 from . import sleep as sleep_rules
 from . import medicines as med_rules
+from . import totals
 from .const import DEFAULT_SPECIES, DOMAIN
 from .coordinator import PawsistantCoordinator
 
@@ -311,6 +312,12 @@ async def async_setup_entry(
         # Medicine next due (the medicines of the pet, with their due state)
         # ------------------------------------------------------------------
         entities.append(PawsistantMedicineSensor(coordinator, dog_id, dog_name, species))
+
+        # ------------------------------------------------------------------
+        # Totals of today (food, walks and sleep)
+        # ------------------------------------------------------------------
+        for cls in (PawsistantFoodTotalSensor, PawsistantWalkTotalSensor, PawsistantSleepTotalSensor):
+            entities.append(cls(coordinator, dog_id, dog_name, species))
 
     async_add_entities(entities)
 
@@ -698,3 +705,112 @@ class PawsistantMedicineSensor(_PawsistantSensorBase):
             "pawsistant_sensor": "medicines",
             "medicines": self._items(),
         }
+
+
+class _PawsistantDayTotalSensor(_PawsistantSensorBase):
+    """Base of the sensors that add up the events of today.
+
+    The state is a total that starts again at midnight. ``last_reset`` tells the
+    statistics of Home Assistant so, and they stay right when an event is deleted. The card
+    finds a sensor by its ``pawsistant_sensor`` attribute.
+    """
+
+    _attr_state_class = SensorStateClass.TOTAL
+    _key: str
+    _label: str
+
+    def __init__(
+        self,
+        coordinator: PawsistantCoordinator,
+        dog_id: str,
+        dog_name: str,
+        species: str = DEFAULT_SPECIES,
+    ) -> None:
+        super().__init__(coordinator, dog_id, dog_name, species)
+        self._attr_unique_id = f"pawsistant_{dog_id}_{self._key}"
+        self._attr_name = self._label
+
+    @property
+    def last_reset(self) -> datetime:
+        return dt_util.start_of_local_day()
+
+    def _details(self) -> dict[str, Any]:
+        """Return the attributes that only this sensor has."""
+        raise NotImplementedError
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            **super().extra_state_attributes,
+            "pawsistant_sensor": self._key,
+            **self._details(),
+        }
+
+
+class PawsistantFoodTotalSensor(_PawsistantDayTotalSensor):
+    """Sensor: the cups eaten today, with the meals and the last 7 days as attributes."""
+
+    _key = "daily_food_amount"
+    _label = "Daily Food Amount"
+    _attr_icon = "mdi:bowl-mix"
+    _attr_native_unit_of_measurement = "cups"
+
+    def _days(self) -> list[dict[str, Any]]:
+        return totals.food_by_day(
+            self._dog_events(), dt_util.now().date(), dt_util.get_default_time_zone()
+        )
+
+    @property
+    def native_value(self) -> float:
+        return self._days()[0]["cups"]
+
+    def _details(self) -> dict[str, Any]:
+        days = self._days()
+        return {"meals": days[0]["meals"], "days": days}
+
+
+class PawsistantWalkTotalSensor(_PawsistantDayTotalSensor):
+    """Sensor: the minutes walked today, with the number of walks as an attribute."""
+
+    _key = "daily_walk_minutes"
+    _label = "Daily Walk Minutes"
+    _attr_icon = "mdi:walk"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+
+    def _totals(self) -> dict[str, int]:
+        return totals.walks_on(
+            self._dog_events(), dt_util.now().date(), dt_util.get_default_time_zone()
+        )
+
+    @property
+    def native_value(self) -> int:
+        return self._totals()["minutes"]
+
+    def _details(self) -> dict[str, Any]:
+        return {"walks": self._totals()["walks"]}
+
+
+class PawsistantSleepTotalSensor(_PawsistantDayTotalSensor):
+    """Sensor: the hours of the sleeps that ended today, with the naps as an attribute."""
+
+    _key = "daily_sleep_hours"
+    _label = "Daily Sleep Hours"
+    _attr_icon = "mdi:sleep"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+
+    def _totals(self) -> dict[str, Any]:
+        return totals.sleep_on(
+            self._dog_events(),
+            dt_util.now().date(),
+            dt_util.get_default_time_zone(),
+            self.coordinator.store.get_night_hours(),
+        )
+
+    @property
+    def native_value(self) -> float:
+        return self._totals()["hours"]
+
+    def _details(self) -> dict[str, Any]:
+        return {"naps": self._totals()["naps"]}

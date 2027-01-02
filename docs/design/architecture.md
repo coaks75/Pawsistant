@@ -9,7 +9,7 @@ implements:
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
 related: [data-model, frontend, home-keeper-link]
-source_hash: 4e7c61a4bd6f
+source_hash: e23114617c64
 ---
 
 # Architecture
@@ -49,7 +49,7 @@ It adds sensors, 20 services, 1 websocket command and 2 dashboard cards.
 | `diagnostics.py` | The diagnostics download, with the card registration state. No user id |
 | `const.py` | The domain, the 14 built-in event types and the validation rules |
 | `store.py` | The storage layer. See [data-model.md](data-model.md) |
-| `event_fields.py`, `event_rows.py`, `sleep.py`, `medicines.py` | The optional event fields, the log rows, the sleep rules and the medicine rules. See [data-model.md](data-model.md) |
+| `event_fields.py`, `event_rows.py`, `sleep.py`, `medicines.py`, `totals.py` | The optional event fields, the log rows, the sleep and medicine rules, and the day totals. See [data-model.md](data-model.md) |
 | `care_link.py`, `supply_link.py` | The Home Keeper link. See [home-keeper-link.md](home-keeper-link.md) |
 
 ### Write path
@@ -60,7 +60,8 @@ It adds sensors, 20 services, 1 websocket command and 2 dashboard cards.
 4. If the event has a care schedule or a supply, the handler calls Home Keeper.
 
 The coordinator also refreshes every 5 minutes. Time-based sensors, such as the days
-since a medicine, then stay current with no service call. Once a day the refresh prunes
+since a medicine, then stay current with no service call. At midnight, all sensors update
+at once, so the totals of the day start again. Once a day the refresh prunes
 old events (see [data-model.md](data-model.md)).
 
 ### Config entry and pets
@@ -95,6 +96,7 @@ entity.
 | Recent timeline | The count of events in the last 24 hours |
 | Sleep state | `asleep` while a sleep is in progress, else `awake` |
 | Medicine next due | The first day that a dose of a medicine is due. Empty with no due day |
+| Daily food amount, walk minutes, sleep hours | The totals of today |
 
 The recent timeline sensor also has the attributes `events`, `daily_counts`,
 `days_since` and `last_event_ts`. The attributes are keyed by event type. The button card
@@ -105,6 +107,8 @@ The sleep state sensor has `pawsistant_sensor: sleep_state`, so the card finds i
 attributes give the start of the sleep in progress, the end of the last sleep, the name of
 the person who started the sleep, and the night hours. The medicine next due sensor has
 `pawsistant_sensor: medicines` and a `medicines` list with the due state of each medicine.
+The 3 total sensors have `state_class: total` and a `last_reset` at local midnight, so the
+statistics stay right after a delete. The card shows their states and adds nothing up itself.
 
 ### Services and admin check
 

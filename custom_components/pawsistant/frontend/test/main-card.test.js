@@ -73,17 +73,16 @@ describe('PawsistantCard.getStubConfig', () => {
   });
 });
 
-describe('PawsistantCard event types panel delete button', () => {
-  // The delete_event_type service is admin-only. The card must show the
+describe('event types panel delete button', () => {
+  // The delete_event_type service is admin-only. The panel must show the
   // delete button only to an admin user.
   function openPanel(user) {
-    const card = new PawsistantCard();
-    card.setConfig({ type: 'custom:pawsistant-card', dog: 'Sharky' });
+    const panel = document.createElement('pawsistant-event-types');
+    panel.setConfig({ type: 'custom:pawsistant-card', dog: 'Sharky' });
     const hass = mockHass(['Sharky']);
     if (user !== undefined) hass.user = user;
-    card.hass = hass;
-    card._openEventTypesPanel();
-    return card.shadowRoot;
+    panel.hass = hass;
+    return panel.shadowRoot;
   }
 
   it('does not render the delete button for a non-admin user', () => {
@@ -171,16 +170,6 @@ describe('PawsistantCard storage button with an open care item form', () => {
     expect(card._activeForm).toBeNull();
     openCareItem(card, 'poop');
     expect(card._activeForm).toBe('backdate');
-  });
-
-  it('clears the open form when the settings panel opens', () => {
-    const card = mount();
-    openCareItem(card, 'poop');
-    card._openEventTypesPanel();
-    card._closeEventTypesPanel();
-    expect(card._activeForm).toBeNull();
-    card.shadowRoot.getElementById('supplies-btn').click();
-    expect(card.shadowRoot.querySelector('.pw-sup-dialog')).not.toBeNull();
   });
 });
 

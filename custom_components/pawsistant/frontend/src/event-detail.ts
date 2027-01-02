@@ -8,8 +8,9 @@
  *  - `medicine` is the name of the medicine of a dose.
  *  - `created_by_name` is the name of the person who logged it.
  *  - `note_repeats` is true when the note only states those details. Then the row
- *    shows the details in place of the note, and the note proves what the value
- *    means (cups of food, minutes of a walk or a sleep).
+ *    shows the details in place of the note.
+ *  - `value` is the cups of a food, and the minutes of a walk or a sleep, as in the
+ *    menus and in the totals of the day (totals.py).
  */
 
 import type { TimelineEvent } from './types';
@@ -48,7 +49,7 @@ export function durationText(minutes: number): string {
 export function eventDetail(ev: TimelineEvent): string {
   const parts: string[] = [];
   const value = num(ev.value);
-  if (ev.note_repeats && value !== null) {
+  if (value !== null) {
     if (ev.type === 'food') {
       const amount = value === 0 ? null : cupsAmount(value);
       if (value === 0) parts.push(T('detail.food_none'));

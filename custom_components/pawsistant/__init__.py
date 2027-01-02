@@ -47,6 +47,7 @@ except ImportError:
         url: str
         path: str
         cache_headers: bool
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
 
@@ -1681,6 +1682,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.async_create_task(_run())
 
     entry.async_on_unload(async_at_started(hass, _schedule_reconcile))
+
+    # The totals of a day start again at midnight, and a medicine can become due, with no
+    # new event. Write the sensors then, and do not wait for the next refresh.
+    @callback
+    def _new_day(_now: Any) -> None:
+        coordinator.async_update_listeners()
+
+    entry.async_on_unload(
+        async_track_time_change(hass, _new_day, hour=0, minute=0, second=0)
+    )
 
     # Register WebSocket command for paginated timeline (safe to re-register on reload)
     websocket_api.async_register_command(hass, _ws_handle_get_events)

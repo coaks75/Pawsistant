@@ -7,7 +7,7 @@
  *   SHOT_DIR=../../docs/images npx playwright test --config=supplies.config.ts
  */
 import { test, expect, Page, Locator } from '@playwright/test';
-import { openDashboard } from './tests/helpers';
+import { openDashboard, openEventTypes } from './tests/helpers';
 import { docShot } from './shots';
 
 const PHONE = { width: 390, height: 844 };
@@ -125,11 +125,10 @@ test('capture supplies screenshots', async ({ page }) => {
   await docShot(page, 'supplies-5-popup');
   await dialog.locator('.pw-sup-close').click();
 
-  // The event type editor on the main card, with the supply group.
-  const mcard = page.locator('pawsistant-card').first();
-  await mcard.locator('#et-gear-btn').click();
-  await mcard.locator('button.et-btn.edit[data-et-key="roll"]').click();
-  const group = mcard.locator('fieldset.et-supply');
+  // The event type editor in the edit dialog of the main card, with the supply group.
+  const panel = await openEventTypes(page);
+  await panel.locator('button.et-btn.edit[data-et-key="roll"]').click();
+  const group = panel.locator('fieldset.et-supply');
   await expect(group).toBeVisible();
   await expect(group.locator('#et-supply-name')).toHaveValue('Poop bag rolls');
   await group.scrollIntoViewIfNeeded();

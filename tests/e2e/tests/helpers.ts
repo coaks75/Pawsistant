@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 
 /** YAML e2e dashboard view that renders both Pawsistant cards. */
 export const DASHBOARD = '/pawsistant-e2e/card';
@@ -12,6 +12,19 @@ export async function openDashboard(page: Page): Promise<void> {
   await page.goto(DASHBOARD, { waitUntil: 'domcontentloaded' });
   await page.locator('pawsistant-card').first().waitFor({ state: 'attached', timeout: 45_000 });
   await expect(page.locator('pawsistant-card').first()).toBeVisible();
+}
+
+/**
+ * Open the real edit dialog of the main card, as a user does: the edit mode of the
+ * dashboard, then Edit on the card. Returns the event types panel, which the dialog shows.
+ */
+export async function openEventTypes(page: Page): Promise<Locator> {
+  await page.goto(`${DASHBOARD}?edit=1`, { waitUntil: 'domcontentloaded' });
+  const options = page.locator('hui-card-options').filter({ has: page.locator('pawsistant-card') }).first();
+  await options.getByText('Edit', { exact: true }).click({ timeout: 45_000 });
+  const panel = page.locator('pawsistant-event-types');
+  await expect(panel.locator('.event-type-row').first()).toBeVisible({ timeout: 20_000 });
+  return panel;
 }
 
 /**

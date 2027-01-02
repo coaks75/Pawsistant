@@ -15,7 +15,7 @@ task at the store, Home Keeper adds the pack size to the count.
 
 ## Set a supply
 
-1. Select the gear button of the card.
+1. Edit the dashboard and select **Edit** on the card.
 2. Edit the event type, or add a new one.
 3. In the **Uses a supply** section, fill in the fields.
 
@@ -28,7 +28,7 @@ task at the store, Home Keeper adds the pack size to the count.
 | Unit | What the count is in, such as `roll` |
 | Pack size | The amount that a tick of the Buy task adds |
 
-To stop using a supply, clear the **Supply** field. The card asks first.
+To stop using a supply, clear the **Supply** field. The panel asks first.
 
 The same fields are in the `supply` field of `pawsistant.add_event_type` and
 `pawsistant.update_event_type`. Use `pawsistant.update_supply` to change the count, the

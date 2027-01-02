@@ -22,6 +22,7 @@ import type { MenuType } from './menu-logic';
 import { openLogMenu } from './menu-open';
 import { displayLabel, ensureTimelineStyles } from './timeline-render';
 import { createEventLog } from './standalone-timeline';
+import { FILTER_CSS } from './timeline-filter';
 import { PendingLog } from './pending';
 import type { EventLogHandle } from './standalone-timeline';
 
@@ -380,6 +381,8 @@ export class PawsistantButtonCard extends HTMLElement {
           transition: background 0.15s;
         }
         .pbc-dialog-close:hover { background: var(--secondary-background-color, #f5f5f5); }
+        ${FILTER_CSS}
+        .pbc-dialog .timeline-filter { flex-shrink: 0; padding-top: 10px; }
         .pbc-dialog .timeline-body { flex: 1; }
         .pbc-dialog .inline-form { margin: 8px 12px 0; }
         .pbc-grid {
@@ -586,6 +589,7 @@ export class PawsistantButtonCard extends HTMLElement {
           <button class="pbc-dialog-close" id="pbc-dialog-close" aria-label="${T('popup.close')}" title="${T('popup.close')}">✕</button>
         </div>
         <div id="pbc-log-form-slot"></div>
+        <div class="timeline-filter" id="pbc-log-filter" role="group" aria-label="${_escapeHTML(T('filter.label'))}"></div>
         <div class="timeline-body" id="pbc-log-body"></div>
       </div>
     `;
@@ -607,6 +611,8 @@ export class PawsistantButtonCard extends HTMLElement {
         pending: this._pending,
         dog: this._config.dog,
         timelineEntity: this._entities().timeline,
+        filterSlot: overlay.querySelector<HTMLElement>('#pbc-log-filter'),
+        shownTypes: (this._config.buttons || []).map((b) => b.event_type),
       });
     } else {
       body.innerHTML = `<div class="empty">${T('timeline.empty_no_events')}</div>`;

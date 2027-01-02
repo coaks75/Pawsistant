@@ -83,7 +83,7 @@ def _inject_stubs() -> None:
     if not hasattr(const_mod, 'UnitOfMass'):
         const_mod.UnitOfMass = type("UnitOfMass", (), {"POUNDS": "lb"})
     if not hasattr(const_mod, 'UnitOfTime'):
-        const_mod.UnitOfTime = type("UnitOfTime", (), {"DAYS": "d"})
+        const_mod.UnitOfTime = type("UnitOfTime", (), {"DAYS": "d", "HOURS": "h", "MINUTES": "min"})
     sys.modules["homeassistant.const"] = const_mod
 
     if "homeassistant.helpers" not in sys.modules:
