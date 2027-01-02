@@ -1,5 +1,5 @@
 /**
- * Main card: every destructive action asks first, in the shared dialog.
+ * Main card and its editor: every destructive action asks first, in the shared dialog.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PawsistantCard } from '../src/index.js';
@@ -26,6 +26,13 @@ function makeCard(events = []) {
   card._fetchTimeline = vi.fn();
   card.hass = mockHass();
   return card;
+}
+
+/** The event types panel, which the editor of the card shows. */
+function makePanel() {
+  const panel = document.createElement('pawsistant-event-types');
+  panel.setConfig({ type: 'custom:pawsistant-card', dog: 'Sharky' });
+  return panel;
 }
 
 const scrim = () => document.querySelector('.pw-confirm-scrim');
@@ -60,48 +67,37 @@ describe('delete a log entry', () => {
   });
 });
 
-describe('the other row and header buttons still work beside the delete button', () => {
-  it('opens the event types panel from the gear when the timeline has rows', () => {
-    const ev = { type: 'pee', event_id: 'e1', time: '14:32', day: 'Today', date: 'Jun 12', iso: '2026-06-12T14:32:00.000Z', note: '' };
-    const card = makeCard([ev]);
-    card._render();
-    expect(card.shadowRoot.querySelectorAll('.delete-btn')).toHaveLength(1);
-    card.shadowRoot.querySelector('#et-gear-btn').click();
-    expect(card.shadowRoot.querySelectorAll('.event-type-row').length).toBeGreaterThan(0);
-  });
-});
-
 describe('delete an event type', () => {
   function open() {
-    const card = makeCard();
-    card._openEventTypesPanel();
-    return card;
+    const panel = makePanel();
+    panel.hass = mockHass();
+    return panel;
   }
 
   it('asks first, names the type and says that entries stay', () => {
-    const card = open();
-    card.shadowRoot.querySelector('.et-btn.delete').click();
+    const panel = open();
+    panel.shadowRoot.querySelector('.et-btn.delete').click();
     expect(scrim().querySelector('.pw-confirm-title').textContent).toMatch(/^Delete event type '.+'\?$/);
     expect(scrim().querySelector('.pw-confirm-body').textContent).toContain('Entries already logged stay in the log.');
     expect(btn(1).textContent).toBe('Delete event type');
-    expect(card._hass.callService).not.toHaveBeenCalledWith('pawsistant', 'delete_event_type', expect.anything());
+    expect(panel._hass.callService).not.toHaveBeenCalledWith('pawsistant', 'delete_event_type', expect.anything());
   });
 
   it('deletes only after the confirm button', async () => {
-    const card = open();
-    const row = card.shadowRoot.querySelector('.et-btn.delete');
+    const panel = open();
+    const row = panel.shadowRoot.querySelector('.et-btn.delete');
     const key = row.dataset.etKey;
     row.click();
     btn(1).click();
     await Promise.resolve();
-    expect(card._hass.callService).toHaveBeenCalledWith('pawsistant', 'delete_event_type', { event_type: key });
+    expect(panel._hass.callService).toHaveBeenCalledWith('pawsistant', 'delete_event_type', { event_type: key });
   });
 
   it('does not call the native confirm', () => {
     const native = vi.fn(() => true);
     vi.stubGlobal('confirm', native);
-    const card = open();
-    card.shadowRoot.querySelector('.et-btn.delete').click();
+    const panel = open();
+    panel.shadowRoot.querySelector('.et-btn.delete').click();
     vi.unstubAllGlobals();
     expect(native).not.toHaveBeenCalled();
   });
@@ -109,17 +105,17 @@ describe('delete an event type', () => {
 
 describe('stop using a supply', () => {
   it('asks before a save that clears the supply name', () => {
-    const card = makeCard();
-    card._registryCache = { registry: { poop: { emoji: '💩', icon: 'mdi:paw', label: 'Poop', color: '#888', supply: { name: 'Poop bag rolls', amount: 1 } } }, metrics: {} };
-    card._openEventTypesPanel();
-    card._openEventTypeForm('poop');
-    const root = card.shadowRoot;
+    const panel = makePanel();
+    panel.hass = mockHass();
+    panel._registryCache = { registry: { poop: { emoji: '💩', icon: 'mdi:paw', label: 'Poop', color: '#888', supply: { name: 'Poop bag rolls', amount: 1 } } }, metrics: {} };
+    panel._openEventTypeForm('poop');
+    const root = panel.shadowRoot;
     const nameInput = root.querySelector('#et-supply-name');
     expect(nameInput).not.toBeNull();
     nameInput.value = '';
     root.querySelector('#et-icon-input').value = 'mdi:paw';
-    card._saveEventTypeForm();
+    panel._saveEventTypeForm();
     expect(scrim().querySelector('.pw-confirm-title').textContent).toBe("Stop using the supply 'Poop bag rolls'?");
-    expect(card._hass.callService).not.toHaveBeenCalledWith('pawsistant', 'update_event_type', expect.anything());
+    expect(panel._hass.callService).not.toHaveBeenCalledWith('pawsistant', 'update_event_type', expect.anything());
   });
 });

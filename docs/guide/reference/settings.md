@@ -31,9 +31,10 @@ The integration allows 1 config entry. To add more pets, use **Add a pet** or th
 | Setting | Where |
 | --- | --- |
 | Weight unit | `weight_unit` in the card or in the button card |
-| Buttons of a pet | The gear panel of the card, or `pawsistant.set_shown_types` |
+| Buttons of a pet | The editor of the card, or `pawsistant.set_shown_types` |
 | Buttons per row | `buttons_per_row` in the card or in the button card |
-| Event types and supplies | The gear panel of the card |
+| Event types and supplies | The editor of the card |
+| Summary of the card | `show_summary` in the card |
 
 ## Fixed values
 

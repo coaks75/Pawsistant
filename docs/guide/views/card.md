@@ -18,13 +18,30 @@ dog: Sharky
 ## What the card shows
 
 - The name of the pet.
+- The [summary](#the-summary) of the day.
 - A button for each shown event type, with its metric badge.
-- The gear button. It opens the panel of the event types. See
-  [Event types](../logs/event-types.md).
 - The package button, if an event type uses a supply. See [Supplies](../logs/supplies.md).
-- The event log, newest first. It loads more rows when you scroll to its end.
+- The event log, newest first. It loads more rows when you scroll to its end. See
+  [Filter the event log](../logs/logging.md#filter-the-event-log).
 
 To log, edit or delete an event, see [Log an event](../logs/logging.md).
+
+## The summary
+
+The summary is at the top of the card. A row shows only if the pet has data for it.
+
+| Row | Example |
+| --- | --- |
+| Right now | `awake for 4h 23m`, or `asleep for 12m` |
+| Last pee | `1h 47m ago` |
+| Last poop | `1h 43m ago (soft)` |
+| Food today | `1½ cups, 2 meals` |
+| Walks today | `51 min, 2 walks` |
+| Sleep today | `11.2 h, 1 nap` |
+| Next medicine | `Heartworm: Due Mon, Jan 11`. It is red on the due day and later |
+
+The totals come from the [sensors](sensors.md#totals-of-the-day). To hide the summary, clear
+**Show the summary** in the visual editor.
 
 ## Options
 
@@ -33,6 +50,7 @@ To log, edit or delete an event, see [Log an event](../logs/logging.md).
 | `dog` | none | The name of the pet. This key is required |
 | `shown_types` | `poop`, `pee`, `medicine`, `sick`, `weight` | The event types to show as buttons, in order. The card uses it only if the pet has no stored shown types. The card shows at most 12 buttons |
 | `weight_unit` | `lbs` | The unit of the weight. `lbs` or `kg` |
+| `show_summary` | `true` | Shows the summary at the top of the card |
 | `buttons_per_row` | automatic | Buttons in each row. From 2 to 6 |
 | `timeline_entity` | found by the card | The entity id of the recent timeline sensor |
 | `pee_count_entity` | found by the card | The entity id of the daily pee count sensor |
@@ -46,8 +64,13 @@ build an entity id from the name. If you rename an entity, the card still works.
 
 ## Visual editor
 
-The editor has 2 fields: the pet and the weight unit. If Home Assistant has no pets yet,
-you can type a name.
+To open the editor, edit the dashboard and select **Edit** on the card. The editor has the
+pet, the weight unit and **Show the summary**. If Home Assistant has no pets yet, you can
+type a name.
+
+Below them is the panel of the event types. There you set which buttons the card shows. See
+[Event types](../logs/event-types.md). A change in this panel saves at once, and **Cancel**
+does not undo it.
 
 ![The visual editor of the card](../../images/card-editor.png)
 

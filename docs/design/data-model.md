@@ -8,8 +8,9 @@ implements:
   - custom_components/pawsistant/event_rows.py
   - custom_components/pawsistant/sleep.py
   - custom_components/pawsistant/medicines.py
+  - custom_components/pawsistant/totals.py
 related: [architecture, home-keeper-link]
-source_hash: 8fe5231519ea
+source_hash: 6f901752529a
 ---
 
 # Data model
@@ -26,14 +27,13 @@ Pawsistant keeps its data in the `.storage` directory of Home Assistant. Only
 - **G4.** Weight, medicine and vaccine events stay for good. Other events are pruned.
 - **G5.** An export and an import of the same file twice make no duplicate.
 - **G6.** The import and export code has no Home Assistant import, so a test runs it alone.
-  The note reader and the rules in `sleep.py` and `medicines.py` have none too.
+  The note reader and the rules in `sleep.py`, `medicines.py` and `totals.py` have none too.
 - **G7.** Only the user changes the note, the timestamp, the id or the value of a stored event.
   Code that runs alone adds keys and never changes them.
 
 ## Non-goals
 
-- A database, a cloud copy or a sync of 2 installs. The import never deletes.
-- A history of the edits of an event.
+- A database, a cloud copy, a sync of 2 installs or a history of edits. The import never deletes.
 
 ## Design
 

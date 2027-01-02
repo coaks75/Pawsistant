@@ -41,8 +41,8 @@ The older key `event_type` still works. The card turns it into a list with 1 but
 ## Event log popup
 
 If `show_event_log` is `true`, the header has a log button. It opens a popup with the
-event log of the pet. The popup has the same edit and delete buttons as the card, and the
-same pending entries.
+event log of the pet. The popup has the same filter, edit buttons and delete buttons as the
+card, and the same pending entries.
 
 ![The event log popup of the button card](../../images/event-log-popup.png)
 

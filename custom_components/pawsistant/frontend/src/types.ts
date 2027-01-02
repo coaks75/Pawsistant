@@ -131,6 +131,8 @@ export interface PawsistantCardConfig {
   buttons_per_row?: number;
   weight_unit?: string;
   shown_types?: string[];
+  /** false hides the summary at the top of the card. */
+  show_summary?: boolean;
 }
 
 /* ── Card state ────────────────────────────────────────────────────── */

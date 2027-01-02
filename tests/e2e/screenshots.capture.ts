@@ -3,8 +3,8 @@
  * (filename does not match *.spec.ts). Run with:
  *   npx playwright test screenshots.capture.ts --config=playwright.config.ts
  */
-import { test, expect, Page, Browser, BrowserContext } from '@playwright/test';
-import { openDashboard } from './tests/helpers';
+import { test, expect } from '@playwright/test';
+import { openDashboard, openEventTypes } from './tests/helpers';
 import { docShot } from './shots';
 
 test('capture button card event log popup screenshots', async ({ page }) => {
@@ -63,82 +63,22 @@ test('capture button card event log popup screenshots', async ({ page }) => {
   await docShot(page, '4-popup-delete-confirm');
 });
 
-/* ── Event types panel: delete button for admin users only ─────────────── */
+/* ── Event types panel, in the edit dialog of the card ─────────────────── */
 
 // Viewports for the event types screenshots. The height is large so that the
 // full card fits on the screen. If the card scrolls, the HA toolbar covers the
 // panel header in the screenshot.
 const DESKTOP = { width: 1280, height: 1200 };
 const PHONE = { width: 390, height: 1200 };
-const VIEWER = { name: 'Viewer', username: 'viewer', password: 'viewerpass1' };
-
-/**
- * Create the non-admin VIEWER user through the HA auth websocket API, if it is
- * not there. The page must be logged in as an admin. The step is idempotent.
- */
-async function ensureViewerUser(page: Page): Promise<void> {
-  await page.evaluate(async (v) => {
-    const hass = (document.querySelector('home-assistant') as unknown as { hass: any }).hass;
-    const users: Array<{ username?: string }> = await hass.callWS({ type: 'config/auth/list' });
-    if (users.some((u) => u.username === v.username)) return;
-    const created = await hass.callWS({
-      type: 'config/auth/create',
-      name: v.name,
-      group_ids: ['system-users'],
-    });
-    await hass.callWS({
-      type: 'config/auth_provider/homeassistant/create',
-      user_id: created.user.id,
-      username: v.username,
-      password: v.password,
-    });
-  }, VIEWER);
-}
-
-/** Log in as VIEWER in a new browser context with no stored session. */
-async function viewerPage(browser: Browser): Promise<{ ctx: BrowserContext; page: Page }> {
-  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-  const page = await ctx.newPage();
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const username = page.locator('input[autocomplete="username"]');
-  await username.waitFor({ state: 'visible', timeout: 30_000 });
-  await username.fill(VIEWER.username);
-  await page.locator('input[autocomplete="current-password"]').fill(VIEWER.password);
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => !!window.localStorage.getItem('hassTokens'), null, { timeout: 30_000 });
-  return { ctx, page };
-}
 
 /** Open the event types panel of the main card and capture it at desktop and phone width. */
-async function captureEventTypesPanel(page: Page, expectDelete: boolean): Promise<void> {
-  await page.setViewportSize(DESKTOP);
-  await openDashboard(page);
-  const card = page.locator('pawsistant-card').first();
-  await card.locator('#et-gear-btn').click();
-  await expect(card.locator('.event-type-row').first()).toBeVisible();
-  await expect(card.locator('.et-btn.edit').first()).toBeVisible();
-  await expect(card.locator('.et-btn.delete')).toHaveCount(expectDelete ? await card.locator('.event-type-row').count() : 0);
-  await docShot(page, expectDelete ? 'event-types-admin' : 'event-types-non-admin', { element: card });
-
-  await page.setViewportSize(PHONE);
-  await openDashboard(page);
-  await card.locator('#et-gear-btn').click();
-  await expect(card.locator('.event-type-row').first()).toBeVisible();
-  await expect(card.locator('.et-btn.delete')).toHaveCount(expectDelete ? await card.locator('.event-type-row').count() : 0);
-  await docShot(page, expectDelete ? 'event-types-admin-mobile' : 'event-types-non-admin-mobile', { element: card });
-}
-
-test('capture event types panel for admin and non-admin users', async ({ page, browser }) => {
-  // The admin session comes from global-setup.
-  await openDashboard(page);
-  await ensureViewerUser(page);
-  await captureEventTypesPanel(page, true);
-
-  const { ctx, page: vpage } = await viewerPage(browser);
-  try {
-    await captureEventTypesPanel(vpage, false);
-  } finally {
-    await ctx.close();
+test('capture event types panel', async ({ page }) => {
+  for (const [name, size] of [['desktop', DESKTOP], ['phone', PHONE]] as const) {
+    const desktop = name === 'desktop';
+    await page.setViewportSize(size);
+    const panel = await openEventTypes(page);
+    await expect(panel.locator('.et-btn.delete')).toHaveCount(await panel.locator('.event-type-row').count());
+    await docShot(page, desktop ? 'event-types-admin' : 'event-types-admin-mobile', { element: panel });
   }
 });
 
@@ -209,24 +149,21 @@ test.describe('capture confirmation dialogs', () => {
       await page.keyboard.press('Escape');
 
       // 2. Delete an event type.
-      await expect(async () => {
-        if ((await card.locator('.event-type-row').count()) === 0) await card.locator('#et-gear-btn').click();
-        await expect(card.locator('.et-btn.delete').first()).toBeVisible({ timeout: 2000 });
-      }).toPass({ timeout: 30_000 });
-      await card.locator('.et-btn.delete[data-et-key="medicine"]').click();
+      const panel = await openEventTypes(page);
+      await panel.locator('.et-btn.delete[data-et-key="medicine"]').click();
       await expect(alert).toBeVisible();
       await docShot(page, desktop ? 'confirm-type-desktop' : 'confirm-type-phone');
       await page.keyboard.press('Escape');
 
-      // 3. Stop using a supply. Home Keeper is not in the test setup, so the card
+      // 3. Stop using a supply. Home Keeper is not in the test setup, so the panel
       // is given a supply for the type in its own registry, then the name is cleared.
-      await card.evaluate((node) => {
+      await panel.evaluate((node) => {
         const el = node as any;
         el._registryCache.registry.poop.supply = { name: 'Poop bag rolls', amount: 1 };
         el._openEventTypeForm('poop');
       });
-      await card.locator('#et-supply-name').fill('');
-      await card.locator('#et-form-submit').click();
+      await panel.locator('#et-supply-name').fill('');
+      await panel.locator('#et-form-submit').click();
       await expect(alert).toBeVisible();
       await expect(alert.locator('.pw-confirm-title')).toContainText('Poop bag rolls');
       await docShot(page, desktop ? 'confirm-supply-desktop' : 'confirm-supply-phone');

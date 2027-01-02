@@ -60,10 +60,8 @@ export const en = {
   'metric.hours_since_label': 'hours since',
   'metric.last_value_label': 'last value',
 
-  /* ── Event types panel (gear) ───────────────────────────────────── */
+  /* ── Event types panel (card editor) ───────────────────────────────────── */
   'panel.title': 'Event Types',
-  'panel.configure': 'Configure event types',
-  'panel.back': 'Back',
   'panel.back_to_list': 'Back to list',
   'panel.hint': 'Drag ☰ to reorder · 👁 toggles button visibility',
   'panel.add_event_type': 'Add Event Type',
@@ -249,6 +247,30 @@ export const en = {
   'med.err_name_long': 'A medicine name can have {max} characters at most.',
   'med.err_name_taken': '{name} has a medicine with this name already.',
   'med.err_add': 'The medicine was not added. {msg}',
+  'summary.title': 'Summary',
+  'summary.now': 'Right now',
+  'summary.asleep': 'asleep for {duration}',
+  'summary.awake': 'awake for {duration}',
+  'summary.last_pee': 'Last pee',
+  'summary.last_poop': 'Last poop',
+  'summary.ago': '{duration} ago',
+  'summary.food': 'Food today',
+  'summary.walk': 'Walks today',
+  'summary.sleep': 'Sleep today',
+  'summary.medicine': 'Next medicine',
+  'summary.days_hours': '{d}d {h}h',
+  'summary.hours': '{n} h',
+  'summary.meals.one': '{n} meal',
+  'summary.meals.other': '{n} meals',
+  'summary.walks.one': '{n} walk',
+  'summary.walks.other': '{n} walks',
+  'summary.naps.one': '{n} nap',
+  'summary.naps.other': '{n} naps',
+  'filter.label': 'Filter the timeline',
+  'filter.all': 'All',
+  'timeline.empty_filter': 'No entries of this type yet',
+  'editor.show_summary': 'Show the summary',
+  'editor.event_types_hint': 'Changes here save at once, for every dashboard. Cancel does not undo them.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

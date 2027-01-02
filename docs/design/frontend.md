@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: 8ffd6c847a2e
+source_hash: 65f97f2db927
 ---
 
 # Frontend
@@ -36,23 +36,25 @@ integration serves the bundle at `/pawsistant/pawsistant-card.js`.
 
 | Element | Role |
 | --- | --- |
-| `pawsistant-card` | The log buttons, the stats, the event log and the event type panel |
+| `pawsistant-card` | The summary, the log buttons and the event log |
 | `pawsistant-button-card` | Quick-log buttons for 1 pet, with an optional event log popup |
 | `pawsistant-card-editor`, `pawsistant-button-card-editor` | The visual editors |
+| `pawsistant-event-types` | The event type panel, in the editor of the main card |
 
 Both cards register in the card picker. The stub config binds to the first pet. The main
-card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types` and the entity
-overrides. The button card config has `dog`, `buttons`, `show_title`, `show_event_log`,
-`weight_unit` and `buttons_per_row`.
+card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_summary` and
+the entity overrides. The button card config has `dog`, `buttons`, `show_title`,
+`show_event_log`, `weight_unit` and `buttons_per_row`.
 
 ### Data and writes
 
 - The sensors give the registry, the metrics and the shown types as attributes.
 - The event log reads a page of events with the websocket command `pawsistant/get_events`.
-  It loads more when the user scrolls.
+  It loads more when the user scrolls. A filter chip sends `event_type`, so Home Assistant
+  filters the whole history. A late answer for an old filter is dropped.
 - A row can have `quality`, `sleep_kind`, `medicine`, `created_by_name` and `note_repeats`. The row
-  shows these details. It shows the note too, unless `note_repeats` is true. The card
-  reads an amount from the value only when `note_repeats` is true.
+  shows these details. It shows the note too, unless `note_repeats` is true. The
+  value of a food is cups, and the value of a walk is minutes, as in the day totals.
 - A tap or a hold calls `log_event`. The forms call `log_event` and `update_event`. A
   delete calls `delete_event`. The event type panel calls the event type services.
 - A tap that fails does not vanish. `pending.ts` keeps an in-memory entry that is
@@ -72,6 +74,9 @@ overrides. The button card config has `dog`, `buttons`, `show_title`, `show_even
 | `event-detail.ts` | The details of a row, such as `¾ cup · Alex`. Both cards use it |
 | `confirm-dialog.ts`, `confirm-texts.ts` | The dialog for a delete or a Discard, and its texts |
 | `supply.ts` | The stock badge, the stock line, the toast and the Supplies dialog |
+| `summary.ts` | The rows of the summary, from the sensors. No DOM |
+| `timeline-filter.ts` | The filter chips of the event log. Both cards use them |
+| `event-types-panel.ts`, `shown-types.ts` | The event type panel, and the shown types of a pet |
 | `interactions.ts` | Tap, hold, cooldown and the haptic event |
 | `menu-logic.ts` | The menu types, the choices, the Save text and the time checks. No DOM |
 | `menu-sheet.ts` | The menu sheet. It is on `document.body` in its own shadow root |
@@ -96,6 +101,13 @@ The Medicine menu lists the medicines of the pet from the medicine next due sens
 its due day. A new dose needs a medicine. **New medicine** asks for a name and a repeat, and
 `add_medicine` runs on Save, before the dose. A name that the pet has shows its reason at once.
 
+The event type panel is in the editor and not in the card, so a tap in normal use cannot
+change the buttons. It saves at once through the services, for all dashboards. Updates of Home
+Assistant and of the card config leave an open form as it is. The confirm dialog is a
+native modal `dialog`, because the edit dialog of Home Assistant blocks all that is outside it.
+
+The summary redraws each 30 seconds, because its durations grow with no update.
+
 ### Language
 
 `setLang` takes the language of Home Assistant. A built-in event type shows its
@@ -104,7 +116,7 @@ different key set from `en.ts`.
 
 ## Trade-offs
 
-- The main card is large. It owns the event type panel, so the 2 cards do not share it.
+- The event type panel needs the visual editor. A dashboard in YAML mode uses the services.
 - The standalone modules copy the form logic of the main card, with no card instance.
 - The weight is in pounds in the store. The card converts it for a kilogram display.
 

@@ -19,6 +19,32 @@ starts with the name of the pet, such as `sensor.sharky_most_recent_pee`. The
 | Sleep State | `asleep` while a sleep is in progress, else `awake` |
 | Medicine Next Due | The first day that a dose of a medicine is due. Empty if no dose is due |
 
+## Totals of the day
+
+| Sensor | State | Attributes |
+| --- | --- | --- |
+| Daily Food Amount | The cups eaten today | `meals`, and `days` with the last 7 days |
+| Daily Walk Minutes | The minutes walked today | `walks` |
+| Daily Sleep Hours | The hours slept today | `naps` |
+
+- The totals start again at midnight of the time zone of Home Assistant.
+- An event counts on its own day. A late log for yesterday adds to yesterday.
+- A sleep counts on the day of the wake-up. The sleep in progress does not count yet.
+- **Didn't eat** is not a meal.
+
+Each item of `days` has `date`, `cups` and `meals`, and today is first. This Markdown card
+shows them as a table:
+
+```yaml
+type: markdown
+content: |
+  | Day | Cups | Meals |
+  | --- | --- | --- |
+  {% for d in state_attr('sensor.sharky_daily_food_amount', 'days') or [] -%}
+  | {{ (d.date | as_datetime).strftime('%a') }} | {{ d.cups }} | {{ d.meals }} |
+  {% endfor %}
+```
+
 ## Types that have sensors
 
 - **Most Recent**: food, treat, walk, pee, poop, water, sleep, teeth, grooming, training,

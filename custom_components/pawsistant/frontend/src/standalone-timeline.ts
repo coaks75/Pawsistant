@@ -17,6 +17,7 @@ import { eventDeleteText } from './confirm-texts';
 import { openEditForm } from './standalone-forms';
 import { hasMenu } from './menu-logic';
 import { openEditMenu, rowDataOf } from './menu-open';
+import { bindFilter, filterHTML, filterTypes, markFilter } from './timeline-filter';
 import { T } from './i18n';
 
 export interface EventLogOptions {
@@ -35,6 +36,10 @@ export interface EventLogOptions {
   dog?: string;
   /** The Recent Timeline sensor of the pet, for the same-minute check of a menu. */
   timelineEntity?: string;
+  /** Where the filter chips render. With no slot, the log has no filter. */
+  filterSlot?: HTMLElement | null;
+  /** The types of the buttons, which come first in the filter. */
+  shownTypes?: string[];
 }
 
 export interface EventLogHandle {
@@ -56,6 +61,11 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
   let events: TimelineEvent[] = [];
   let total = 0;
   let loading = false;
+  let filter: string | null = null;
+  /** Counts the loads of page 1, so the answer of an older load is dropped. */
+  let load = 0;
+  /** The rows that are known for the same-minute check of a menu, whatever the filter. */
+  let knownRows: TimelineEvent[] = [];
   let lastDate: string | null = null;
   let disposed = false;
   let editing = false;
@@ -82,6 +92,7 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
         dog_id: dogId,
         offset,
         limit: pageSize,
+        ...(filter ? { event_type: filter } : {}),
       }) as EventsResult;
     } catch (err) {
       console.warn('[pawsistant-button-card] Failed to fetch event log:', err);
@@ -94,9 +105,10 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
   }
 
   function renderList(): void {
-    const shown = mergePending(events, opts.pending?.entries ?? [], hass.config?.time_zone);
+    const waiting = (opts.pending?.entries ?? []).filter((e) => !filter || e.type === filter);
+    const shown = mergePending(events, waiting, hass.config?.time_zone);
     if (shown.length === 0) {
-      container.innerHTML = `<div class="empty">${T('timeline.empty_no_events')}</div>`;
+      container.innerHTML = `<div class="empty">${T(filter ? 'timeline.empty_filter' : 'timeline.empty_no_events')}</div>`;
       return;
     }
     const built = buildEventRowsHTML(shown, registry, null);
@@ -108,21 +120,38 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     setupObserver();
   }
 
+  /** Keep the loaded rows for the same-minute check. A filter replaces only its type. */
+  function keepKnownRows(): void {
+    knownRows = filter ? [...knownRows.filter((r) => r.type !== filter), ...events] : events;
+  }
+
+  function setFilter(type: string | null): void {
+    if (type === filter) return;
+    filter = type;
+    events = [];
+    total = 0;
+    loading = false;  // the running load is for the old filter: its answer is dropped
+    markFilter(opts.filterSlot, filter);
+    void refresh();
+  }
+
   async function refresh(): Promise<void> {
     if (disposed || loading) return;
     loading = true;
+    const mine = ++load;
     if (events.length === 0) {
       container.innerHTML = `<div class="empty">${T('timeline.loading')}</div>`;
     }
     const result = await fetchPage(0);
+    if (disposed || mine !== load) return;
     loading = false;
-    if (disposed) return;
     if (!result) {
       container.innerHTML = `<div class="empty">${T('timeline.empty_no_events')}</div>`;
       return;
     }
     events = result.events || [];
     total = result.total || 0;
+    keepKnownRows();
     opts.pending?.dropSaved(events.map(e => e.event_id));
     renderList();
   }
@@ -130,11 +159,12 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
   async function loadMore(): Promise<void> {
     if (disposed || loading || events.length >= total) return;
     loading = true;
+    const mine = load;
     const btn = container.querySelector('#pbc-load-more-btn');
     if (btn) btn.textContent = T('timeline.loading_short');
     const result = await fetchPage(events.length);
+    if (disposed || mine !== load) return;
     loading = false;
-    if (disposed) return;
     if (!result) {
       if (btn) btn.textContent = loadMoreLabel();
       return;
@@ -142,6 +172,7 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     const newEvents = result.events || [];
     events = [...events, ...newEvents];
     total = result.total || 0;
+    keepKnownRows();
     if (newEvents.length > 0 && btn) {
       const built = buildEventRowsHTML(newEvents, registry, lastDate);
       lastDate = built.lastDate;
@@ -218,7 +249,7 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     if (hasMenu(eventType) && opts.dog && opts.pending) {
       const meta = getMeta(eventType, registry);
       const changed = await openEditMenu(
-        { hass, dog: opts.dog, pending: opts.pending, timelineEntity: opts.timelineEntity, rows: events },
+        { hass, dog: opts.dog, pending: opts.pending, timelineEntity: opts.timelineEntity, rows: knownRows },
         eventType,
         rowDataOf(row),
         { label: displayLabel(eventType, meta), emoji: meta.emoji, returnFocus: btn },
@@ -298,6 +329,12 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     stopPending?.();
     container.innerHTML = '';
     formSlot.innerHTML = '';
+  }
+
+  if (opts.filterSlot) {
+    const types = filterTypes(hass, opts.dog || '', opts.shownTypes ?? [], registry, opts.timelineEntity);
+    opts.filterSlot.innerHTML = filterHTML(types, null, registry);
+    bindFilter(opts.filterSlot, setFilter);
   }
 
   // Initial fetch

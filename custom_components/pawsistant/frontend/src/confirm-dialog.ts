@@ -36,6 +36,13 @@ const STYLE_ID = 'pw-confirm-style';
 // A literal color may appear only on a `--pw-confirm-*` line: the tokens.
 const CSS = `
 .pw-confirm-scrim {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   --pw-confirm-dim: rgba(0, 0, 0, 0.4);
   --pw-confirm-shadow: rgba(0, 0, 0, 0.24);
   --pw-confirm-surface: var(--ha-card-background, var(--card-background-color, #fff));
@@ -67,6 +74,7 @@ const CSS = `
   box-shadow: 0 8px 32px var(--pw-confirm-shadow);
   font-family: var(--paper-font-body1_-_font-family, inherit);
 }
+.pw-confirm-scrim::backdrop { background: none; }
 .pw-confirm-title {
   margin: 0 0 12px;
   font-size: 1.125rem;
@@ -126,7 +134,9 @@ export function closeConfirm(): void {
 export function mountConfirm(content: ConfirmContent, handlers: ConfirmHandlers): ConfirmHandle {
   closeConfirm();
   ensureStyle();
-  const scrim = document.createElement('div');
+  // A native modal dialog, because the edit dialog of Home Assistant is one too: it covers
+  // the page and blocks every element outside it, at any z-index.
+  const scrim = document.createElement('dialog');
   scrim.className = 'pw-confirm-scrim';
 
   const modal = document.createElement('div');
@@ -173,6 +183,7 @@ export function mountConfirm(content: ConfirmContent, handlers: ConfirmHandlers)
     if (e.key === 'Escape') {
       // 1 press closes 1 overlay: a handler of an overlay below does not run.
       e.stopImmediatePropagation();
+      e.preventDefault();
       handlers.onCancel();
       return;
     }
@@ -186,7 +197,14 @@ export function mountConfirm(content: ConfirmContent, handlers: ConfirmHandlers)
   const onHide = (): void => handle.close();
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('pagehide', onHide);
+  // The back gesture of a phone.
+  scrim.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    handlers.onCancel();
+  });
   document.body.appendChild(scrim);
+  if (typeof scrim.showModal === 'function') scrim.showModal();
+  else scrim.setAttribute('open', '');
 
   let open = true;
   const handle: ConfirmHandle = {

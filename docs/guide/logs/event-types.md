@@ -55,14 +55,17 @@ Pawsistant creates this sensor when the integration loads.
 
 You have 3 places to manage event types.
 
-- **The card.** Select the gear button of the card. The panel lists the types. Drag the
-  handle to change the order. The eye button shows or hides the button of a type. You can
+- **The editor of the card.** Edit the dashboard and select **Edit** on the card. The panel
+  lists the types. Drag the handle to change the order. The eye button shows or hides the button of a type. You can
   add, edit and delete a type here.
 - **The options of the integration.** Select **Edit event types**.
 - **Services.** Use `pawsistant.add_event_type`, `pawsistant.update_event_type`,
   `pawsistant.delete_event_type` and `pawsistant.set_shown_types`.
 
 ![The panel of the event types](../../images/event-types-panel.png)
+
+Only a person who can edit the dashboard can open the panel. A dashboard in YAML mode has no
+editor, so use the services there.
 
 The shown types and their order are stored for each pet. They are the same on all devices
 and dashboards. The `shown_types` option of the card is used only if the pet has none stored.
@@ -72,7 +75,7 @@ The button card has its own list of buttons.
 
 ## Delete a type
 
-The card asks first. The dialog says that the events already logged stay in the log. It
+The panel asks first. The dialog says that the events already logged stay in the log. It
 also says if a link to a supply is removed. The `delete_events` field of the service can
 delete the logged events of the type too. A delete of a type removes its care schedules
 and their Home Keeper tasks.

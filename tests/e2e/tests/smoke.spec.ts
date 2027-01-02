@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openDashboard, trackCardErrors } from './helpers';
+import { openDashboard, trackCardErrors, openEventTypes } from './helpers';
 
 test.describe('Pawsistant card — smoke', () => {
   test('main card renders for the seeded pet, with no card errors', async ({ page }) => {
@@ -49,11 +49,9 @@ test.describe('Pawsistant card — smoke', () => {
   });
 
   test('opening the event-types panel shows the localized title', async ({ page }) => {
-    await openDashboard(page);
-    const card = page.locator('pawsistant-card').first();
-    await card.locator('#et-gear-btn').click();
-    await expect(card.locator('.event-types-panel-title')).toContainText('Event Types');
-    await expect(card.locator('#et-add-btn')).toContainText('Add Event Type');
+    const panel = await openEventTypes(page);
+    await expect(panel.locator('.event-types-panel-title')).toContainText('Event Types');
+    await expect(panel.locator('#et-add-btn')).toContainText('Add Event Type');
   });
 
   test('button card opens and closes the event log popup', async ({ page }) => {

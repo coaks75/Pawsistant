@@ -4,6 +4,27 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.105.0] - 2027-01-02
+
+### Added
+- **A summary at the top of the card.** It shows if the pet is asleep or awake and for how
+  long, the last pee and poop, the food, walks and sleep of today, and the next medicine. A
+  row shows only if the pet has data for it. `show_summary: false` hides the summary.
+- **A filter for the timeline.** The chips above the timeline show 1 type of event, from the
+  whole history. The event log popup of the button card has the same chips.
+- The sensors Daily Food Amount, Daily Walk Minutes and Daily Sleep Hours of each pet. Their
+  attributes have the meals, the walks and the naps. A sleep counts on the day of the wake-up.
+
+### Changed
+- **The gear button is not in the card.** The event types, the buttons and the supplies are
+  now in the visual editor of the card, so a tap in normal use cannot change them. Edit the
+  dashboard, then select **Edit** on the card. A dashboard in YAML mode uses the services.
+- The daily sensors start again exactly at midnight.
+
+### Fixed
+- The timeline shows the cups of a meal and the minutes of a walk that you log from a menu.
+- The card shows the log of the new pet after you select another pet in its editor.
+
 ## [2.104.0] - 2027-01-02
 
 ### Added

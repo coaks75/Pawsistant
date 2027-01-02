@@ -40,13 +40,19 @@ describe('eventDetail', () => {
     expect(eventDetail(ev({ type: 'sleep', sleep_kind: 'nap' }))).toBe('Nap');
   });
 
-  it('shows the minutes of a walk only when the note proves what the value is', () => {
+  it('shows the minutes of a walk, with or without a note', () => {
     expect(eventDetail(ev({ type: 'walk', value: 30, note: '30 min', note_repeats: true }))).toBe('30 min');
-    expect(eventDetail(ev({ type: 'walk', value: 30, note: 'Park' }))).toBe('');
+    expect(eventDetail(ev({ type: 'walk', value: 30, note: 'Park' }))).toBe('30 min');
+    expect(eventDetail(ev({ type: 'walk', value: 21, created_by_name: 'Alex' }))).toBe('21 min · Alex');
   });
 
-  it('does not guess what a value means without the note', () => {
-    expect(eventDetail(ev({ type: 'food', value: 0.75 }))).toBe('');
+  it('shows the cups of a food that has no note, as the menu logs it', () => {
+    expect(eventDetail(ev({ type: 'food', value: 0.75 }))).toBe('¾ cup');
+    expect(eventDetail(ev({ type: 'food', value: 0 }))).toBe("Didn't eat");
+  });
+
+  it('does not show the length of a sleep with no kind, or the value of another type', () => {
+    expect(eventDetail(ev({ type: 'treat', value: 2 }))).toBe('');
     expect(eventDetail(ev({ type: 'sleep', value: 150 }))).toBe('');
   });
 

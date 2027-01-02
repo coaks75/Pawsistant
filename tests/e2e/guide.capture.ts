@@ -10,7 +10,7 @@
  * the date. The clock time of a row of today follows the time of the run.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDashboard } from './tests/helpers';
+import { openDashboard, openEventTypes } from './tests/helpers';
 import { docShot } from './shots';
 
 const DESKTOP = { width: 1280, height: 1200 };
@@ -104,12 +104,11 @@ test.describe('guide images', () => {
     await page.keyboard.press('Escape');
 
     // The event types panel.
-    await card.locator('#et-gear-btn').click();
-    await expect(card.locator('.event-type-row').first()).toBeVisible();
-    await docShot(page, 'event-types-panel', { element: card });
-    await card.locator('button.et-btn.edit').first().click();
-    await expect(card.locator('#et-form-submit')).toBeVisible();
-    await docShot(page, 'event-type-form', { element: card });
+    const panel = await openEventTypes(page);
+    await docShot(page, 'event-types-panel', { element: panel });
+    await panel.locator('button.et-btn.edit').first().click();
+    await expect(panel.locator('#et-form-submit')).toBeVisible();
+    await docShot(page, 'event-type-form', { element: panel });
   });
 
   test('the button card and its event log popup', async ({ page }) => {
@@ -150,7 +149,7 @@ test.describe('guide images', () => {
           frame.id = 'guide-editor-frame';
           frame.dataset.shot = id as string;
           frame.style.cssText =
-            'position:fixed;left:24px;top:24px;width:460px;padding:16px;z-index:99999;' +
+            'position:absolute;left:24px;top:24px;width:460px;padding:16px;z-index:99999;' +
             'border-radius:12px;background:var(--card-background-color,#fff);' +
             'color:var(--primary-text-color,#212121);box-shadow:0 2px 8px rgba(0,0,0,.2)';
           const editor = document.createElement(elTag as string) as any;

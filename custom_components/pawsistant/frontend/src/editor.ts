@@ -5,11 +5,14 @@
 import type { HomeAssistant, PawsistantCardConfig } from './types';
 import { _escapeHTML, dogNamesFromHass } from './utils';
 import { T } from './i18n';
+import type { PawsistantEventTypes } from './event-types-panel';
 
 export class PawsistantCardEditor extends HTMLElement {
   _config: PawsistantCardConfig = { type: 'custom:pawsistant-card', dog: '' };
   __hass: HomeAssistant | null = null;
   _lastDogNamesKey: string = '';
+  /** The event types panel. It stays the same element, so a redraw keeps an open form. */
+  _panel: PawsistantEventTypes | null = null;
 
   setConfig(config: PawsistantCardConfig) {
     this._config = { ...config };
@@ -25,6 +28,8 @@ export class PawsistantCardEditor extends HTMLElement {
     if (key !== this._lastDogNamesKey) {
       this._lastDogNamesKey = key;
       this._render();
+    } else if (this._panel) {
+      this._panel.hass = h;
     }
   }
 
@@ -59,6 +64,9 @@ export class PawsistantCardEditor extends HTMLElement {
           font-size: 14px;
         }
         input:focus, select:focus { outline: 2px solid var(--primary-color); border-color: transparent; }
+        .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--primary-text-color); cursor: pointer; }
+        .check input { width: 20px; height: 20px; accent-color: var(--primary-color); }
+        .types { border-top: 1px solid var(--divider-color); padding-top: 12px; }
         .hint { font-size: 11px; color: var(--secondary-text-color); margin-top: 3px; }
 
       </style>
@@ -81,16 +89,35 @@ export class PawsistantCardEditor extends HTMLElement {
             <option value="kg" ${weightUnit === 'kg' ? 'selected' : ''}>kg</option>
           </select>
         </div>
-
+        <label class="check">
+          <input type="checkbox" id="ed-show-summary" ${cfg.show_summary === false ? '' : 'checked'} />
+          ${T('editor.show_summary')}
+        </label>
+        <section class="types" id="ed-types">
+          <div class="hint">${T('editor.event_types_hint')}</div>
+        </section>
       </div>
     `;
+    this._mountPanel(dogNames);
 
     // Attach listeners on text/select inputs
     this.shadowRoot!.querySelectorAll<HTMLInputElement>('input[type="text"], input[type="number"], select').forEach(el => {
       el.addEventListener('change', () => this._valueChanged());
     });
+    this.shadowRoot!.querySelector('#ed-show-summary')?.addEventListener('change', () => this._valueChanged());
 
+  }
 
+  /** Put the event types panel in the editor, if the pet exists. */
+  _mountPanel(dogNames: string[]) {
+    const slot = this.shadowRoot!.querySelector<HTMLElement>('#ed-types')!;
+    const known = dogNames.some((n) => n.toLowerCase() === (this._config.dog || '').toLowerCase());
+    slot.hidden = !known;
+    if (!known) return;
+    this._panel ??= document.createElement('pawsistant-event-types') as PawsistantEventTypes;
+    slot.appendChild(this._panel);
+    this._panel.setConfig(this._config);
+    this._panel.hass = this.__hass;
   }
 
   _valueChanged() {
@@ -106,6 +133,11 @@ export class PawsistantCardEditor extends HTMLElement {
         delete newConfig[key];
       }
     });
+
+    // The summary shows unless the config says false, so the default adds no key.
+    const summary = this.shadowRoot!.querySelector<HTMLInputElement>('#ed-show-summary');
+    if (summary && !summary.checked) newConfig.show_summary = false;
+    else delete newConfig.show_summary;
 
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: newConfig }, bubbles: true, composed: true }));
   }

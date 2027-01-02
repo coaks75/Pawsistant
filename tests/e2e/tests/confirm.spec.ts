@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { openDashboard, trackCardErrors } from './helpers';
+import { openDashboard, trackCardErrors, openEventTypes } from './helpers';
 
 /**
  * Every delete asks first, in one dialog. Cancel is the default, Escape and a tap
@@ -72,17 +72,13 @@ for (const vp of VIEWPORTS) {
     });
 
     test('an event type is deleted only after the dialog is confirmed', async ({ page }) => {
-      const key = `confirm_${vp.name}`;
+      // A retry needs a new key: the type of a failed run can still be there.
+      const key = `confirm_${vp.name}_${Date.now() % 100000}`;
       await openDashboard(page);
       await hassCall(page, 'add_event_type', { event_type: key, name: `Confirm ${vp.name}`, icon: 'mdi:paw', color: '#4CAF50' });
-      await openDashboard(page);
-      const card = page.locator('pawsistant-card').first();
-      const del = card.locator(`.et-btn.delete[data-et-key="${key}"]`);
-      // The card may redraw while Home Assistant settles, which closes the panel: retry.
-      await expect(async () => {
-        if ((await card.locator('.event-type-row').count()) === 0) await card.locator('#et-gear-btn').click();
-        await expect(del).toBeVisible({ timeout: 2000 });
-      }).toPass({ timeout: 30_000 });
+      const panel = await openEventTypes(page);
+      const del = panel.locator(`.et-btn.delete[data-et-key="${key}"]`);
+      await expect(del).toBeVisible();
 
       await del.click();
       await expect(dialog(page)).toBeVisible();
