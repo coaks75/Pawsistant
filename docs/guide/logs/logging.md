@@ -42,6 +42,8 @@ pill shows the time of the new event. Tap it to change the time.
 | Poop | Firm, Normal, Soft or Diarrhea |
 | Walk | The minutes walked. The time is the end of the walk |
 
+![The Food menu](../../images/menu-food.png)
+
 Food and Walk start with the values of the last event. Poop starts with no choice, so Save
 stays grey until you select a quality. The Save button tells what it saves, such as
 `Save: Soft at 8:10 AM`.
@@ -66,6 +68,8 @@ A tap or a hold on Sleep opens the Sleep menu. The top line shows `Asleep since 
 | Undo: not asleep | Shows only while the pet is asleep. Clears the sleep and logs nothing |
 | Log past sleep | Shows 2 times, **Fell asleep** and **Woke up**, and logs that sleep |
 
+![The Sleep menu](../../images/menu-sleep.png)
+
 A sleep in progress is not in the event log. The log gets 1 sleep event at the wake-up.
 A sleep that starts from 8 PM up to 5 AM is a night sleep. Any other sleep is a nap. You
 can change these hours in the [options](../reference/settings.md#options-of-the-integration).
@@ -87,6 +91,8 @@ shows the day of its next dose, such as `Due Mon, Jan 11`, or `Overdue since Mon
 
 1. Select the medicine. If the pet has only 1 medicine, the menu selects it for you.
 2. Check the time, then tap Save.
+
+![The Medicine menu](../../images/menu-medicine.png)
 
 To add a medicine, select **New medicine**. Type the name, such as `3-in-1`, and select how
 often the pet gets it:

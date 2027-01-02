@@ -5,4 +5,6 @@ export default {
   ...baseConfig,
   testDir: '.',
   testMatch: 'guide.capture.ts',
+  // The time zone of the test Home Assistant, so each picture shows the same clock.
+  use: { ...baseConfig.use, timezoneId: 'America/New_York' },
 };

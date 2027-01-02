@@ -30,6 +30,7 @@ import type { Stock } from './supply';
 import { shownTypesOf } from './shown-types';
 import { SUMMARY_CSS, SUMMARY_TICK_MS, summaryHTML, summaryRows } from './summary';
 import { DogPicture, PICTURE_CSS } from './pictures';
+import { PressGuard } from './press-guard';
 import { FILTER_CSS, bindFilter, filterHTML, filterTypes, markFilter } from './timeline-filter';
 import type { EventMeta, SupplyFormState } from './types';
 import { setLang, T, TP } from './i18n';
@@ -87,9 +88,11 @@ export class PawsistantCard extends HTMLElement {
     },
   });
 
+  _press: PressGuard;
+
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' });
+    this._press = new PressGuard(this.attachShadow({ mode: 'open' }));
 
   }
 
@@ -170,6 +173,7 @@ export class PawsistantCard extends HTMLElement {
     }
     this._timers = [];
     this._picture.stop();
+    this._press.reset();
     closeConfirm();
   }
 
@@ -415,6 +419,7 @@ export class PawsistantCard extends HTMLElement {
 
   /** Draw only the log again, so an open form and the scroll position stay. */
   _redrawTimeline() {
+    if (this._press.defer(() => this._render())) return;
     const body = this.shadowRoot?.getElementById('timeline-body');
     if (!body || !this._hass) return;
     const { timelineHTML, loadMoreHTML } = this._timelineParts();
@@ -437,6 +442,11 @@ export class PawsistantCard extends HTMLElement {
   _render() {
     const hass = this._hass;
     if (!hass) return;
+    // The tap can open a form. Then draw at the next update, as for any open form.
+    if (this._press.defer(() => {
+      if (this._activeForm) this._lastHash = null;
+      else this._render();
+    })) return;
 
     const root = this.shadowRoot!;
     const cfg = this._config;

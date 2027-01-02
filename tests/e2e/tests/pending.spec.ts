@@ -65,6 +65,7 @@ async function proxyWebSocket(page: Page): Promise<Net> {
 
 /** Hold a button long enough for an instant log. */
 async function holdToLog(page: Page, btn: Locator): Promise<void> {
+  await btn.hover(); // Waits until the page stops moving after the load.
   const box = (await btn.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();

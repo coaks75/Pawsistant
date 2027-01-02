@@ -11,10 +11,10 @@ summary: How to update Pawsistant and what to do if the card looks old.
 2. Update it. To get a beta version, first turn on **Include pre-releases** in the ⋮ menu.
 3. Restart Home Assistant.
 
-With Home Assistant before 2026.11, update it in HACS:
-[open it in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=prestomation&repository=pawsistant&category=integration).
+With Home Assistant before 2026.11, update it in HACS.
 
-Read the release notes before you update. They are on the **Release Notes** page of this site.
+If the new version does not show, open the ⋮ menu and select **Update information**. The
+[release list](https://github.com/coaks75/Pawsistant/releases) has the changes of each version.
 
 ## Update by hand
 
@@ -25,7 +25,8 @@ Read the release notes before you update. They are on the **Release Notes** page
 
 At each start, Pawsistant updates the Lovelace resource of the card. The URL has the version
 of the card, so the browser loads the new file. If a dashboard still shows an old card,
-refresh the page with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+refresh the page with Ctrl+Shift+R, or Cmd+Shift+R on a Mac. In the phone app, close the app
+fully and open it again.
 
 If your Lovelace is in YAML mode, Pawsistant cannot update the resource. See
 [Troubleshooting](troubleshooting.md).

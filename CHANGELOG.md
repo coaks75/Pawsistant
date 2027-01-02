@@ -4,6 +4,15 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.107.0] - 2027-01-02
+
+### Added
+- A README and a guide for this fork, with new pictures.
+
+### Fixed
+- A tap on a button stays a tap when the card gets new data while the finger is down. Before, the
+  card could take it for a hold, and a hold on Pee logs at once.
+
 ## [2.106.1] - 2027-01-02
 
 ### Fixed

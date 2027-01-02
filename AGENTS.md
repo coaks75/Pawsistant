@@ -48,8 +48,8 @@
 - The `docs-audit` and `vale` jobs of `lint.yml` must pass. Vale checks the lines that a PR
   adds. The CI binary is stricter than a local one. Fix what CI reports.
 - **Each guide image is in `docs/image-manifest.json` with the capture that makes it,** and
-  each capture shoots with `docShot()`. The docs build makes the guide images, so never commit
-  one. `ci/check_images.py` enforces it (`.amazonq/rules/dev-docs.md`).
+  each capture shoots with `docShot()`. This fork has no docs site, so its guide images are
+  committed (`commit_guide_images`). Make them again with `ci/capture-docs.sh` after a UI change.
 - A docs-only or tooling-only PR needs no CHANGELOG entry and no version bump.
 
 ## Project Structure
