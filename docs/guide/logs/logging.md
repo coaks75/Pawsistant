@@ -18,10 +18,39 @@ Each button of the card or of the button card is 1 event type.
 | Tap | Opens the log form. Select **Log Event** to save |
 | Hold for half a second | Logs the event at once, at the current time |
 
+Food, Pee, Poop and Walk open a menu instead. See [Menus](#menus).
+
 ![The log form with the time slider and a note](../../images/log-form.png)
 
 A button that has a metric shows it in a badge. The metrics are the count of today, the
 days since the last event, the hours since the last event and the last value.
+
+## Menus
+
+A tap on Food, Pee, Poop or Walk opens a menu at the bottom of the screen. A hold on Food,
+Poop or Walk also opens the menu, because these events need a choice. A hold on Pee logs at
+once.
+
+The menu shows the last event of the type, such as `Last: 8:10 AM, 1½ cups, Alex`. The time
+pill shows the time of the new event. Tap it to change the time.
+
+| Menu | Choices |
+| --- | --- |
+| Food | The cups (0 to 3) plus a quarter, or **Didn't eat** |
+| Pee | Only the time. Check it, then tap Save |
+| Poop | Firm, Normal, Soft or Diarrhea |
+| Walk | The minutes walked. The time is the end of the walk |
+
+Food and Walk start with the values of the last event. Poop starts with no choice, so Save
+stays grey until you select a quality. The Save button tells what it saves, such as
+`Save: Soft at 8:10 AM`.
+
+After Save, the button shows **Saved ✓** and the menu closes. If the save fails, the menu
+stays open with the reason. A time in the future is not allowed. An event of the same type
+in the same minute is not allowed.
+
+The ✕ button, the Escape key and a tap outside the menu close it. Nothing is saved until
+you tap Save.
 
 ## Backdate an event
 
@@ -91,6 +120,9 @@ A pending entry exists only in the open page. Closing the page removes it.
 
 Each row of the event log has an edit button. The form can change the time and the note.
 For a weight, it can also change the value. It cannot change the event type.
+
+For Food, Pee, Poop and Walk, the edit button opens the menu with the values of the event.
+The Save button shows `Save changes`.
 
 ![The edit form of an event](../../images/edit-form.png)
 

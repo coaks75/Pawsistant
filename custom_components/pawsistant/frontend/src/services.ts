@@ -44,11 +44,16 @@ export function deleteEvent(hass: HomeAssistant, eventId: string): Promise<unkno
   });
 }
 
-export function updateEvent(hass: HomeAssistant, eventId: string, opts: { timestamp?: string; note?: string; value?: number | string | null } = {}): Promise<unknown> {
+export function updateEvent(
+  hass: HomeAssistant,
+  eventId: string,
+  opts: { timestamp?: string; note?: string; value?: number | string | null; quality?: string } = {},
+): Promise<unknown> {
   const data: Record<string, unknown> = { event_id: eventId };
   if (opts.timestamp !== undefined) data.timestamp = opts.timestamp;
   if (opts.note !== undefined) data.note = opts.note;
   if (opts.value !== undefined) data.value = opts.value;
+  if (opts.quality !== undefined) data.quality = opts.quality;
   return hass.callService('pawsistant', 'update_event', data);
 }
 

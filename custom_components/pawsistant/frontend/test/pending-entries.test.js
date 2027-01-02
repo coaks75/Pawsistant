@@ -552,3 +552,22 @@ describe('mergePending', () => {
     expect(row.pending.state).toBe('failed');
   });
 });
+
+describe('PendingLog — an entry from a menu', () => {
+  it('sends the value and the quality, and its row shows them', async () => {
+    const net = makeNet();
+    const { log } = makeLog(net);
+    log.add(spec({ type: 'poop', value: 3, quality: 'soft' }));
+    expect(net.calls[0]).toMatchObject({ event_type: 'poop', value: 3, quality: 'soft' });
+    const rows = mergePending([], log.entries, 'UTC');
+    expect(rows[0]).toMatchObject({ type: 'poop', value: 3, quality: 'soft' });
+  });
+
+  it('sends a value of 0 (Didn\'t eat)', () => {
+    const net = makeNet();
+    const { log } = makeLog(net);
+    log.add(spec({ type: 'food', value: 0 }));
+    expect(net.calls[0]).toMatchObject({ event_type: 'food', value: 0 });
+    expect(net.calls[0]).not.toHaveProperty('quality');
+  });
+});

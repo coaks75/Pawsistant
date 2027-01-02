@@ -4,6 +4,22 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.102.0] - 2027-01-01
+
+### Added
+- **Menus for Food, Pee, Poop and Walk.** A tap on these buttons opens a menu at the bottom of
+  the screen. Food has the cups and **Didn't eat**. Poop has the quality. Walk has the minutes
+  walked. Each menu shows the last event and the time of the new event. The Save button tells
+  what it saves. After Save, the menu shows **Saved ✓** and closes.
+- The edit button of these events opens the same menu.
+- The most recent sensor has the attributes `event_type`, `quality`, `sleep_kind` and
+  `created_by_name`.
+
+### Changed
+- A hold on Food, Poop or Walk opens the menu, because these events need a choice. A hold on
+  Pee logs at once, as before.
+- A second event of the same type in the same minute is not allowed from a menu.
+
 ## [2.101.0] - 2027-01-01
 
 ### Added

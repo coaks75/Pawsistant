@@ -9,7 +9,7 @@ implements:
   - custom_components/pawsistant/config_flow.py
   - custom_components/pawsistant/diagnostics.py
 related: [data-model, frontend, home-keeper-link]
-source_hash: fe08b11a14f0
+source_hash: a2e16114a757
 ---
 
 # Architecture
@@ -88,7 +88,7 @@ entity.
 
 | Sensor | State |
 | --- | --- |
-| Most recent event | The time of the last event of a type |
+| Most recent event | The time of the last event of a type. Its attributes have the type and the details |
 | Daily count | The events of a type today, in the time zone of Home Assistant |
 | Weight | The last weight, in pounds |
 | Days since | The days since the last event of each type with the metric `days_since` |

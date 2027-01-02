@@ -396,3 +396,29 @@ async def test_load_repairs_a_missing_year(hass, hass_storage, enable_custom_int
     }
     await _setup(hass)
     assert year in hass_storage["pawsistant"]["data"]["known_years"]
+
+
+async def test_most_recent_sensor_has_the_type_and_the_details(
+    hass, hass_storage, enable_custom_integrations
+):
+    """The menus read the "Last" line from the Most Recent sensor of a type."""
+    await _setup(hass)
+    _add_people(hass)
+    await _log(hass, {"event_type": "poop", "quality": "soft"}, context=Context(user_id="user-sam"))
+    await hass.async_block_till_done()
+    sensor = next(
+        s for s in hass.states.async_all("sensor")
+        if s.attributes.get("dog") == "Biscuit" and s.attributes.get("event_type") == "poop"
+        and s.attributes.get("device_class") == "timestamp"
+    )
+    assert sensor.attributes["quality"] == "soft"
+    assert sensor.attributes["value"] == 3
+    assert sensor.attributes["created_by_name"] == "Sam"
+    assert "created_by" not in sensor.attributes
+    # A type with no event yet still says its type, so the card can find it.
+    walk = [
+        s for s in hass.states.async_all("sensor")
+        if s.attributes.get("dog") == "Biscuit" and s.attributes.get("event_type") == "walk"
+        and s.attributes.get("device_class") == "timestamp"
+    ]
+    assert len(walk) == 1 and "value" not in walk[0].attributes

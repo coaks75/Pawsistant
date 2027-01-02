@@ -34,7 +34,8 @@ test.describe('Pawsistant card — smoke', () => {
   test('tapping a quick-log button opens the inline log form', async ({ page }) => {
     await openDashboard(page);
     const card = page.locator('pawsistant-card').first();
-    await card.locator('.log-btn[data-type="poop"]').click();
+    // Sick has no menu, so a tap opens the inline form.
+    await card.locator('.log-btn[data-type="sick"]').click();
     await expect(card.locator('#form-submit')).toBeVisible();
     await expect(card.locator('#form-cancel')).toBeVisible();
   });

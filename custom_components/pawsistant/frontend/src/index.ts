@@ -27,6 +27,9 @@ function slugifyEventKey(name: string): string {
 }
 import type { HomeAssistant, PawsistantCardConfig, DogEntities, Registry, RegistryResult, EventTypeFormState, TimelineEvent, LongPressHandlers } from './types';
 import { PawsistantCardEditor } from './editor';
+import { openLogMenu, openEditMenu, rowDataOf } from './menu-open';
+import type { MenuCard } from './menu-open';
+import type { MenuType } from './menu-logic';
 import { openBackdateForm, openWeightForm, openEditForm, closeForm, showFormError } from './forms';
 import { bindEvents, bindTimelineButtons } from './bindings';
 import { badgeHTML, stockOf, supplyRows, openSuppliesDialog, showToast, toastText, SUPPLY_CSS } from './supply';
@@ -1653,6 +1656,49 @@ export class PawsistantCard extends HTMLElement {
       btn.innerHTML = originalHTML;
       btn.classList.remove('success-flash');
     }, 600);
+  }
+
+  /* ── Menus (Food, Pee, Poop, Walk) ─────────────────────────────────── */
+  _menuCard(): MenuCard {
+    return {
+      hass: this._hass!,
+      dog: this._config.dog,
+      pending: this._pending,
+      timelineEntity: this._entities().timeline,
+      rows: this._timelineEvents,
+    };
+  }
+
+  /** Open the menu of a type. Save adds a pending entry, which the log shows at once. */
+  _openMenu(btn: HTMLButtonElement, type: MenuType) {
+    if (!this._hass) return;
+    this._dismissForm();
+    const meta = getMeta(type, this._registry().registry);
+    const before = stockOf(this._hass, meta.supply);
+    void openLogMenu(
+      this._menuCard(),
+      type,
+      { label: this._displayLabel(type, meta), emoji: meta.emoji, returnFocus: btn },
+      {
+        onSaved: (eventId) => {
+          this._showSuccessFlash(btn);
+          this._supplyToast(meta, type, before, eventId);
+        },
+      },
+    );
+  }
+
+  /** Open the menu to change a saved entry of a log row. */
+  async _openEditMenu(row: HTMLElement, btn: HTMLButtonElement, type: MenuType) {
+    if (!this._hass) return;
+    this._dismissForm();
+    const meta = getMeta(type, this._registry().registry);
+    const changed = await openEditMenu(this._menuCard(), type, rowDataOf(row), {
+      label: this._displayLabel(type, meta),
+      emoji: meta.emoji,
+      returnFocus: btn,
+    });
+    if (changed) this._fetchTimeline();
   }
 
   /* ── Service calls ─────────────────────────────────────────────────── */

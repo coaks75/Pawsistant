@@ -28,6 +28,9 @@ export interface PendingEntry {
   /** UTC ISO time of the tap, or the time the user chose. */
   iso: string;
   note?: string;
+  /** Set by a menu: the amount, the minutes or the poop value, and the poop quality. */
+  value?: number;
+  quality?: string;
   state: PendingState;
   /** The id Home Assistant gave, once saved. */
   eventId?: string | null;
@@ -76,7 +79,10 @@ export class PendingLog {
   }
 
   /** Add an entry and send it. */
-  add(spec: { dog: string; type: string; iso: string; note?: string }, hooks: PendingHooks = {}): PendingEntry {
+  add(
+    spec: { dog: string; type: string; iso: string; note?: string; value?: number; quality?: string },
+    hooks: PendingHooks = {},
+  ): PendingEntry {
     const entry: PendingEntry = { id: `pending-${++this.seq}`, state: 'saving', ...spec };
     const slot: Slot = { entry, hooks, timer: null, attempt: 0 };
     this.slots.push(slot);
@@ -155,6 +161,8 @@ export class PendingLog {
     const attempt = ++slot.attempt;
     const extra: Record<string, unknown> = { timestamp: entry.iso };
     if (entry.note) extra['note'] = entry.note;
+    if (entry.value !== undefined) extra['value'] = entry.value;
+    if (entry.quality) extra['quality'] = entry.quality;
     logEventWithId(hass, entry.dog, entry.type, extra).then(
       // A late answer still counts, also from an older try.
       (eventId) => this.settle(slot, eventId),
@@ -303,6 +311,8 @@ function toRow(e: PendingEntry, timeZone?: string): TimelineEvent {
     iso: e.iso,
     note: e.note || '',
   };
+  if (e.value !== undefined) row.value = e.value;
+  if (e.quality) row.quality = e.quality;
   if (e.state !== 'saved') row.pending = { id: e.id, state: e.state };
   return row;
 }
