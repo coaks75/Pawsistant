@@ -249,7 +249,7 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
     if (hasMenu(eventType) && opts.dog && opts.pending) {
       const meta = getMeta(eventType, registry);
       const changed = await openEditMenu(
-        { hass, dog: opts.dog, pending: opts.pending, timelineEntity: opts.timelineEntity, rows: knownRows },
+        { hass, dog: opts.dog, pending: opts.pending, timelineEntity: opts.timelineEntity, rows: knownRows, weightUnit },
         eventType,
         rowDataOf(row),
         { label: displayLabel(eventType, meta), emoji: meta.emoji, returnFocus: btn },
@@ -266,8 +266,6 @@ export function createEventLog(opts: EventLogOptions): EventLogHandle {
       eventId,
       timestamp: row.dataset.timestamp || undefined,
       note: row.dataset.note || undefined,
-      value: row.dataset.value || undefined,
-      displayUnit: weightUnit,
     });
     editing = false;
     if (disposed) return;

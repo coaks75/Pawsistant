@@ -12,6 +12,14 @@
  */
 import { T, TP } from './i18n';
 
+/**
+ * The date and time input. Safari on a phone ignores box-sizing on its native look, so the
+ * input is wider than its form. With no native look, it keeps the width of the form.
+ */
+export const DATE_INPUT_CSS = `
+  input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; }`;
+
 /** Max value of the quick slider, in minutes (8 hours). */
 export const SLIDER_MAX_MIN = 480;
 
@@ -25,8 +33,6 @@ export interface TimeChooserOptions {
   idPrefix?: string;
   /** Existing event time (ISO) when editing; selects the starting mode/value. */
   initialTimestamp?: string;
-  /** Start with the date input, for an event that is often logged days later. */
-  startWithDate?: boolean;
 }
 
 /** Format a Date as a local `YYYY-MM-DDTHH:mm` value for datetime-local inputs. */
@@ -54,7 +60,7 @@ export function mountTimeChooser(container: HTMLElement, opts: TimeChooserOption
   }
   // Anything older than the slider can reach starts in date mode (also fixes
   // editing events >8h old, which previously clamped to the slider's max).
-  const startInDateMode = opts.startWithDate || minutesAgo > SLIDER_MAX_MIN;
+  const startInDateMode = minutesAgo > SLIDER_MAX_MIN;
   const sliderStart = Math.min(minutesAgo, SLIDER_MAX_MIN);
   const initialDate = opts.initialTimestamp ? new Date(opts.initialTimestamp) : new Date(now);
 

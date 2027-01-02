@@ -2,7 +2,7 @@
  * Pawsistant Button Card — Multi-button card element
  *
  * A compact card that shows one or more quick-log buttons for specific event types.
- * Tap opens backdate/weight form, long-press logs instantly.
+ * Tap opens a menu or the backdate form, long-press logs instantly.
  */
 
 import './button-card-editor';
@@ -16,7 +16,7 @@ import type { Stock } from './supply';
 import { findEntitiesByDog, stateNum, stateAttr, toDisplayWeight, _escapeHTML, getDogId, dogNamesFromHass } from './utils';
 import { renderPawsistantButton } from './button';
 import { closeConfirm } from './confirm-dialog';
-import { openBackdateForm, openWeightForm } from './standalone-forms';
+import { openBackdateForm } from './standalone-forms';
 import { hasMenu, holdLogsAtOnce } from './menu-logic';
 import type { MenuType } from './menu-logic';
 import { openLogMenu } from './menu-open';
@@ -457,7 +457,6 @@ export class PawsistantButtonCard extends HTMLElement {
     for (const btnCfg of cfg.buttons) {
       const meta = getMeta(btnCfg.event_type, registry);
       const metricText = this._metricText(btnCfg.event_type);
-      const isWeight = btnCfg.event_type === 'weight';
 
       const { element: btn, cleanup: btnCleanup } = renderPawsistantButton({
         container: grid,
@@ -465,19 +464,15 @@ export class PawsistantButtonCard extends HTMLElement {
         metricText,
         badge: badgeHTML(stockOf(hass, meta.supply)),
         onTap: () => {
-          if (isWeight) {
-            this._openWeight(btn, meta, btnCfg.event_type);
-          } else if (hasMenu(btnCfg.event_type)) {
+          if (hasMenu(btnCfg.event_type)) {
             this._openMenu(btn, meta, btnCfg.event_type);
           } else {
             this._openBackdate(btn, meta, btnCfg.event_type);
           }
         },
         onLongPress: () => {
-          if (isWeight) {
-            this._openWeight(btn, meta, btnCfg.event_type);
-          } else if (!holdLogsAtOnce(btnCfg.event_type) && hasMenu(btnCfg.event_type)) {
-            // Food, Poop and Walk need a choice, so a hold opens the menu too.
+          if (!holdLogsAtOnce(btnCfg.event_type) && hasMenu(btnCfg.event_type)) {
+            // A type such as Food needs a choice, so a hold opens the menu too.
             this._openMenu(btn, meta, btnCfg.event_type);
           } else {
             this._instantLog(btn, btnCfg.event_type);
@@ -712,12 +707,16 @@ export class PawsistantButtonCard extends HTMLElement {
     if (result) this._logPending(btn, meta, eventType, result.timestamp, result.note);
   }
 
-  /** Open the menu of Food, Pee, Poop or Walk. Save adds a pending entry. */
+  /** Open the menu of a type. Save adds a pending entry. */
   _openMenu(btn: HTMLButtonElement, meta: EventMeta, eventType: MenuType): void {
     if (this._activeForm || !this._hass) return;
     const before = stockOf(this._hass, meta.supply);
+    const ent = this._entities();
     void openLogMenu(
-      { hass: this._hass, dog: this._config.dog, pending: this._pending, timelineEntity: this._entities().timeline },
+      {
+        hass: this._hass, dog: this._config.dog, pending: this._pending, timelineEntity: ent.timeline,
+        weightUnit: this._config.weight_unit === 'kg' ? 'kg' : 'lbs', weightEntity: ent.weight,
+      },
       eventType,
       { label: this._displayLabel(eventType, meta), emoji: meta.emoji, returnFocus: btn },
       {
@@ -738,35 +737,6 @@ export class PawsistantButtonCard extends HTMLElement {
         this._supplyToast(meta, eventType, before, eventId);
       },
     });
-  }
-
-  async _openWeight(btn: HTMLButtonElement, meta: EventMeta, eventType: string): Promise<void> {
-    if (this._activeForm) return;
-    this._activeForm = true;
-    const formSlot = this.shadowRoot!.getElementById('pbc-form-slot')!;
-    const ent = this._entities();
-    const weightUnit = this._config.weight_unit === 'kg' ? 'kg' : 'lbs';
-    const currentWeight = toDisplayWeight(stateNum(this._hass!, ent.weight), weightUnit);
-
-    const result = await openWeightForm({
-      container: formSlot,
-      meta,
-      hass: this._hass!,
-      dog: this._config.dog,
-      currentWeight,
-      displayUnit: weightUnit,
-    });
-
-    if (result) {
-      this._showSuccessFlash(btn);
-      setTimeout(() => {
-        result.cleanup();
-        this._activeForm = false;
-        this._lastHash = null;
-      }, 600);
-    } else {
-      this._activeForm = false;
-    }
   }
 
   _instantLog(btn: HTMLButtonElement, eventType: string): void {

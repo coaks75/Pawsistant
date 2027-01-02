@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const zhHans: Dict = {
   'form.log_title': '记录{label}',
   'form.edit_title': '编辑{label}',
-  'form.log_weight_title': '记录体重',
-  'form.edit_weight_title': '编辑体重',
   'form.minutes_ago': '几分钟前',
   'form.date_time': '日期和时间',
   'form.pick_date': '更早的日期…',
@@ -15,10 +13,8 @@ export const zhHans: Dict = {
   'form.cancel': '取消',
   'form.log_event': '记录事件',
   'form.update_event': '更新事件',
-  'form.update_weight': '更新体重',
 
   'form.error.log_event': '记录事件失败。请重试。',
-  'form.error.log_weight': '记录体重失败。请重试。',
   'form.error.update_event': '更新事件失败。请重试。',
 
   'timeline.title': '时间线',
@@ -170,6 +166,7 @@ export const zhHans: Dict = {
   'detail.walk_minutes.one': '{n}分钟',
   'detail.walk_minutes.other': '{n}分钟',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': '请输入 1 到 999 之间的体重',
   'menu.close': '关闭',
   'menu.last': '上次：',
   'menu.none_yet': '还没有{label}记录',

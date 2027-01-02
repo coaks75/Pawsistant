@@ -20,9 +20,8 @@ afterEach(() => {
 });
 
 describe('which types have a menu', () => {
-  it('Food, Pee, Poop, Walk, Sleep and Medicine', () => {
-    expect(['food', 'pee', 'poop', 'walk', 'sleep', 'medicine'].every(hasMenu)).toBe(true);
-    expect(hasMenu('weight')).toBe(false);
+  it('Food, Pee, Poop, Walk, Sleep, Medicine and Weight', () => {
+    expect(['food', 'pee', 'poop', 'walk', 'sleep', 'medicine', 'weight'].every(hasMenu)).toBe(true);
     expect(hasMenu('sick')).toBe(false);
     expect(hasMenu(undefined)).toBe(false);
   });
@@ -34,6 +33,7 @@ describe('which types have a menu', () => {
     expect(holdLogsAtOnce('poop')).toBe(false);
     expect(holdLogsAtOnce('walk')).toBe(false);
     expect(holdLogsAtOnce('sleep')).toBe(false);
+    expect(holdLogsAtOnce('weight')).toBe(false);
   });
 });
 

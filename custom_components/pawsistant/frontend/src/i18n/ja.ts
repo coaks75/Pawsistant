@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const ja: Dict = {
   'form.log_title': '{label}を記録',
   'form.edit_title': '{label}を編集',
-  'form.log_weight_title': '体重を記録',
-  'form.edit_weight_title': '体重を編集',
   'form.minutes_ago': '何分前',
   'form.date_time': '日付と時刻',
   'form.pick_date': '以前の日付…',
@@ -15,10 +13,8 @@ export const ja: Dict = {
   'form.cancel': 'キャンセル',
   'form.log_event': 'イベントを記録',
   'form.update_event': 'イベントを更新',
-  'form.update_weight': '体重を更新',
 
   'form.error.log_event': 'イベントの記録に失敗しました。もう一度お試しください。',
-  'form.error.log_weight': '体重の記録に失敗しました。もう一度お試しください。',
   'form.error.update_event': 'イベントの更新に失敗しました。もう一度お試しください。',
 
   'timeline.title': 'タイムライン',
@@ -170,6 +166,7 @@ export const ja: Dict = {
   'detail.walk_minutes.one': '{n}分',
   'detail.walk_minutes.other': '{n}分',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': '1～999の体重を入力してください',
   'menu.close': '閉じる',
   'menu.last': '前回:',
   'menu.none_yet': 'まだ{label}の記録はありません',

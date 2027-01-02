@@ -4,7 +4,7 @@ summary: The 2 dashboard cards, their editors and the shared modules that make t
 implements:
   - custom_components/pawsistant/frontend/src/**/*.ts
 related: [architecture, data-model, home-keeper-link]
-source_hash: a6c225a970e6
+source_hash: 8e63995f99d4
 ---
 
 # Frontend
@@ -68,7 +68,7 @@ card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_su
 | --- | --- |
 | `registry.ts` | Built-in fallback types, and the registry built from the sensors |
 | `metrics.ts` | The badge on each button for a metric |
-| `forms.ts`, `standalone-forms.ts`, `form-fields.ts` | The log, weight and edit forms |
+| `forms.ts`, `standalone-forms.ts`, `form-fields.ts` | The log and edit forms |
 | `time-chooser.ts` | The minutes-ago slider and the date and time input. A future time is refused |
 | `timeline-render.ts`, `standalone-timeline.ts` | The event rows and the popup log |
 | `event-detail.ts` | The details of a row, such as `¾ cup · Alex`. Both cards use it |
@@ -86,13 +86,14 @@ card config has `dog`, `weight_unit`, `buttons_per_row`, `shown_types`, `show_su
 | `menu-open.ts` | Opens a log or edit menu for a card. A log saves through the pending log |
 | `sleep-logic.ts` | The rules and texts of the Sleep menu, and the sleep state from its sensor. No DOM |
 | `medicine-logic.ts` | The rules and texts of the Medicine menu, and the medicines from their sensor. No DOM |
+| `weight-logic.ts` | The rules of the Weight menu, with its pounds and kilograms. No DOM |
 | `i18n/` | `en.ts` is the typed source. Each locale is a dictionary of the same keys |
 
-A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop, Walk, Sleep and
-Medicine open a menu on a tap. A hold opens it too, except for Pee. The menu reads the last
-event from the most recent sensor. It refuses a future time and a second event of a type in
-the same minute, except for 2 medicine doses. The edit button of a row of these types opens
-the same menu. The card sends a haptic event, which the Companion app turns into device
+A hold of the button logs at once, and a tap opens the form. Food, Pee, Poop, Walk, Sleep,
+Medicine and Weight open a menu on a tap. A hold opens it too, except for Pee. The menu reads
+the last event from the most recent sensor. It refuses a future time and a second event of a
+type in the same minute, except for 2 medicine doses. The edit button of a row of these types
+opens the same menu. The card sends a haptic event, which the Companion app turns into device
 haptics.
 
 The Sleep menu shows Fell asleep and Woke up at all times, with nothing picked. It reads the

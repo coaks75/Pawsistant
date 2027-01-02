@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const hi: Dict = {
   'form.log_title': '{label} दर्ज करें',
   'form.edit_title': '{label} संपादित करें',
-  'form.log_weight_title': 'वज़न दर्ज करें',
-  'form.edit_weight_title': 'वज़न संपादित करें',
   'form.minutes_ago': 'कितने मिनट पहले',
   'form.date_time': 'दिनांक और समय',
   'form.pick_date': 'पहले की तारीख…',
@@ -15,10 +13,8 @@ export const hi: Dict = {
   'form.cancel': 'रद्द करें',
   'form.log_event': 'घटना दर्ज करें',
   'form.update_event': 'घटना अपडेट करें',
-  'form.update_weight': 'वज़न अपडेट करें',
 
   'form.error.log_event': 'घटना दर्ज करने में विफल। कृपया पुनः प्रयास करें।',
-  'form.error.log_weight': 'वज़न दर्ज करने में विफल। कृपया पुनः प्रयास करें।',
   'form.error.update_event': 'घटना अपडेट करने में विफल। कृपया पुनः प्रयास करें।',
 
   'timeline.title': 'टाइमलाइन',
@@ -170,6 +166,7 @@ export const hi: Dict = {
   'detail.walk_minutes.one': '{n} मिनट',
   'detail.walk_minutes.other': '{n} मिनट',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': '1 से 999 तक का वज़न दर्ज करें',
   'menu.close': 'बंद करें',
   'menu.last': 'पिछला:',
   'menu.none_yet': 'अभी तक कोई {label} दर्ज नहीं',

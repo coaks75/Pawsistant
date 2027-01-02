@@ -10,8 +10,6 @@ export const en = {
   /* ── Inline forms ───────────────────────────────────────────────── */
   'form.log_title': 'Log {label}',
   'form.edit_title': 'Edit {label}',
-  'form.log_weight_title': 'Log Weight',
-  'form.edit_weight_title': 'Edit Weight',
   'form.minutes_ago': 'Minutes ago',
   'form.date_time': 'Date & time',
   'form.pick_date': 'Earlier date…',
@@ -22,11 +20,9 @@ export const en = {
   'form.cancel': 'Cancel',
   'form.log_event': 'Log Event',
   'form.update_event': 'Update Event',
-  'form.update_weight': 'Update Weight',
 
   /* ── Form error toasts ──────────────────────────────────────────── */
   'form.error.log_event': 'Failed to log event. Please try again.',
-  'form.error.log_weight': 'Failed to log weight. Please try again.',
   'form.error.update_event': 'Failed to update event. Please try again.',
 
   /* ── Timeline ───────────────────────────────────────────────────── */
@@ -187,6 +183,7 @@ export const en = {
   'detail.walk_minutes.one': '{n} min',
   'detail.walk_minutes.other': '{n} min',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': 'Enter a weight from 1 to 999',
   'menu.close': 'Close',
   'menu.last': 'Last:',
   'menu.none_yet': 'No {label} logged yet',

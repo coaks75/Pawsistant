@@ -5,11 +5,11 @@
  * NOT tied to PawsistantCard instance — used by PawsistantButtonCard.
  */
 
-import type { HomeAssistant, EventMeta, BackdateFormResult, WeightFormResult, EditFormResult } from './types';
+import type { HomeAssistant, EventMeta, BackdateFormResult, EditFormResult } from './types';
 import { logEvent, updateEvent } from './services';
 import { addStockLine, stockOf } from './supply';
-import { mountTimeChooser } from './time-chooser';
-import { noteFieldHTML, weightFieldHTML, lbsToDisplay, readWeightLbs, readTrimmed } from './form-fields';
+import { DATE_INPUT_CSS, mountTimeChooser } from './time-chooser';
+import { noteFieldHTML, readTrimmed } from './form-fields';
 import { _escapeHTML, toDisplayWeight } from './utils';
 import { T } from './i18n';
 
@@ -73,6 +73,7 @@ const FORM_STYLES = `
     outline: 2px solid var(--primary-color, #2196f3);
     border-color: transparent;
   }
+  ${DATE_INPUT_CSS}
   .time-mode-toggle {
     align-self: flex-start;
     margin-top: 6px;
@@ -125,21 +126,6 @@ const FORM_STYLES = `
     display: none;
   }
   .form-error.visible { display: block; }
-  .weight-input-row {
-    display: flex;
-    align-items: center;
-    gap: 0;
-  }
-  .weight-input-row input {
-    flex: 1;
-  }
-  .weight-unit {
-    font-size: 13px;
-    color: var(--secondary-text-color);
-    align-self: center;
-    margin-left: 6px;
-    flex-shrink: 0;
-  }
 `;
 
 /** Inject form CSS into a root (ShadowRoot or document.head), deduplicated. */
@@ -211,83 +197,6 @@ export function openBackdateForm(opts: BackdateFormOptions): Promise<BackdateFor
   });
 }
 
-/* ── Weight form ───────────────────────────────────────────────────── */
-
-interface WeightFormOptions {
-  container: HTMLElement;
-  meta: EventMeta;
-  hass: HomeAssistant;
-  dog: string;
-  currentWeight?: number | null;
-  displayUnit?: string;
-}
-
-export function openWeightForm(opts: WeightFormOptions): Promise<WeightFormResult | null> {
-  const { container, meta, hass, dog } = opts;
-  const displayUnit = opts.displayUnit || 'lbs';
-  const currentWeight = opts.currentWeight ?? null;
-  const root = container.shadowRoot || container;
-
-  _ensureFormStyles(root as ShadowRoot);
-
-  const formWrap = document.createElement('div');
-  formWrap.className = 'inline-form';
-  formWrap.innerHTML = `
-    <div class="form-title">\u2696\uFE0F ${T('form.log_weight_title')}</div>
-    ${weightFieldHTML('pbc-weight-input', displayUnit, currentWeight)}
-    <div id="pbc-time-chooser-slot"></div>${noteFieldHTML('pbc-weight-note')}
-    <div class="form-error" id="pbc-form-error" role="alert"></div>
-    <div class="form-actions">
-      <button class="btn-cancel" id="pbc-form-cancel">${T('form.cancel')}</button>
-      <button class="btn-submit" id="pbc-form-submit">${T('form.log_weight_title')}</button>
-    </div>
-  `;
-  root.appendChild(formWrap);
-
-  const chooser = mountTimeChooser(formWrap.querySelector<HTMLElement>('#pbc-time-chooser-slot')!, {
-    idPrefix: 'pbc-wt',
-    startWithDate: true,
-  });
-
-  const cleanup = (): void => {
-    formWrap.remove();
-  };
-
-  return new Promise<WeightFormResult | null>((resolve) => {
-    formWrap.querySelector('#pbc-form-cancel')!.addEventListener('click', () => {
-      cleanup();
-      resolve(null);
-    });
-
-    formWrap.querySelector('#pbc-form-submit')!.addEventListener('click', () => {
-      // The store keeps pounds, so the value comes back converted from kg
-      const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-weight-input')!, displayUnit);
-      if (valueLbs === null) return;
-      const note = readTrimmed(formWrap, '#pbc-weight-note');
-      const extra: Record<string, unknown> = { value: valueLbs, timestamp: chooser.getTimestamp() };
-      if (note) extra['note'] = note;
-
-      logEvent(hass, dog, 'weight', extra)
-        .then(() => {
-          resolve({ value: valueLbs, cleanup });
-        })
-        .catch((err) => {
-          const errEl = formWrap.querySelector<HTMLElement>('#pbc-form-error');
-          if (errEl) {
-            errEl.textContent = T('form.error.log_weight');
-            errEl.classList.add('visible');
-          }
-          console.error('[pawsistant-button-card] weight failed:', err);
-        });
-    });
-
-    setTimeout(() => {
-      const first = formWrap.querySelector<HTMLElement>('input');
-      if (first) first.focus();
-    }, 100);
-  });
-}
-
 /* ── Edit form ─────────────────────────────────────────────────────── */
 
 interface EditFormOptions {
@@ -298,14 +207,10 @@ interface EditFormOptions {
   eventId: string;
   timestamp?: string;
   note?: string;
-  value?: string;
-  displayUnit?: string;
 }
 
 export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | null> {
-  const { container, hass, meta, eventType, eventId } = opts;
-  const displayUnit = opts.displayUnit || 'lbs';
-  const isWeight = eventType === 'weight';
+  const { container, hass, meta, eventId } = opts;
   const root = container.shadowRoot || container;
 
   _ensureFormStyles(root as ShadowRoot);
@@ -313,29 +218,16 @@ export function openEditForm(opts: EditFormOptions): Promise<EditFormResult | nu
   const formWrap = document.createElement('div');
   formWrap.className = 'inline-form';
 
-  if (isWeight) {
-    formWrap.innerHTML = `
-      <div class="form-title">⚖️ ${T('form.edit_weight_title')}</div>
-      ${weightFieldHTML('pbc-edit-weight-input', displayUnit, lbsToDisplay(opts.value, displayUnit))}
-      <div id="pbc-edit-time-chooser-slot"></div>${noteFieldHTML('pbc-edit-note', opts.note)}
-      <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
-      <div class="form-actions">
-        <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
-        <button class="btn-submit" id="pbc-edit-form-submit">${T('form.update_weight')}</button>
-      </div>
-    `;
-  } else {
-    formWrap.innerHTML = `
-      <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
-      <div id="pbc-edit-time-chooser-slot"></div>
+  formWrap.innerHTML = `
+    <div class="form-title">${meta.emoji} ${T('form.edit_title', { label: _escapeHTML(meta.label) })}</div>
+    <div id="pbc-edit-time-chooser-slot"></div>
 ${noteFieldHTML('pbc-edit-note', opts.note)}
-      <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
-      <div class="form-actions">
-        <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
-        <button class="btn-submit" id="pbc-edit-form-submit">${T('form.update_event')}</button>
-      </div>
-    `;
-  }
+    <div class="form-error" id="pbc-edit-form-error" role="alert"></div>
+    <div class="form-actions">
+      <button class="btn-cancel" id="pbc-edit-form-cancel">${T('form.cancel')}</button>
+      <button class="btn-submit" id="pbc-edit-form-submit">${T('form.update_event')}</button>
+    </div>
+  `;
   root.appendChild(formWrap);
 
   const cleanup = (): void => {
@@ -353,7 +245,6 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
   const chooser = mountTimeChooser(formWrap.querySelector<HTMLElement>('#pbc-edit-time-chooser-slot')!, {
     idPrefix: 'pbc-ed',
     initialTimestamp: opts.timestamp,
-    startWithDate: isWeight,
   });
 
   return new Promise<EditFormResult | null>((resolve) => {
@@ -363,31 +254,15 @@ ${noteFieldHTML('pbc-edit-note', opts.note)}
     });
 
     formWrap.querySelector('#pbc-edit-form-submit')!.addEventListener('click', () => {
-      if (isWeight) {
-        const valueLbs = readWeightLbs(formWrap.querySelector<HTMLInputElement>('#pbc-edit-weight-input')!, displayUnit);
-        if (valueLbs === null) return;
-        // note is always sent — empty string clears an existing note
-        updateEvent(hass, eventId, {
-          value: valueLbs,
-          timestamp: chooser.getTimestamp(),
-          note: readTrimmed(formWrap, '#pbc-edit-note'),
-        })
-          .then(() => resolve({ cleanup }))
-          .catch((err) => {
-            showError();
-            console.error('[pawsistant-button-card] update weight failed:', err);
-          });
-      } else {
-        const note = readTrimmed(formWrap, '#pbc-edit-note');
-        const timestamp = chooser.getTimestamp();
-        // note is always sent — empty string clears an existing note
-        updateEvent(hass, eventId, { timestamp, note })
-          .then(() => resolve({ cleanup }))
-          .catch((err) => {
-            showError();
-            console.error('[pawsistant-button-card] update event failed:', err);
-          });
-      }
+      const note = readTrimmed(formWrap, '#pbc-edit-note');
+      const timestamp = chooser.getTimestamp();
+      // note is always sent — empty string clears an existing note
+      updateEvent(hass, eventId, { timestamp, note })
+        .then(() => resolve({ cleanup }))
+        .catch((err) => {
+          showError();
+          console.error('[pawsistant-button-card] update event failed:', err);
+        });
     });
 
     setTimeout(() => {

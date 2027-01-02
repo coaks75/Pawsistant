@@ -4,6 +4,15 @@ All notable changes to Pawsistant will be documented in this file.
 
 ## [Unreleased]
 
+## [2.111.0] - 2027-01-02
+
+### Changed
+- Weight opens a menu in the same style as Food and Medicine, for a new weight and for an edit.
+  The menu has the weight, the date and a note. A failed save stays in the log with Retry.
+
+### Fixed
+- On an iPhone, the date and time input was wider than its form.
+
 ## [2.110.0] - 2027-01-02
 
 ### Changed

@@ -3,8 +3,6 @@ import type { Dict } from './en';
 export const tr: Dict = {
   'form.log_title': '{label} kaydet',
   'form.edit_title': '{label} düzenle',
-  'form.log_weight_title': 'Kilo kaydet',
-  'form.edit_weight_title': 'Kilo düzenle',
   'form.minutes_ago': 'Dakika önce',
   'form.date_time': 'Tarih ve saat',
   'form.pick_date': 'Daha eski tarih…',
@@ -15,10 +13,8 @@ export const tr: Dict = {
   'form.cancel': 'İptal',
   'form.log_event': 'Olayı kaydet',
   'form.update_event': 'Olayı güncelle',
-  'form.update_weight': 'Kiloyu güncelle',
 
   'form.error.log_event': 'Olay kaydedilemedi. Lütfen tekrar deneyin.',
-  'form.error.log_weight': 'Kilo kaydedilemedi. Lütfen tekrar deneyin.',
   'form.error.update_event': 'Olay güncellenemedi. Lütfen tekrar deneyin.',
 
   'timeline.title': 'Zaman çizelgesi',
@@ -170,6 +166,7 @@ export const tr: Dict = {
   'detail.walk_minutes.one': '{n} dk',
   'detail.walk_minutes.other': '{n} dk',
   /* ── Menus for Food, Pee, Poop and Walk (see menu-sheet.ts) ── */
+  'weight.enter': '1 ile 999 arasında bir kilo girin',
   'menu.close': 'Kapat',
   'menu.last': 'Son:',
   'menu.none_yet': 'Henüz {label} kaydı yok',

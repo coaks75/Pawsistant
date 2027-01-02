@@ -11,7 +11,7 @@ import { getMeta } from './registry';
 import { displayLabel } from './timeline-render';
 import { setupLongPress } from './interactions';
 import { hasMenu, holdLogsAtOnce } from './menu-logic';
-import { openBackdateForm, openWeightForm, openEditForm, closeForm } from './forms';
+import { openBackdateForm, openEditForm, closeForm } from './forms';
 
 interface LongPressBtn extends HTMLButtonElement {
   _longPressCleanup?: () => void;
@@ -38,13 +38,12 @@ export function bindTimelineButtons(card: PawsistantCard, root: ParentNode): voi
       const eventType = row.dataset.type;
       const timestamp = row.dataset.timestamp;
       const note = row.dataset.note;
-      const value = row.dataset.value;
       const eventId = row.dataset.id;
       if (hasMenu(eventType) && eventId) {
         void card._openEditMenu(row, btn, eventType);
         return;
       }
-      openEditForm(card, eventType, timestamp, note, value, eventId);
+      openEditForm(card, eventType, timestamp, note, eventId);
     });
   });
 
@@ -63,32 +62,7 @@ export function bindTimelineButtons(card: PawsistantCard, root: ParentNode): voi
 export function bindEvents(card: PawsistantCard, root: ShadowRoot): void {
 
   root.querySelectorAll<LongPressBtn>('.log-btn').forEach(btn => {
-    const isWeight = btn.dataset.weight === 'true';
     const hasLongPress = btn.dataset.longpress === 'true';
-
-    if (isWeight) {
-      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); });
-      btn.addEventListener('pointerup', (e) => {
-        e.preventDefault();
-        if (card._activeForm === 'weight') {
-          closeForm(card);
-        } else {
-          openWeightForm(card, btn);
-        }
-      });
-      /* U3 — keyboard: Enter opens form, Space = instant log (weight just opens form) */
-      btn.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (card._activeForm === 'weight') {
-            closeForm(card);
-          } else {
-            openWeightForm(card, btn);
-          }
-        }
-      });
-      return;
-    }
 
     if (hasLongPress) {
       const cleanup = setupLongPress(btn, {
